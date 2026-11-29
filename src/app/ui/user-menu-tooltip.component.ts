@@ -34,7 +34,7 @@ import { TranslatePipe } from './translate.pipe';
                 class="flex w-[16rem] cursor-pointer items-center p-3"
             >
                 <icon class="text-2xl">dark_mode</icon>
-                <span class="w-1/2 flex-1">
+                <span class="w-1/2 flex-1  text-base font-normal">
                     {{ 'COMMON.DARK_MODE' | translate }}
                 </span>
                 <input type="checkbox" role="switch" [(ngModel)]="dark_mode" />
