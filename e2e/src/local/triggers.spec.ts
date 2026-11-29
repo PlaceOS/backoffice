@@ -753,12 +753,17 @@ test.describe('Triggers on the local backend', () => {
 
             await triggers.gotoItem(trigger.id, 'instances');
 
-            const dot = async (system_id: string) =>
+            const pill = async (system_id: string) =>
                 (await triggers.tableRow(system_id))
                     .first()
-                    .locator('.rounded-full');
-            await expect(await dot(on.id)).toHaveClass(/bg-success/);
-            await expect(await dot(off.id)).not.toHaveClass(/bg-success/);
+                    .locator('[status-pill]');
+            await expect(await pill(on.id)).toHaveAttribute(
+                'status-pill',
+                'success',
+            );
+            await expect(await pill(on.id)).toHaveText('Enabled');
+            await expect(await pill(off.id)).toHaveAttribute('status-pill', '');
+            await expect(await pill(off.id)).toHaveText('Disabled');
         });
         for (const enabled of [false, true]) {
             const ac = enabled ? 'AC-TRG-011-2' : 'AC-TRG-011-1';

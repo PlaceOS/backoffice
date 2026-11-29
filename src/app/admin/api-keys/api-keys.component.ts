@@ -171,58 +171,57 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
             </div>
         </div>
         <ng-template #scopes_template let-data="data">
-            <div class="flex flex-wrap px-4 py-2">
+            <div class="flex flex-wrap gap-1 px-4 py-2">
                 @for (scope of data; track scope) {
-                    <code class="m-1 text-xs">
-                        {{ scope }}
-                    </code>
+                    <span tag>{{ scope }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #description_template let-data="data">
-            <div class="p-4 text-xs">
+            <div class="px-4 py-3 text-xs">
                 {{ data }}
                 @if (!data) {
-                    <span class="opacity-30">{{
+                    <span class="opacity-60">{{
                         'COMMON.DESCRIPTION_EMPTY' | translate
                     }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #access_template let-data="data">
-            <div class="p-4 font-mono text-xs uppercase">
-                {{ data }}
-                @if (!data) {
-                    <span class="opacity-30">{{
+            <div class="px-4 py-3">
+                @if (data) {
+                    <span tag>{{ data }}</span>
+                } @else {
+                    <span class="text-xs opacity-60">{{
                         'ADMIN.APP_KEYS_PERMISSIONS_EMPTY' | translate
                     }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #data_from_template let-data="data">
-            <div class="p-4">
+            <div class="px-4 py-3">
                 {{ +data * 1000 | dateFrom }}
             </div>
         </ng-template>
         <ng-template #expires_template let-data="data">
-            <div class="p-4">
-                @if (data) {
-                    <span [class.text-error]="isExpired(data)">
-                        {{
-                            isExpired(data)
-                                ? 'Expired'
-                                : (+data * 1000 | dateFrom)
-                        }}
-                    </span>
-                } @else {
-                    <span class="opacity-30">{{
-                        'ADMIN.APP_KEYS_TTL_NONE' | translate
-                    }}</span>
-                }
-            </div>
+            @if (data && isExpired(data)) {
+                <span class="ml-4" status-pill="error">
+                    {{ 'ADMIN.APP_KEYS_EXPIRED' | translate }}
+                </span>
+            } @else {
+                <div class="px-4 py-3">
+                    @if (data) {
+                        {{ +data * 1000 | dateFrom }}
+                    } @else {
+                        <span class="opacity-60">{{
+                            'ADMIN.APP_KEYS_TTL_NONE' | translate
+                        }}</span>
+                    }
+                </div>
+            }
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="mx-auto flex items-center space-x-2 p-2">
+            <div class="mx-auto flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

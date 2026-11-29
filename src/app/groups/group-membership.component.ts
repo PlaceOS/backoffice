@@ -67,9 +67,11 @@ import { groupPermissionLabels } from './group-permissions';
             </section>
         </div>
         <ng-template #member_template let-row="row">
-            <div class="flex flex-col px-4 py-2">
+            <div
+                class="flex max-w-full min-w-0 flex-col items-start overflow-hidden px-4 py-2 leading-snug"
+            >
                 <a
-                    class="text-sm underline"
+                    class="max-w-full truncate font-medium underline"
                     [routerLink]="[
                         '/',
                         opts.route,
@@ -79,7 +81,7 @@ import { groupPermissionLabels } from './group-permissions';
                 >
                     {{ opts.member_name(row) }}
                 </a>
-                <div class="text-xs opacity-30">
+                <div class="max-w-full truncate font-mono text-xs opacity-60">
                     {{ opts.member_detail(row) }}
                 </div>
             </div>
@@ -88,34 +90,25 @@ import { groupPermissionLabels } from './group-permissions';
             <div class="flex flex-wrap gap-1 px-4 py-2">
                 @let labels = permissionLabels(row.permissions);
                 @for (label of labels; track label) {
-                    <span class="bg-base-200 rounded px-2 py-1 text-xs">
+                    <span tag>
                         {{ label | translate }}
                     </span>
                 }
                 @if (!labels.length) {
-                    <span class="opacity-30">{{
+                    <span class="opacity-60">{{
                         opts.no_permissions | translate
                     }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #deny_template let-row="row">
-            <div class="px-4 py-2">
-                <span
-                    class="inline-flex rounded px-2 py-1 text-xs font-medium"
-                    [class.bg-error]="row.deny"
-                    [class.text-error-content]="row.deny"
-                    [class.bg-success]="!row.deny"
-                    [class.text-success-content]="!row.deny"
-                >
-                    {{
-                        (row.deny ? 'COMMON.TRUE' : 'COMMON.FALSE') | translate
-                    }}
-                </span>
-            </div>
+            <!-- Only a deny stands out; the usual allow is neutral -->
+            <span class="ml-4" [attr.status-pill]="row.deny ? 'error' : ''">
+                {{ (row.deny ? 'COMMON.TRUE' : 'COMMON.FALSE') | translate }}
+            </span>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="mx-auto flex items-center space-x-2 p-2">
+            <div class="mx-auto flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

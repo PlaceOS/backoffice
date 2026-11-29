@@ -52,14 +52,16 @@ import { ZonesStateService } from './zones-state.service';
                 [empty_message]="'ZONES.CHILDREN_EMPTY' | translate"
             />
             <ng-template #name_template let-row="row">
-                <div class="flex flex-col items-start px-4 py-2 leading-snug">
+                <div
+                    class="flex max-w-full flex-col items-start overflow-hidden px-4 py-2 leading-snug"
+                >
                     <a
-                        class="truncate underline"
+                        class="max-w-full truncate font-medium underline"
                         [routerLink]="['/zones', row.id]"
                     >
                         {{ row.name }}
                     </a>
-                    <div class="font-mono text-[0.625rem] opacity-30">
+                    <div class="font-mono text-xs opacity-60">
                         {{ row.id }}
                     </div>
                 </div>
@@ -70,7 +72,7 @@ import { ZonesStateService } from './zones-state.service';
                 >
                     {{ data }}
                     @if (!data) {
-                        <span class="opacity-30">
+                        <span class="opacity-60">
                             {{ 'ZONES.DESCRIPTION_EMPTY' | translate }}
                         </span>
                     }

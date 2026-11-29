@@ -186,7 +186,7 @@ test.describe('Domains', () => {
                 name: /Adrian Kowalski/,
             });
             await expect(support).toContainText('adrian.kowalski@place.tech');
-            await expect(support.locator('code')).toHaveText('Support');
+            await expect(support.locator('[tag]')).toHaveText('Support');
         });
 
         test('AC-DOM-010-1: leaves out users of other domains', async () => {

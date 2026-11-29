@@ -71,6 +71,7 @@ import { EdgeModalComponent } from './edge-modal.component';
                             name: 'COMMON.ONLINE' | translate,
                             hide_name: true,
                             content: bool_template,
+                            size: '6.5rem',
                         },
                         {
                             key: 'id',
@@ -105,54 +106,38 @@ import { EdgeModalComponent } from './edge-modal.component';
         <ng-template #name_template let-row="row">
             <div class="flex flex-col px-4 py-2">
                 <div>{{ row.name }}</div>
-                <div class="text-xs opacity-30">{{ row.id }}</div>
+                <div class="font-mono text-xs opacity-60">{{ row.id }}</div>
             </div>
         </ng-template>
         <ng-template #time_template let-data="data">
-            <div class="flex flex-col p-4">
+            <div class="flex flex-col px-4 py-3">
                 <!-- The time is in seconds. A new edge has no time -->
                 @if (data) {
                     <div>{{ +data * 1000 | dateFrom }}</div>
                 } @else {
-                    <div class="opacity-30">
+                    <div class="opacity-60">
                         {{ 'COMMON.NEVER' | translate }}
                     </div>
                 }
             </div>
         </ng-template>
         <ng-template #bool_template let-data="data">
-            <div
-                class="flex h-full w-full items-center justify-center"
-                [appTooltip]="
-                    (data ? 'COMMON.ONLINE' : 'COMMON.OFFLINE') | translate
-                "
-                appTooltipPosition="right"
-            >
-                <div
-                    class="h-3 w-3 rounded-full"
-                    [class.bg-success]="data"
-                    [class.bg-error]="!data"
-                ></div>
-                <!-- The tooltip is not reachable, so name the state for screen readers -->
-                <span class="sr-only">
-                    {{
-                        (data ? 'COMMON.ONLINE' : 'COMMON.OFFLINE') | translate
-                    }}
-                </span>
-            </div>
+            <span class="ml-4" [attr.status-pill]="data ? 'success' : 'error'">
+                {{ (data ? 'COMMON.ONLINE' : 'COMMON.OFFLINE') | translate }}
+            </span>
         </ng-template>
         <ng-template #description_template let-data="data">
             <div class="w-full overflow-hidden px-4 py-2 text-xs select-text">
                 {{ data }}
                 @if (!data) {
-                    <span class="opacity-30">
+                    <span class="opacity-60">
                         {{ 'COMMON.DESCRIPTION_EMPTY' | translate }}
                     </span>
                 }
             </div>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="flex items-center space-x-2 p-2">
+            <div class="flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

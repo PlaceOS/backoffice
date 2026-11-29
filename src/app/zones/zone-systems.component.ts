@@ -59,20 +59,22 @@ import { ZonesStateService } from './zones-state.service';
                 [empty_message]="'ZONES.SYSTEMS_EMPTY' | translate"
             />
             <ng-template #name_template let-row="row">
-                <div class="flex flex-col items-start px-4 py-2 leading-snug">
+                <div
+                    class="flex max-w-full flex-col items-start overflow-hidden px-4 py-2 leading-snug"
+                >
                     <a
-                        class="truncate underline"
+                        class="max-w-full truncate font-medium underline"
                         [routerLink]="['/systems', row.id]"
                     >
                         {{ row.name }}
                     </a>
-                    <div class="font-mono text-[0.625rem] opacity-30">
+                    <div class="font-mono text-xs opacity-60">
                         {{ row.id }}
                     </div>
                 </div>
             </ng-template>
             <ng-template #added_template let-row="row">
-                <div class="p-4">
+                <div class="px-4 py-3">
                     {{ +row.created_at * 1000 | dateFrom }}
                 </div>
             </ng-template>

@@ -89,7 +89,7 @@ export interface PlaceTenant extends TenantResponder {
                             key: 'secret_expiry',
                             name: 'ADMIN.TENANTS_SECRET_EXPIRY' | translate,
                             content: expires_template,
-                            size: '10rem',
+                            size: '12rem',
                         },
                         {
                             key: 'actions',
@@ -106,32 +106,19 @@ export interface PlaceTenant extends TenantResponder {
             </div>
         </div>
         <ng-template #expires_template let-data="data" let-row="row">
-            <div class="px-2">
-                <div
-                    class="rounded-2xl px-3 py-1 text-xs"
-                    [class.bg-base-200]="!data"
-                    [class.text-neutral]="!data"
-                    [class.bg-success]="data && !expiring(row)"
-                    [class.text-success-content]="data && !expiring(row)"
-                    [class.bg-warning]="data && expiring(row) && !expired(row)"
-                    [class.text-warning-content]="
-                        data && expiring(row) && !expired(row)
-                    "
-                    [class.bg-error]="data && expired(row)"
-                    [class.text-error-content]="data && expired(row)"
-                >
-                    {{
-                        !data
-                            ? 'Never'
-                            : (data * 1000 | date: 'mediumDate') +
-                              ' &ndash; ' +
-                              (data * 1000 | date: 'shortTime')
-                    }}
-                </div>
-            </div>
+            <!-- Tone shows how soon the secret expires; the date names it -->
+            <span class="ml-4" [attr.status-pill]="expiryTone(row)">
+                {{
+                    !data
+                        ? ('COMMON.NEVER' | translate)
+                        : (data * 1000 | date: 'mediumDate') +
+                          ' &ndash; ' +
+                          (data * 1000 | date: 'shortTime')
+                }}
+            </span>
         </ng-template>
         <ng-template #period_template let-data="data">
-            <div class="flex flex-col px-2 py-1" booking-period>
+            <div class="flex flex-col px-4 py-2" booking-period>
                 @for (period of bookingPeriods(data); track period.type) {
                     <div>
                         <span class="opacity-60">{{ period.type }}:</span>
@@ -141,7 +128,7 @@ export interface PlaceTenant extends TenantResponder {
             </div>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="flex items-center space-x-2 p-2">
+            <div class="flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default
@@ -210,9 +197,14 @@ export class PlaceStaffAPIComponent implements OnInit {
     public readonly domain = this._admin_data.selectedDomain('staff-api');
     public readonly tenants = signal<PlaceTenant[]>([]);
 
-    public readonly expiring = (tenant: PlaceTenant) =>
-        isSecretExpiring(tenant);
-    public readonly expired = (tenant: PlaceTenant) => isSecretExpired(tenant);
+    /** Status pill tone of a tenant's secret expiry. Neutral when it never expires */
+    public expiryTone(
+        tenant: PlaceTenant,
+    ): 'success' | 'warning' | 'error' | '' {
+        if (!tenant.secret_expiry) return '';
+        if (isSecretExpired(tenant)) return 'error';
+        return isSecretExpiring(tenant) ? 'warning' : 'success';
+    }
 
     public bookingPeriods(periods?: Record<string, number>) {
         return Object.entries(periods || {}).map(([type, minutes]) => ({

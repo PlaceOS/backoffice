@@ -1146,6 +1146,110 @@ app-chip-list {
     outline: none;
 }
 
+/*
+ * Status pill: a dot and a word on a tint of the status colour, e.g.
+ * <span status-pill="success">Online</span>. The value sets the colour:
+ * success, warning, error or info. No value is a neutral grey. Colour alone
+ * does not show a state, so always put a word in the pill. Add `pulse` to make
+ * the dot pulse, e.g. while the state is not known yet.
+ */
+[status-pill] {
+    --status: color-mix(in srgb, var(--base-content) 55%, transparent);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+    background-color: color-mix(in srgb, var(--status) 16%, transparent);
+
+    &::before {
+        content: '';
+        flex-shrink: 0;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background-color: var(--status);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        &[pulse]::before {
+            animation: status-pulse 1s ease-in-out infinite alternate;
+        }
+    }
+}
+
+[status-pill='success'] {
+    --status: var(--success);
+}
+[status-pill='warning'] {
+    --status: var(--warn);
+}
+[status-pill='error'] {
+    --status: var(--error);
+}
+[status-pill='info'] {
+    --status: var(--info);
+}
+
+@keyframes status-pulse {
+    to {
+        opacity: 0.3;
+    }
+}
+
+/*
+ * Tag: a small outlined label, e.g. a type, role or category:
+ * <span tag>Device</span>. A value tints it: success, warning, error or info.
+ * An icon in a tinted tag takes the tint colour. A link tag tints on hover.
+ */
+[tag] {
+    --tag: var(--base-content);
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0 0.375rem;
+    border: 1px solid color-mix(in srgb, var(--tag) 25%, transparent);
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    white-space: nowrap;
+    color: var(--base-content);
+    transition: background-color var(--motion-snap);
+
+    &:is([tag='success'], [tag='warning'], [tag='error'], [tag='info']) {
+        border-color: color-mix(in srgb, var(--tag) 40%, transparent);
+        background-color: color-mix(in srgb, var(--tag) 10%, transparent);
+
+        icon {
+            color: var(--tag);
+        }
+    }
+
+    &:is(a, button):hover {
+        background-color: color-mix(in srgb, var(--tag) 20%, transparent);
+    }
+}
+
+[tag='success'] {
+    --tag: var(--success);
+}
+[tag='warning'] {
+    --tag: var(--warn);
+}
+[tag='error'] {
+    --tag: var(--error);
+}
+[tag='info'] {
+    --tag: var(--info);
+}
+
 /* Checkboxes & Switches. Use native inputs: <input type="checkbox"> */
 input[type='checkbox'] {
     width: 1.125rem;

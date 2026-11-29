@@ -53,7 +53,7 @@ import { DriverStateService } from './driver-state.service';
                             key: 'state',
                             name: 'MODULES.FIELD_STATE' | translate,
                             content: state_template,
-                            size: '4rem',
+                            size: '6.5rem',
                             sortable: false,
                         },
                         {
@@ -83,30 +83,44 @@ import { DriverStateService } from './driver-state.service';
                             bind="connected"
                         ></i>
                     }
-                    <div
-                        class="mx-auto h-2 w-2 rounded-full"
-                        [class.bg-base-content]="!row.running"
-                        [class.bg-error]="row.running && !row.connected"
-                        [class.bg-success]="row.running && row.connected"
-                    ></div>
+                    <!-- Colour alone does not show the state, so name it -->
+                    <span
+                        class="ml-4"
+                        [attr.status-pill]="
+                            !row.running
+                                ? ''
+                                : row.connected
+                                  ? 'success'
+                                  : 'error'
+                        "
+                    >
+                        {{
+                            (!row.running
+                                ? 'MODULES.STATUS_STOPPED'
+                                : row.connected
+                                  ? 'MODULES.STATUS_ONLINE'
+                                  : 'MODULES.STATUS_OFFLINE'
+                            ) | translate
+                        }}
+                    </span>
                 </ng-template>
                 <ng-template #name_template let-row="row">
                     <div
-                        class="flex flex-col items-start px-4 py-2 leading-snug"
+                        class="flex max-w-full flex-col items-start overflow-hidden px-4 py-2 leading-snug"
                     >
                         <a
-                            class="truncate underline"
+                            class="max-w-full truncate font-medium underline"
                             [routerLink]="['/modules', row.id]"
                         >
                             {{ row.name }}
                         </a>
-                        <div class="font-mono text-[0.625rem] opacity-30">
+                        <div class="font-mono text-xs opacity-60">
                             {{ row.id }}
                         </div>
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div class="mx-auto flex items-center space-x-2 p-2">
+                    <div class="mx-auto flex items-center gap-1 px-2 py-1">
                         <button
                             icon
                             default

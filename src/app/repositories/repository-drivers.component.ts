@@ -61,12 +61,12 @@ import { RepositoriesStateService } from './repositories-state.service';
             <div class="h-8 w-full"></div>
             <ng-template #name_template let-row="row">
                 <div
-                    class="flex items-center px-4 py-2 font-mono text-sm"
+                    class="flex items-center px-4 py-3 font-mono text-sm"
                     [innerHTML]="row | driverFormat"
                 ></div>
             </ng-template>
             <ng-template #actions_template let-row="row">
-                <div class="flex items-center space-x-2 p-2">
+                <div class="flex items-center gap-1 px-2 py-1">
                     <button
                         icon
                         default

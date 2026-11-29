@@ -74,7 +74,7 @@ import { BrokerFormComponent } from './broker-form.component';
                             key: 'tls',
                             name: 'ADMIN.BROKERS_FIELD_TLS' | translate,
                             content: tls_template,
-                            size: '4rem',
+                            size: '6rem',
                         },
                         {
                             key: 'filters',
@@ -96,24 +96,24 @@ import { BrokerFormComponent } from './broker-form.component';
             </div>
         </div>
         <ng-template #mono_template let-data="data">
-            <div class="p-4 font-mono text-sm">{{ data }}</div>
+            <div class="px-4 py-3 font-mono text-xs">{{ data }}</div>
         </ng-template>
 
         <ng-template #auth_type_template let-data="data">
-            <div class="p-4">
+            <div class="px-4">
                 @switch (data) {
                     @case (0) {
-                        <span>{{
+                        <span tag>{{
                             'ADMIN.BROKERS_AUTH_TYPE_CERT' | translate
                         }}</span>
                     }
                     @case (2) {
-                        <span>{{
+                        <span tag>{{
                             'ADMIN.BROKERS_AUTH_TYPE_PASS' | translate
                         }}</span>
                     }
                     @default {
-                        <span>{{
+                        <span tag>{{
                             'ADMIN.BROKERS_AUTH_TYPE_NONE' | translate
                         }}</span>
                     }
@@ -121,35 +121,24 @@ import { BrokerFormComponent } from './broker-form.component';
             </div>
         </ng-template>
         <ng-template #tls_template let-data="data">
-            @if (data) {
-                <div
-                    class="bg-success mx-auto flex h-8 w-8 items-center justify-center rounded-sm"
-                >
-                    <icon class="text-success-content text-xl">lock</icon>
-                </div>
-            }
-            @if (!data) {
-                <div
-                    class="bg-error mx-auto flex h-8 w-8 items-center justify-center rounded-sm"
-                >
-                    <icon class="text-error-content text-xl"> lock_open </icon>
-                </div>
-            }
+            <span class="ml-4" [attr.status-pill]="data ? 'success' : 'error'">
+                {{ (data ? 'COMMON.TLS' : 'COMMON.NO_TLS') | translate }}
+            </span>
         </ng-template>
         <ng-template #filters_template let-data="data">
-            <div class="p-4">
+            <div class="px-4 py-3">
                 @if (data) {
-                    <code>{{ data | json }}</code>
+                    <code class="font-mono text-xs">{{ data | json }}</code>
                 }
                 @if (!data) {
-                    <span class="text-xs opacity-30">
+                    <span class="text-xs opacity-60">
                         {{ 'ADMIN.BROKERS_FILTERS_EMPTY' | translate }}
                     </span>
                 }
             </div>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="flex items-center space-x-2 p-2">
+            <div class="flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

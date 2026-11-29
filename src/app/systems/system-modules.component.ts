@@ -37,13 +37,12 @@ import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { SystemStateService } from './system-state.service';
 
-/** Colour of each module status, for the status pill in the state column */
-const STATUS_COLORS = {
-    'MODULES.STATUS_STOPPED':
-        'color-mix(in srgb, var(--base-content) 55%, transparent)',
-    'MODULES.STATUS_WAITING': 'var(--warn)',
-    'MODULES.STATUS_ONLINE': 'var(--success)',
-    'MODULES.STATUS_OFFLINE': 'var(--error)',
+/** Colour of each module status pill. An empty value is neutral grey */
+const STATUS_TONES = {
+    'MODULES.STATUS_STOPPED': '',
+    'MODULES.STATUS_WAITING': 'warning',
+    'MODULES.STATUS_ONLINE': 'success',
+    'MODULES.STATUS_OFFLINE': 'error',
 } satisfies Record<ReturnType<SystemModulesComponent['moduleStatus']>, string>;
 
 @Component({
@@ -208,15 +207,16 @@ const STATUS_COLORS = {
                     <!-- Colour alone does not show the state, so name it -->
                     @let status = moduleStatus(row);
                     <button
-                        status
                         binding
                         [sys]="item.id"
                         [mod]="bindings()[index]"
                         bind="connected"
                         [(model)]="row.connected"
-                        class="ml-4 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
-                        [class.waiting]="status === 'MODULES.STATUS_WAITING'"
-                        [style.--status]="status_colors[status]"
+                        class="ml-4"
+                        [attr.status-pill]="status_tones[status]"
+                        [attr.pulse]="
+                            status === 'MODULES.STATUS_WAITING' ? '' : null
+                        "
                         (click)="setActive(index)"
                         [cdkMenuTriggerFor]="context_menu"
                         (cdkMenuOpened)="menu_item.set(row)"
@@ -245,8 +245,8 @@ const STATUS_COLORS = {
                             </span>
                             @if (row.edge_id) {
                                 <a
-                                    edge
-                                    class="inline-flex shrink-0 items-center gap-0.5 rounded-sm border pr-1.5 pl-1 text-[0.6875rem] leading-3.5 font-medium"
+                                    tag="info"
+                                    class="font-medium"
                                     [appTooltip]="row.edge_id"
                                     [attr.aria-label]="
                                         ('COMMON.EDGE' | translate) +
@@ -268,9 +268,7 @@ const STATUS_COLORS = {
                 </ng-template>
                 <ng-template #type_template let-row="row">
                     <div class="px-4">
-                        <span
-                            class="border-base-300 rounded-sm border px-1.5 py-0.5 text-xs whitespace-nowrap"
-                        >
+                        <span tag>
                             {{ driver_type(row.role || row.driver?.role) }}
                         </span>
                     </div>
@@ -392,59 +390,12 @@ const STATUS_COLORS = {
                 margin-left: 1rem;
             }
 
-            /* Status pill: a dot and a label on a tint of the status colour */
-            [status] {
-                background-color: color-mix(
-                    in srgb,
-                    var(--status) 16%,
-                    transparent
-                );
-            }
-            [status]::before {
-                content: '';
-                width: 0.5rem;
-                height: 0.5rem;
-                border-radius: 50%;
-                background-color: var(--status);
-            }
-            @media (prefers-reduced-motion: no-preference) {
-                [status].waiting::before {
-                    animation: status-pulse 1s ease-in-out infinite alternate;
-                }
-            }
-            /* Edge tag: a quiet tint of the info colour, so it does not
-               draw the eye before the module name */
-            [edge] {
-                color: var(--base-content);
-                border-color: color-mix(in srgb, var(--info) 40%, transparent);
-                background-color: color-mix(
-                    in srgb,
-                    var(--info) 10%,
-                    transparent
-                );
-                transition: background-color var(--motion-snap);
-            }
-            [edge]:hover {
-                background-color: color-mix(
-                    in srgb,
-                    var(--info) 20%,
-                    transparent
-                );
-            }
-            [edge] icon {
-                color: var(--info);
-            }
             [tls] {
                 color: var(--success);
             }
             /* Faded, so the many plain TCP devices do not look like errors */
             [no-tls] {
                 color: color-mix(in srgb, var(--error) 55%, transparent);
-            }
-            @keyframes status-pulse {
-                to {
-                    opacity: 0.3;
-                }
             }
         `,
     ],
@@ -491,7 +442,7 @@ export class SystemModulesComponent {
         this.modules();
         return Date.now();
     });
-    public readonly status_colors = STATUS_COLORS;
+    public readonly status_tones = STATUS_TONES;
     public readonly debugging = this._service.debug_state;
     public readonly bindings = this._service.module_bindings;
 

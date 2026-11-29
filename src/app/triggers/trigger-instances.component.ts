@@ -28,7 +28,7 @@ import { TriggerStateService } from './trigger-state.service';
                         key: 'state',
                         name: 'TRIGGERS.FIELD_STATE' | translate,
                         content: state_template,
-                        size: '4rem',
+                        size: '6.5rem',
                         sortable: false,
                     },
                     {
@@ -49,15 +49,19 @@ import { TriggerStateService } from './trigger-state.service';
                 [empty_message]="'TRIGGERS.INSTANCES_EMPTY' | translate"
             />
             <ng-template #state_template let-row="row">
-                <div
-                    class="mx-auto h-2 w-2 rounded-full"
-                    [class.bg-base-content]="!row.enabled"
-                    [class.bg-success]="row.enabled"
-                ></div>
+                <span
+                    class="ml-4"
+                    [attr.status-pill]="row.enabled ? 'success' : ''"
+                >
+                    {{
+                        (row.enabled ? 'COMMON.ENABLED' : 'COMMON.DISABLED')
+                            | translate
+                    }}
+                </span>
             </ng-template>
             <ng-template #name_template let-row="row">
                 <a
-                    class="p-4 underline"
+                    class="max-w-full truncate px-4 py-3 font-medium underline"
                     [routerLink]="
                         row.zone_id
                             ? ['/zones', row.zone_id]
@@ -69,12 +73,12 @@ import { TriggerStateService } from './trigger-state.service';
                 </a>
             </ng-template>
             <ng-template #added_template let-row="row">
-                <div class="p-4">
+                <div class="px-4 py-3">
                     {{ +row.created_at * 1000 | dateFrom }}
                 </div>
             </ng-template>
             <ng-template #actions_template let-row="row">
-                <div class="mx-auto flex items-center space-x-2 p-2">
+                <div class="mx-auto flex items-center gap-1 px-2 py-1">
                     <button
                         icon
                         default

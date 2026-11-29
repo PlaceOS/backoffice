@@ -36,21 +36,19 @@ import { DomainStateService } from './domain-state.service';
             />
         </div>
         <ng-template #name_template let-row="row">
-            <div class="flex min-w-0 flex-col px-4 py-2">
-                <div class="truncate text-sm" [title]="row.name">
+            <div class="flex min-w-0 flex-col px-4 py-2 leading-snug">
+                <div class="truncate font-medium" [title]="row.name">
                     {{ row.name }}
                 </div>
-                <div class="truncate text-xs opacity-30" [title]="row.email">
+                <div class="truncate text-xs opacity-60" [title]="row.email">
                     {{ row.email }}
                 </div>
             </div>
         </ng-template>
         <ng-template #role_template let-row="row">
-            <div class="p-4">
-                <code
-                    [class.opacity-20]="!row.sys_admin && !row.support"
-                    class="px-2 py-1"
-                >
+            <!-- Admin and support roles are tinted to stand out -->
+            <div class="px-4 py-3">
+                <span [attr.tag]="row.sys_admin || row.support ? 'info' : ''">
                     {{
                         (row.sys_admin
                             ? 'COMMON.USER_ADMIN'
@@ -59,7 +57,7 @@ import { DomainStateService } from './domain-state.service';
                               : 'COMMON.USER_BASIC'
                         ) | translate
                     }}
-                </code>
+                </span>
             </div>
         </ng-template>
     `,
