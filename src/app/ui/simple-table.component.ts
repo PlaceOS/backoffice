@@ -307,16 +307,24 @@ function sortKey(value: unknown): string {
     `,
     styles: [
         `
-            :host,
-            :host > [role='table'] {
+            :host {
                 min-width: 100%;
-                overflow: hidden;
+            }
+            /*
+             * Never narrower than its columns. Pages set a fixed minimum width,
+             * and a wide cell (e.g. a long address) would otherwise push the
+             * last columns out of the clipped table. Text that can wrap still
+             * wraps, as this is the min-content width.
+             */
+            :host > [role='table']:not(.virtual-table) {
+                min-width: min-content;
             }
 
             :host:has(.virtual-table) {
                 display: block;
                 height: 100%;
                 min-height: 0;
+                overflow: hidden;
             }
             .virtual-table {
                 height: 100%;

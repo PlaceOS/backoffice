@@ -146,7 +146,7 @@ const STATUS_COLORS = {
                     [class.opacity-60]="loading().modules"
                 >
                     <simple-table
-                        class="block min-w-312 text-sm"
+                        class="block min-w-312 shrink-0 grow text-sm"
                         [data]="modules"
                         (enter_row)="setActive($event)"
                         [columns]="[
