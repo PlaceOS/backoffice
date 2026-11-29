@@ -94,6 +94,7 @@
         "OFFLINE": "オフライン",
         "SECURE": "セキュア",
         "TLS": "TLS",
+        "NO_TLS": "TLSなし",
         "UDP": "UDP",
         "EDIT_TYPE": "{{ name }}を編集",
         "CREATE_FROM_TYPE": "この{{ name }}から新規作成",

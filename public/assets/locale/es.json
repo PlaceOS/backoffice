@@ -94,6 +94,7 @@
         "OFFLINE": "Fuera de línea",
         "SECURE": "Seguro",
         "TLS": "TLS",
+        "NO_TLS": "Sin TLS",
         "UDP": "UDP",
         "EDIT_TYPE": "Editar {{ name }}",
         "CREATE_FROM_TYPE": "Crear nuevo desde este {{ name }}",

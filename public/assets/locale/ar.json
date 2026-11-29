@@ -94,6 +94,7 @@
         "OFFLINE": "غير متصل",
         "SECURE": "آمن",
         "TLS": "TLS",
+        "NO_TLS": "بدون TLS",
         "UDP": "UDP",
         "EDIT_TYPE": "تحرير {{ name }}",
         "CREATE_FROM_TYPE": "إنشاء جديد من هذا {{ name }}",
