@@ -222,7 +222,7 @@ function sortKey(value: unknown): string {
                                     (keydown.arrowup)="moveRow(i, -1, $event)"
                                     (keydown.arrowdown)="moveRow(i, 1, $event)"
                                 >
-                                    <icon class="text-xl">unfold_more</icon>
+                                    <icon class="text-xl">drag_indicator</icon>
                                 </button>
                             </div>
                             <ng-container
@@ -364,6 +364,7 @@ function sortKey(value: unknown): string {
             }
             /* Drag handles stay quiet until the row is in use */
             [handle] button {
+                cursor: grab;
                 opacity: 0.4;
                 transition: opacity 120ms;
             }

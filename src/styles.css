@@ -636,6 +636,15 @@ span.highlight {
     @apply shadow-md;
 }
 
+/*
+ * Keep the grabbing cursor for the whole drag. The preview ignores the
+ * pointer, so the element under it would set the cursor otherwise.
+ */
+:root:has(.cdk-drag-preview),
+:root:has(.cdk-drag-preview) * {
+    cursor: grabbing !important;
+}
+
 /*=============================================================*\
  |||||||||||||||||||||   Native Overrides   ||||||||||||||||||||
 \*=============================================================*/
