@@ -5603,7 +5603,7 @@ input[type=checkbox][role=switch]::before,
 input[type=checkbox][role=switch]::after {
   content: "";
   position: absolute;
-  top: 0;
+  top: -2px;
   left: 0;
   width: 1.25rem;
   height: 1.25rem;
@@ -5630,7 +5630,7 @@ input[type=checkbox][role=switch]::after {
 }
 input[type=checkbox][role=switch]:checked {
   --switch-chonk: var(--secondary-focus);
-  --switch-thumb-x: 1rem;
+  --switch-thumb-x: calc(1rem - 2px);
   --switch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --switch-icon-color: var(--secondary);
   background-color: hsl(237, 37%, 20%);

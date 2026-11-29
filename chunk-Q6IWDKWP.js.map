@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "src/env/version.ts"
+  ],
+  "sourcesContent": [
+    "// IMPORTANT: THIS FILE IS AUTO GENERATED! DO NOT MANUALLY EDIT OR CHECKIN!\n/* tslint:disable */\nexport const VERSION = {\n    \"dirty\": false,\n    \"raw\": \"v2610.1-140-g5d761c5e\",\n    \"hash\": \"g5d761c5e\",\n    \"distance\": 140,\n    \"tag\": \"v2610.1\",\n    \"semver\": null,\n    \"suffix\": \"140-g5d761c5e\",\n    \"semverString\": \"\",\n    \"stamp\": \"2611.686\",\n    \"version\": \"0.0.0\",\n    \"time\": 1795961306064\n};\n/* tslint:enable */\n"
+  ],
+  "mappings": ";AAEO,IAAM,UAAU;AAAA,EACnB,SAAS;AAAA,EACT,OAAO;AAAA,EACP,QAAQ;AAAA,EACR,YAAY;AAAA,EACZ,OAAO;AAAA,EACP,UAAU;AAAA,EACV,UAAU;AAAA,EACV,gBAAgB;AAAA,EAChB,SAAS;AAAA,EACT,WAAW;AAAA,EACX,QAAQ;AACZ;",
+  "names": [],
+  "debugId": "56359222-1c5f-5d7d-a1e6-d76ed9665781"
+}
