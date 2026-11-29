@@ -461,7 +461,7 @@ describe('SimpleTableComponent', () => {
             fixture.detectChanges();
             await fixture.whenStable();
 
-            expect(component.column_template()).toBe('3.5rem auto');
+            expect(component.column_template()).toBe('2.5rem auto');
         });
     });
 

@@ -154,7 +154,7 @@ const STATUS_COLORS = {
                                 key: 'state',
                                 name: 'SYSTEMS.MODULE_FIELD_STATE' | translate,
                                 content: state_template,
-                                size: '7.5rem',
+                                size: '6.5rem',
                             },
                             {
                                 key: 'name',
@@ -214,7 +214,7 @@ const STATUS_COLORS = {
                         [mod]="bindings()[index]"
                         bind="connected"
                         [(model)]="row.connected"
-                        class="mx-4 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
+                        class="ml-4 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
                         [class.waiting]="status === 'MODULES.STATUS_WAITING'"
                         [style.--status]="status_colors[status]"
                         (click)="setActive(index)"

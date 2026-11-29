@@ -204,7 +204,7 @@ function sortKey(value: unknown): string {
                             <div
                                 role="cell"
                                 handle
-                                class="border-base-200 z-0 flex min-h-full items-center justify-center px-2"
+                                class="border-base-200 z-0 flex min-h-full items-center justify-center px-1"
                                 [style.gridArea]="gridSquare(2 + i, 1)"
                                 [class.border-b]="i !== data_length() - 1"
                                 [style.background]="color()[i]"
@@ -212,7 +212,7 @@ function sortKey(value: unknown): string {
                                 <button
                                     icon
                                     ripple
-                                    class="h-full w-full rounded-none"
+                                    class="h-full w-full min-w-0 rounded-none"
                                     [attr.aria-label]="
                                         'COMMON.MOVE_ROW' | translate
                                     "
@@ -222,7 +222,7 @@ function sortKey(value: unknown): string {
                                     (keydown.arrowup)="moveRow(i, -1, $event)"
                                     (keydown.arrowdown)="moveRow(i, 1, $event)"
                                 >
-                                    <icon class="text-2xl">unfold_more</icon>
+                                    <icon class="text-xl">unfold_more</icon>
                                 </button>
                             </div>
                             <ng-container
@@ -556,7 +556,7 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
                     (this.virtual_enabled() ? 'minmax(0, 1fr)' : 'auto'),
             )
             .join(' ');
-        template = this.can_reorder() ? `3.5rem ${template}` : template;
+        template = this.can_reorder() ? `2.5rem ${template}` : template;
         return template;
     });
 
