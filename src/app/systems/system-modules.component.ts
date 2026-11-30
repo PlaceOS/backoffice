@@ -21,6 +21,10 @@ import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
 import { AppLink } from '../common/types';
 import {
+    MODULE_STATUS_TONES,
+    moduleStatus,
+} from '../modules/modules.utilities';
+import {
     ModuleStateModalData,
     ViewModuleStateModalComponent,
 } from '../overlays/view-module-state.component';
@@ -36,14 +40,6 @@ import { ModuleRuntimeErrorsModalComponent } from '../ui/module-runtime-errors-m
 import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { SystemStateService } from './system-state.service';
-
-/** Colour of each module status pill. An empty value is neutral grey */
-const STATUS_TONES = {
-    'MODULES.STATUS_STOPPED': '',
-    'MODULES.STATUS_WAITING': 'warning',
-    'MODULES.STATUS_ONLINE': 'success',
-    'MODULES.STATUS_OFFLINE': 'error',
-} satisfies Record<ReturnType<SystemModulesComponent['moduleStatus']>, string>;
 
 @Component({
     selector: 'system-modules',
@@ -442,7 +438,8 @@ export class SystemModulesComponent {
         this.modules();
         return Date.now();
     });
-    public readonly status_tones = STATUS_TONES;
+    public readonly status_tones = MODULE_STATUS_TONES;
+    public readonly moduleStatus = moduleStatus;
     public readonly debugging = this._service.debug_state;
     public readonly bindings = this._service.module_bindings;
 
@@ -666,15 +663,6 @@ export class SystemModulesComponent {
     public drop([previous, current]: [number, number]) {
         if (previous === current) return;
         this._service.reorderModules(previous, current);
-    }
-
-    /** Locale key for the state the status pill shows */
-    public moduleStatus(module: Module) {
-        if (!module.running) return 'MODULES.STATUS_STOPPED';
-        if (module.connected == null) return 'MODULES.STATUS_WAITING';
-        return module.connected
-            ? 'MODULES.STATUS_ONLINE'
-            : 'MODULES.STATUS_OFFLINE';
     }
 
     public addModule() {

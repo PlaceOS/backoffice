@@ -342,7 +342,12 @@
         "CUSTOM_NAME": "Nom personnalisé",
         "STATE": "État du module",
         "STATE_UPDATE": "Mettre à jour l'état",
-        "STATE_LOADING": "Chargement de l'état du module..."
+        "STATE_LOADING": "Chargement de l'état du module...",
+        "STATUS_LABEL": "État de la connexion : {{ status }}",
+        "STATUS_STOPPED": "Arrêté",
+        "STATUS_WAITING": "En attente",
+        "STATUS_ONLINE": "En ligne",
+        "STATUS_OFFLINE": "Hors ligne"
     },
     "ZONES": {
         "SINGULAR": "Zone",

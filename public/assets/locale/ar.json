@@ -342,7 +342,12 @@
         "CUSTOM_NAME": "اسم مخصص",
         "STATE": "حالة الوحدة",
         "STATE_UPDATE": "تحديث الحالة",
-        "STATE_LOADING": "جاري تحميل حالة الوحدة..."
+        "STATE_LOADING": "جاري تحميل حالة الوحدة...",
+        "STATUS_LABEL": "حالة الاتصال: {{ status }}",
+        "STATUS_STOPPED": "متوقف",
+        "STATUS_WAITING": "قيد الانتظار",
+        "STATUS_ONLINE": "متصل",
+        "STATUS_OFFLINE": "غير متصل"
     },
     "ZONES": {
         "SINGULAR": "منطقة",

@@ -8,6 +8,10 @@ import {
 } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
 
+import {
+    MODULE_STATUS_TONES,
+    moduleStatus,
+} from '../modules/modules.utilities';
 import { BindingDirective } from '../ui/binding.directive';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
 import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
@@ -84,24 +88,15 @@ import { DriverStateService } from './driver-state.service';
                         ></i>
                     }
                     <!-- Colour alone does not show the state, so name it -->
+                    @let status = moduleStatus(row);
                     <span
                         class="ml-4"
-                        [attr.status-pill]="
-                            !row.running
-                                ? ''
-                                : row.connected
-                                  ? 'success'
-                                  : 'error'
+                        [attr.status-pill]="status_tones[status]"
+                        [attr.pulse]="
+                            status === 'MODULES.STATUS_WAITING' ? '' : null
                         "
                     >
-                        {{
-                            (!row.running
-                                ? 'MODULES.STATUS_STOPPED'
-                                : row.connected
-                                  ? 'MODULES.STATUS_ONLINE'
-                                  : 'MODULES.STATUS_OFFLINE'
-                            ) | translate
-                        }}
+                        {{ status | translate }}
                     </span>
                 </ng-template>
                 <ng-template #name_template let-row="row">
@@ -270,6 +265,8 @@ import { DriverStateService } from './driver-state.service';
 export class DriverModulesComponent {
     private _service = inject(DriverStateService);
 
+    public readonly status_tones = MODULE_STATUS_TONES;
+    public readonly moduleStatus = moduleStatus;
     public readonly loading_systems = signal('');
     /** Signal holding the value of the search */
     public readonly filter = model('');
