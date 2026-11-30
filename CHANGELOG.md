@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 #### Admin
 
 - Domain-correct imports and uploads, retries and live build jobs
+- Build jobs show the real build error, with filters and search
 
 #### App
 
