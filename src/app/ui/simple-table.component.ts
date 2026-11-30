@@ -65,7 +65,7 @@ function sortKey(value: unknown): string {
                 virtual_enabled() ? data_view().length + 1 : null
             "
             [class.virtual-table]="virtual_enabled()"
-            class="border-base-200 grid overflow-visible border text-left"
+            class="border-base-200 grid overflow-clip rounded-lg border text-left"
             [style.gridTemplateColumns]="column_template()"
             cdkDropList
             (cdkDropListDropped)="
@@ -80,7 +80,7 @@ function sortKey(value: unknown): string {
                 @if (can_reorder()) {
                     <div
                         role="columnheader"
-                        class="border-base-200 bg-base-300 sticky top-0 z-10 flex min-h-full items-center justify-between border-r px-2"
+                        class="border-base-200 sticky top-0 z-10 flex min-h-full items-center justify-between border-b px-2"
                         [style.gridArea]="gridSquare(1, 1)"
                     >
                         <span class="sr-only">
@@ -100,7 +100,7 @@ function sortKey(value: unknown): string {
                         header
                         role="columnheader"
                         [id]="'column-' + column.key"
-                        class="border-base-200 bg-base-300 sticky top-0 z-10 flex min-h-full"
+                        class="border-base-200 sticky top-0 z-10 flex min-h-full border-b"
                         [style.gridArea]="
                             gridSquare(1, 1 + i + (can_reorder() ? 1 : 0))
                         "
@@ -112,18 +112,17 @@ function sortKey(value: unknown): string {
                                 : null
                         "
                         [class.active]="sorted"
-                        [class.border-r]="i !== active_columns().length - 1"
                         [class.width]="column.size"
                     >
                         @if (can_sort_column) {
                             <button
                                 type="button"
                                 ripple
-                                class="flex w-full items-center justify-between p-4 text-left"
+                                class="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left"
                                 (click)="setSort(column.key)"
                             >
                                 <span
-                                    class="font-medium"
+                                    class="text-xs font-medium tracking-wider uppercase"
                                     [class.sr-only]="column.hide_name"
                                 >
                                     {{ column.name || column.key }}
@@ -138,7 +137,7 @@ function sortKey(value: unknown): string {
                             </button>
                         } @else {
                             <span
-                                class="flex items-center p-4 font-medium"
+                                class="flex items-center px-4 py-2.5 text-xs font-medium tracking-wider uppercase"
                                 [class.sr-only]="column.hide_name"
                             >
                                 {{ column.name || column.key }}
@@ -204,7 +203,8 @@ function sortKey(value: unknown): string {
                             ></div>
                             <div
                                 role="cell"
-                                class="border-base-200 z-0 flex min-h-full items-center justify-center border-r px-2"
+                                handle
+                                class="border-base-200 z-0 flex min-h-full items-center justify-center px-1"
                                 [style.gridArea]="gridSquare(2 + i, 1)"
                                 [class.border-b]="i !== data_length() - 1"
                                 [style.background]="color()[i]"
@@ -212,7 +212,7 @@ function sortKey(value: unknown): string {
                                 <button
                                     icon
                                     ripple
-                                    class="h-full w-full rounded-none"
+                                    class="h-full w-full min-w-0 rounded-none"
                                     [attr.aria-label]="
                                         'COMMON.MOVE_ROW' | translate
                                     "
@@ -222,7 +222,7 @@ function sortKey(value: unknown): string {
                                     (keydown.arrowup)="moveRow(i, -1, $event)"
                                     (keydown.arrowdown)="moveRow(i, 1, $event)"
                                 >
-                                    <icon class="text-2xl">unfold_more</icon>
+                                    <icon class="text-xl">drag_indicator</icon>
                                 </button>
                             </div>
                             <ng-container
@@ -268,14 +268,13 @@ function sortKey(value: unknown): string {
                         )
                     "
                     [class.border-b]="i !== data_length() - 1"
-                    [class.border-r]="j !== active_columns().length - 1"
                     [class.width]="column.size"
                     [attr.data-row]="i"
                     [style.background]="color()[i]"
                 >
                     @switch (columnType(column)) {
                         @default {
-                            <div class="p-4">
+                            <div class="px-4 py-3">
                                 {{ row[column.key] }}
                                 @if (
                                     row[column.key] === null ||
@@ -308,21 +307,41 @@ function sortKey(value: unknown): string {
     `,
     styles: [
         `
-            :host,
-            :host > [role='table'] {
+            :host {
                 min-width: 100%;
-                overflow: hidden;
+            }
+            /*
+             * Never narrower than its columns. Pages set a fixed minimum width,
+             * and a wide cell (e.g. a long address) would otherwise push the
+             * last columns out of the clipped table. Text that can wrap still
+             * wraps, as this is the min-content width.
+             */
+            :host > [role='table']:not(.virtual-table) {
+                min-width: min-content;
             }
 
             :host:has(.virtual-table) {
                 display: block;
                 height: 100%;
                 min-height: 0;
+                overflow: hidden;
             }
             .virtual-table {
                 height: 100%;
                 width: 100%;
                 grid-template-rows: auto minmax(0, 1fr);
+            }
+            /* Quiet header: small muted text on a light tint. Opaque, as it is sticky. */
+            [role='columnheader'] {
+                color: color-mix(in srgb, var(--base-content) 65%, transparent);
+                background-color: color-mix(
+                    in srgb,
+                    var(--base-content) 4%,
+                    var(--base-100)
+                );
+            }
+            [role='columnheader'].active {
+                color: var(--base-content);
             }
             [header] icon {
                 opacity: 0;
@@ -332,6 +351,25 @@ function sortKey(value: unknown): string {
                 opacity: 0.3;
             }
             [header].active icon {
+                opacity: 1;
+                color: var(--primary);
+            }
+            /* Lines only between rows, so tint the row under the pointer */
+            [role='row']:hover > [role='cell'] {
+                background-color: color-mix(
+                    in srgb,
+                    var(--base-content) 4%,
+                    transparent
+                );
+            }
+            /* Drag handles stay quiet until the row is in use */
+            [handle] button {
+                cursor: grab;
+                opacity: 0.4;
+                transition: opacity 120ms;
+            }
+            [role='row']:hover [handle] button,
+            [handle] button:focus-visible {
                 opacity: 1;
             }
         `,
@@ -519,7 +557,7 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
                     (this.virtual_enabled() ? 'minmax(0, 1fr)' : 'auto'),
             )
             .join(' ');
-        template = this.can_reorder() ? `3.5rem ${template}` : template;
+        template = this.can_reorder() ? `2.5rem ${template}` : template;
         return template;
     });
 

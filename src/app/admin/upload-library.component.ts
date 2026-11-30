@@ -186,9 +186,9 @@ const UPLOAD_RELOAD_MS = 1000;
             </div>
         </div>
         <ng-template #name_template let-upload="row">
-            <div class="flex h-full w-full items-center p-4 text-xs">
+            <div class="flex w-full min-w-0 items-center px-4 py-3">
                 <div
-                    class="mono w-px flex-1 truncate"
+                    class="w-px flex-1 truncate font-mono text-xs"
                     [appTooltip]="upload.file_name"
                 >
                     {{ upload.file_name }}
@@ -196,18 +196,22 @@ const UPLOAD_RELOAD_MS = 1000;
             </div>
         </ng-template>
         <ng-template #type_template let-upload="row">
-            <div class="mono truncate p-4 text-xs">{{ upload.mime_type }}</div>
+            <div class="truncate px-4 py-3 font-mono text-xs">
+                {{ upload.mime_type }}
+            </div>
         </ng-template>
         <ng-template #size_template let-upload="row">
-            <div class="mono w-full p-4 text-right text-xs">
+            <div class="w-full px-4 py-3 text-right font-mono text-xs">
                 {{ sizeOf(upload.file_size) }}
             </div>
         </ng-template>
         <ng-template #date_template let-upload="row">
-            <div class="p-4">{{ +upload.created_at * 1000 | dateFrom }}</div>
+            <div class="px-4 py-3">
+                {{ +upload.created_at * 1000 | dateFrom }}
+            </div>
         </ng-template>
         <ng-template #actions_template let-upload="row">
-            <div class="flex w-full items-center justify-end space-x-2 px-2">
+            <div class="flex w-full items-center justify-end gap-1 px-2 py-1">
                 <button
                     icon
                     default

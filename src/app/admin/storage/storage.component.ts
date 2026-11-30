@@ -61,7 +61,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                         {
                             key: 'storage_type',
                             name: 'ADMIN.STORAGE_FIELD_TYPE' | translate,
-                            content: code_template,
+                            content: type_template,
                             size: '6rem',
                         },
                         {
@@ -103,40 +103,37 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
         </div>
         <ng-template #name_template let-row="row">
             <div class="flex flex-col px-4 py-2">
-                <div>
+                <div class="font-medium">
                     {{ row.domain?.name || row.authority_id }}
                 </div>
                 @if (!row.domain?.name && !row.authority_id) {
-                    <span class="opacity-30">Any Domain</span>
+                    <span class="opacity-60">Any Domain</span>
                 }
-                <div class="text-xs opacity-30">{{ row.authority_id }}</div>
+                <div class="font-mono text-xs opacity-60">
+                    {{ row.authority_id }}
+                </div>
+            </div>
+        </ng-template>
+        <ng-template #type_template let-data="data">
+            <div class="px-4">
+                <span tag>{{ data }}</span>
             </div>
         </ng-template>
         <ng-template #code_template let-data="data">
-            <div class="p-4">
-                <code>{{ data }}</code>
-            </div>
+            <div class="px-4 py-3 font-mono text-xs">{{ data }}</div>
         </ng-template>
         <ng-template #date_from_template let-data="data">
-            <div class="p-4">
+            <div class="px-4 py-3">
                 {{ +data * 1000 | dateFrom }}
             </div>
         </ng-template>
         <ng-template #bool_template let-data="data">
-            <div class="flex h-full w-full items-center justify-center">
-                <div
-                    class="flex h-8 w-8 items-center justify-center rounded-sm"
-                    [class.bg-success]="data"
-                    [class.text-success-content]="data"
-                    [class.bg-error]="!data"
-                    [class.text-error-content]="!data"
-                >
-                    <icon class="text-2xl">{{ data ? 'check' : 'close' }}</icon>
-                </div>
-            </div>
+            <span class="ml-4" [attr.status-pill]="data ? 'success' : ''">
+                {{ (data ? 'COMMON.TRUE' : 'COMMON.FALSE') | translate }}
+            </span>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="mx-auto flex items-center space-x-2 p-2">
+            <div class="mx-auto flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

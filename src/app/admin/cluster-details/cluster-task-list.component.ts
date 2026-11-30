@@ -123,33 +123,32 @@ const task_details = {};
             </div>
         </div>
         <ng-template #name_template let-row="row">
-            <div class="flex flex-col px-4 py-2 font-mono">
-                <div class="mb-1">{{ taskDetails(row.id).path }}</div>
-                <div class="flex items-center space-x-2 text-[0.625rem]">
-                    <div class="bg-info text-info-content rounded-sm px-2">
-                        {{ taskDetails(row.id).type }}
-                    </div>
-                    <div class="bg-base-200 rounded-sm px-2">
-                        {{ taskDetails(row.id).hash }}
-                    </div>
-                    <div class="bg-base-200 rounded-sm px-2">
-                        {{ taskDetails(row.id).arch }}
-                    </div>
+            @let details = taskDetails(row.id);
+            <div class="flex min-w-0 flex-col gap-1 px-4 py-2">
+                <div class="font-mono font-medium break-all">
+                    {{ details.path }}
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span tag="info">{{ details.type }}</span>
+                    <span tag>{{ details.arch }}</span>
+                    <span class="font-mono text-xs opacity-60">
+                        {{ details.hash }}
+                    </span>
                 </div>
             </div>
         </ng-template>
         <ng-template #cpu_template let-row="row">
-            <div class="w-full p-4 text-right">
+            <div class="w-full px-4 py-3 text-right">
                 {{ row.cpu_usage.toFixed(2) }}%
             </div>
         </ng-template>
         <ng-template #memory_template let-usage="data">
-            <div class="w-full p-4 text-right font-mono text-xs">
+            <div class="w-full px-4 py-3 text-right font-mono text-xs">
                 {{ usage }}
             </div>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="mx-auto flex items-center space-x-2 p-2">
+            <div class="mx-auto flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

@@ -78,24 +78,22 @@ import { DomainStateService } from './domain-state.service';
             </div>
         </div>
         <ng-template #name_template let-row="row">
-            <div class="flex flex-col px-4 py-2">
-                <div class="text-sm">{{ row.name }}</div>
-            </div>
+            <div class="px-4 py-3 font-medium">{{ row.name }}</div>
         </ng-template>
         <ng-template #redirect_template let-row="row">
             <a
                 [href]="row.redirect_uri"
                 target="_blank"
-                class="truncate p-4 underline"
+                class="block max-w-full truncate px-4 py-3 font-mono text-xs underline"
             >
                 {{ row.redirect_uri }}
             </a>
         </ng-template>
         <ng-template #client_id_template let-row="row">
-            <div class="p-4 font-mono text-xs">{{ row.uid }}</div>
+            <div class="px-4 py-3 font-mono text-xs">{{ row.uid }}</div>
         </ng-template>
         <ng-template #secret_template let-row="row">
-            <div class="flex items-center gap-2 p-2">
+            <div class="flex items-center gap-2 px-2 py-1">
                 <button
                     icon
                     default
@@ -131,28 +129,28 @@ import { DomainStateService } from './domain-state.service';
         </ng-template>
         <ng-template #subsystems_template let-row="row">
             <div
-                class="flex max-w-80 flex-wrap gap-2 p-2"
+                class="flex max-w-80 flex-wrap gap-1 px-4 py-3"
                 role="list"
                 aria-label="Subsystems"
             >
                 @for (subsystem of row.subsystems || []; track subsystem) {
-                    <span class="chip" role="listitem">{{ subsystem }}</span>
+                    <span tag role="listitem">{{ subsystem }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #scopes_template let-row="row">
             <div
-                class="flex max-w-80 flex-wrap gap-2 p-2"
+                class="flex max-w-80 flex-wrap gap-1 px-4 py-3"
                 role="list"
                 aria-label="Scopes"
             >
                 @for (scope of scopeList(row); track scope) {
-                    <span class="chip" role="listitem">{{ scope }}</span>
+                    <span tag role="listitem">{{ scope }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="mx-auto flex items-center space-x-2 p-2">
+            <div class="mx-auto flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

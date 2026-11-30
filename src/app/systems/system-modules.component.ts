@@ -21,6 +21,10 @@ import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
 import { AppLink } from '../common/types';
 import {
+    MODULE_STATUS_TONES,
+    moduleStatus,
+} from '../modules/modules.utilities';
+import {
     ModuleStateModalData,
     ViewModuleStateModalComponent,
 } from '../overlays/view-module-state.component';
@@ -28,7 +32,6 @@ import { BindingDirective } from '../ui/binding.directive';
 import { ContextMenuComponent } from '../ui/context-menu.component';
 import { MENU_POSITIONS } from '../ui/controls/overlay';
 import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
-import { SpinnerComponent } from '../ui/controls/spinner.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
 import { ExecuteMethodFieldComponent } from '../ui/custom-fields/system-exec/execute-method-field.component';
@@ -138,7 +141,7 @@ import { SystemStateService } from './system-state.service';
                     [class.opacity-60]="loading().modules"
                 >
                     <simple-table
-                        class="block min-w-312 text-sm"
+                        class="block min-w-312 shrink-0 grow text-sm"
                         [data]="modules"
                         (enter_row)="setActive($event)"
                         [columns]="[
@@ -146,7 +149,7 @@ import { SystemStateService } from './system-state.service';
                                 key: 'state',
                                 name: 'SYSTEMS.MODULE_FIELD_STATE' | translate,
                                 content: state_template,
-                                size: '4rem',
+                                size: '6.5rem',
                             },
                             {
                                 key: 'name',
@@ -198,109 +201,119 @@ import { SystemStateService } from './system-state.service';
                 <div class="h-16 w-full"></div>
                 <ng-template #state_template let-row="row" let-index="index">
                     <!-- Colour alone does not show the state, so name it -->
-                    @let status_label =
-                        'MODULES.STATUS_LABEL'
-                            | translate
-                                : { status: moduleStatus(row) | translate };
+                    @let status = moduleStatus(row);
                     <button
-                        dot
                         binding
                         [sys]="item.id"
                         [mod]="bindings()[index]"
                         bind="connected"
                         [(model)]="row.connected"
-                        class="mx-auto h-4 w-4 rounded-full"
-                        [class.bg-base-content]="!row.running"
-                        [class.bg-error]="
-                            row.running && row.connected === false
-                        "
-                        [class.bg-success]="row.running && !!row.connected"
-                        [class.bg-pending]="
-                            moduleStatus(row) === 'MODULES.STATUS_CONNECTING'
+                        class="ml-4"
+                        [attr.status-pill]="status_tones[status]"
+                        [attr.pulse]="
+                            status === 'MODULES.STATUS_WAITING' ? '' : null
                         "
                         (click)="setActive(index)"
                         [cdkMenuTriggerFor]="context_menu"
                         (cdkMenuOpened)="menu_item.set(row)"
                         [cdkMenuPosition]="menu_positions"
-                        [attr.aria-label]="status_label"
-                        [appTooltip]="status_label"
-                        appTooltipPosition="right"
-                    ></button>
-                    @if (moduleStatus(row) === 'MODULES.STATUS_CONNECTING') {
-                        <app-spinner
-                            class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-                            diameter="32"
-                        />
-                    }
+                        [attr.aria-label]="
+                            'MODULES.STATUS_LABEL'
+                                | translate: { status: status | translate }
+                        "
+                    >
+                        {{ status | translate }}
+                    </button>
                 </ng-template>
                 <ng-template #name_template let-row="row">
                     <div
-                        class="flex w-full max-w-full items-center justify-between space-x-2 px-4 py-2"
+                        class="flex max-w-full flex-col items-start overflow-hidden px-4 py-2 leading-snug"
                     >
-                        <div
-                            class="flex max-w-full flex-1 flex-col items-start overflow-hidden leading-snug"
+                        <a
+                            class="max-w-full truncate font-medium underline"
+                            [routerLink]="['/modules', row.id]"
                         >
-                            <a
-                                class="max-w-full truncate underline"
-                                [routerLink]="['/modules', row.id]"
-                            >
-                                {{ row.driver?.name || row.name }}
-                            </a>
-                            <div class="font-mono text-[0.625rem] opacity-30">
+                            {{ row.driver?.name || row.name }}
+                        </a>
+                        <div class="flex max-w-full items-center gap-2">
+                            <span class="truncate font-mono text-xs opacity-60">
                                 {{ row.notes || row.id }}
-                            </div>
+                            </span>
+                            @if (row.edge_id) {
+                                <a
+                                    tag="info"
+                                    class="font-medium"
+                                    [appTooltip]="row.edge_id"
+                                    [attr.aria-label]="
+                                        ('COMMON.EDGE' | translate) +
+                                        ' ' +
+                                        row.edge_id
+                                    "
+                                    [routerLink]="[
+                                        '/admin',
+                                        'edge',
+                                        row.edge_id,
+                                    ]"
+                                >
+                                    <icon class="text-xs">router</icon>
+                                    {{ 'COMMON.EDGE' | translate }}
+                                </a>
+                            }
                         </div>
-                        @if (row.edge_id) {
-                            <a
-                                icon
-                                ripple
-                                class="border-base-200 bg-info text-info-content h-6 w-6 max-w-6 min-w-6 rounded-full border text-xs"
-                                [appTooltip]="row.edge_id"
-                                [attr.aria-label]="
-                                    ('COMMON.EDGE' | translate) +
-                                    ' ' +
-                                    row.edge_id
-                                "
-                                [routerLink]="['/admin', 'edge', row.edge_id]"
-                            >
-                                E
-                            </a>
-                        }
                     </div>
                 </ng-template>
                 <ng-template #type_template let-row="row">
-                    <div class="p-4">
-                        {{ driver_type(row.role || row.driver?.role) }}
+                    <div class="px-4">
+                        <span tag>
+                            {{ driver_type(row.role || row.driver?.role) }}
+                        </span>
                     </div>
                 </ng-template>
                 <ng-template #class_template let-row="row" let-index="index">
-                    <div class="p-4 font-mono text-xs">
+                    <div class="px-4 py-2 font-mono text-xs">
                         {{ bindings()[index] }}
                     </div>
                 </ng-template>
                 <ng-template #url_template let-row="row">
-                    <div class="flex max-w-88 items-center p-4">
-                        <icon [class.opacity-0]="!row.tls" class="text-xl">
-                            lock
-                        </icon>
-                        <a
-                            [href]="
-                                row.ip
-                                    ? (row.tls ? 'https://' : 'http://') +
-                                      row.ip
-                                    : row.uri
-                            "
-                            target="_blank"
-                            class="max-w-[20rem] truncate underline"
-                        >
-                            {{ row.ip || row.uri }}
-                        </a>
-                    </div>
+                    @if (row.ip || row.uri) {
+                        <div class="flex max-w-88 items-center gap-1 px-4 py-2">
+                            @if (row.tls) {
+                                <icon
+                                    tls
+                                    class="shrink-0 text-base"
+                                    [appTooltip]="'COMMON.TLS' | translate"
+                                >
+                                    lock
+                                </icon>
+                            } @else {
+                                <icon
+                                    no-tls
+                                    class="shrink-0 text-base"
+                                    [appTooltip]="'COMMON.NO_TLS' | translate"
+                                >
+                                    lock_open_right
+                                </icon>
+                            }
+                            <a
+                                [href]="
+                                    row.ip
+                                        ? (row.tls ? 'https://' : 'http://') +
+                                          row.ip
+                                        : row.uri
+                                "
+                                target="_blank"
+                                class="max-w-[20rem] truncate font-mono text-xs underline"
+                            >
+                                {{ row.ip || row.uri }}
+                            </a>
+                        </div>
+                    }
                 </ng-template>
                 <ng-template #debug_template let-row="row">
                     <div class="mx-auto">
                         <input
                             type="checkbox"
+                            role="switch"
                             class="block"
                             [disabled]="!row.running"
                             [checked]="debugging()[row.id]"
@@ -320,7 +333,7 @@ import { SystemStateService } from './system-state.service';
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-i="index" let-row="row">
-                    <div class="mx-auto flex items-center space-x-2 p-2">
+                    <div class="mx-auto flex items-center gap-1 px-2 py-1">
                         <button
                             icon
                             default
@@ -373,21 +386,17 @@ import { SystemStateService } from './system-state.service';
                 margin-left: 1rem;
             }
 
-            .bg-success {
-                height: 0.5rem !important;
-                width: 0.5rem !important;
+            [tls] {
+                color: var(--success);
             }
-
-            [dot] {
-                transition:
-                    height 200ms,
-                    width 200ms;
+            /* Faded, so the many plain TCP devices do not look like errors */
+            [no-tls] {
+                color: color-mix(in srgb, var(--error) 55%, transparent);
             }
         `,
     ],
     imports: [
         ProgressBarComponent,
-        SpinnerComponent,
         TooltipDirective,
         CdkMenu,
         CdkMenuItem,
@@ -429,6 +438,8 @@ export class SystemModulesComponent {
         this.modules();
         return Date.now();
     });
+    public readonly status_tones = MODULE_STATUS_TONES;
+    public readonly moduleStatus = moduleStatus;
     public readonly debugging = this._service.debug_state;
     public readonly bindings = this._service.module_bindings;
 
@@ -652,15 +663,6 @@ export class SystemModulesComponent {
     public drop([previous, current]: [number, number]) {
         if (previous === current) return;
         this._service.reorderModules(previous, current);
-    }
-
-    /** Locale key for the state the status dot shows by colour */
-    public moduleStatus(module: Module) {
-        if (!module.running) return 'MODULES.STATUS_STOPPED';
-        if (module.connected == null) return 'MODULES.STATUS_CONNECTING';
-        return module.connected
-            ? 'MODULES.STATUS_CONNECTED'
-            : 'MODULES.STATUS_DISCONNECTED';
     }
 
     public addModule() {

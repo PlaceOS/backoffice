@@ -166,3 +166,21 @@ export function shortModuleError(error: unknown) {
         typeof error === 'string' ? error : httpError(error)?.message;
     return message && message.length < SHORT_ERROR_LENGTH ? message : null;
 }
+
+/** Locale key for the state a module status pill shows */
+export function moduleStatus(module: Pick<Module, 'running' | 'connected'>) {
+    if (!module.running) return 'MODULES.STATUS_STOPPED';
+    // Not known until the first binding value arrives
+    if (module.connected == null) return 'MODULES.STATUS_WAITING';
+    return module.connected
+        ? 'MODULES.STATUS_ONLINE'
+        : 'MODULES.STATUS_OFFLINE';
+}
+
+/** Colour of each module status pill. An empty value is neutral grey */
+export const MODULE_STATUS_TONES = {
+    'MODULES.STATUS_STOPPED': '',
+    'MODULES.STATUS_WAITING': 'warning',
+    'MODULES.STATUS_ONLINE': 'success',
+    'MODULES.STATUS_OFFLINE': 'error',
+} satisfies Record<ReturnType<typeof moduleStatus>, string>;

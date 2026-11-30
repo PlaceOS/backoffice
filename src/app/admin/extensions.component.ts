@@ -98,7 +98,7 @@ function jsonObject(
                             key: 'type',
                             name: 'ADMIN.EXTENSIONS_FIELD_TYPE' | translate,
                             content: type_template,
-                            size: '5rem',
+                            size: '7.5rem',
                         },
                         {
                             key: 'name',
@@ -129,22 +129,27 @@ function jsonObject(
                     [empty_message]="'ADMIN.EXTENSIONS_LIST_EMPTY' | translate"
                 />
                 <ng-template #type_template let-row="row">
-                    <div class="p-4 font-mono text-xs uppercase">
-                        {{ row.type }}
+                    <div class="px-4">
+                        <span tag>{{ row.type }}</span>
                     </div>
                 </ng-template>
                 <ng-template #url_template let-row="row">
-                    <a class="truncate p-4 underline" [href]="row.url">
-                        {{ row.url }}
-                    </a>
+                    <div class="flex min-w-0 px-4 py-3">
+                        <a
+                            class="truncate font-mono text-xs underline"
+                            [href]="row.url"
+                        >
+                            {{ row.url }}
+                        </a>
+                    </div>
                 </ng-template>
                 <ng-template #conditions_template let-row="row">
-                    <div class="p-4">
+                    <div class="px-4 py-3">
                         {{ row.conditions?.length || 0 }}
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div class="flex items-center space-x-2 p-2">
+                    <div class="flex items-center gap-1 px-2 py-1">
                         <button
                             icon
                             default

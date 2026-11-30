@@ -704,11 +704,11 @@ test.describe('Domains on the local backend', () => {
                 name: new RegExp(admin.name),
             });
             await expect(admin_row).toContainText(admin.email);
-            await expect(admin_row.locator('code')).toHaveText('Admin');
+            await expect(admin_row.locator('[tag]')).toHaveText('Admin');
             const basic_row = domains.tabContent.getByRole('row', {
                 name: new RegExp(basic.name),
             });
-            await expect(basic_row.locator('code')).toHaveText('Basic');
+            await expect(basic_row.locator('[tag]')).toHaveText('Basic');
             await expect(domains.tabContent).not.toContainText(outside.name);
         });
     });

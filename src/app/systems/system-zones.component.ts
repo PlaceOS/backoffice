@@ -120,15 +120,15 @@ import { SystemStateService } from './system-state.service';
                 <div class="h-12 w-full"></div>
                 <ng-template #name_template let-row="row">
                     <div
-                        class="flex w-full flex-col items-start px-4 py-2 leading-snug"
+                        class="flex w-full min-w-0 flex-col items-start overflow-hidden px-4 py-2 leading-snug"
                     >
                         <a
-                            class="truncate text-left underline"
+                            class="max-w-full truncate text-left font-medium underline"
                             [routerLink]="['/zones', row.id]"
                         >
                             {{ row.name }}
                         </a>
-                        <div class="font-mono text-[0.625rem] opacity-30">
+                        <div class="font-mono text-xs opacity-60">
                             {{ row.id }}
                         </div>
                     </div>
@@ -139,7 +139,7 @@ import { SystemStateService } from './system-state.service';
                     >
                         {{ data }}
                         @if (!data) {
-                            <span class="opacity-30">
+                            <span class="opacity-60">
                                 {{
                                     'SYSTEMS.ZONE_DESCRIPTION_EMPTY' | translate
                                 }}
@@ -148,7 +148,7 @@ import { SystemStateService } from './system-state.service';
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div class="mx-auto flex items-center space-x-2 p-2">
+                    <div class="mx-auto flex items-center gap-1 px-2 py-1">
                         <button
                             icon
                             default

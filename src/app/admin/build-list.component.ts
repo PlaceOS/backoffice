@@ -37,6 +37,18 @@ const STATE_LABELS: Record<BuildMonitorState, string> = {
     done: 'ADMIN.BUILD_LIST_STATE_DONE',
 };
 
+/** Colour of the status pill of each job state. Empty is neutral grey */
+const STATE_TONES: Record<
+    BuildMonitorState,
+    'success' | 'error' | 'info' | ''
+> = {
+    pending: '',
+    running: 'info',
+    cancelled: '',
+    error: 'error',
+    done: 'success',
+};
+
 /** States of a job that the user can cancel */
 const ACTIVE_STATES: readonly BuildMonitorState[] = ['pending', 'running'];
 
@@ -143,7 +155,7 @@ function cancelBuildJob(job: string) {
                             key: 'state',
                             name: 'ADMIN.BUILD_LIST_FIELD_STATE' | translate,
                             content: state_template,
-                            size: '8rem',
+                            size: '7rem',
                         },
                         {
                             key: 'repo',
@@ -175,26 +187,26 @@ function cancelBuildJob(job: string) {
                 />
             </div>
         </div>
-        <ng-template #state_template let-data="data">
-            <div
-                class="px-4 py-2"
-                [class]="
-                    data === 'error' ? 'font-medium text-(--error-text)' : ''
-                "
+        <ng-template #state_template let-data="data" let-row="row">
+            <!-- The dot pulses while the job has not finished -->
+            <span
+                class="ml-4"
+                [attr.status-pill]="stateTone(data)"
+                [attr.pulse]="isActive(row) ? '' : null"
             >
                 {{ stateLabel(data) | translate }}
-            </div>
+            </span>
         </ng-template>
         <ng-template #repo_template let-row="row">
             <div class="flex flex-col px-4 py-2">
                 <div>{{ row.repo }}</div>
-                <div class="text-xs opacity-30">{{ row.branch }}</div>
+                <div class="font-mono text-xs opacity-60">{{ row.branch }}</div>
             </div>
         </ng-template>
         <ng-template #driver_template let-row="row">
             <div class="flex flex-col px-4 py-2">
                 <div>{{ row.driver }}</div>
-                <div class="text-xs opacity-30">{{ row.commit }}</div>
+                <div class="font-mono text-xs opacity-60">{{ row.commit }}</div>
             </div>
         </ng-template>
         <ng-template #description_template let-data="data">
@@ -202,16 +214,18 @@ function cancelBuildJob(job: string) {
                 class="max-h-48 w-full overflow-auto px-4 py-2 text-xs select-text"
             >
                 @if (data) {
-                    <span class="whitespace-pre-wrap">{{ data }}</span>
+                    <span class="font-mono whitespace-pre-wrap">{{
+                        data
+                    }}</span>
                 } @else {
-                    <span class="opacity-30">
+                    <span class="opacity-60">
                         {{ 'COMMON.DESCRIPTION_EMPTY' | translate }}
                     </span>
                 }
             </div>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="flex items-center space-x-2 p-2">
+            <div class="flex items-center gap-1 px-2 py-1">
                 @if (isActive(row)) {
                     <button
                         icon
@@ -275,6 +289,11 @@ export class PlaceBuildListComponent extends AsyncHandler implements OnInit {
     /** Locale key of the label of a job state */
     public stateLabel(state: BuildMonitorState) {
         return STATE_LABELS[state] ?? state;
+    }
+
+    /** Status pill colour of a job state. Neutral for an unknown state */
+    public stateTone(state: BuildMonitorState) {
+        return STATE_TONES[state] ?? '';
     }
 
     /** Whether the job has not finished, so the user can cancel it */

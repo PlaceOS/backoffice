@@ -134,26 +134,27 @@ import { TriggerStateService } from './trigger-state.service';
                     "
                 />
                 <ng-template #time_dep_template let-row="row">
-                    <div
-                        class="mono flex items-center space-x-2 p-4 text-sm select-text"
-                    >
-                        {{ row.type === 'at' ? 'At time' : 'CRON' }}
-                        {{ row.type === 'at' ? row.time : row.cron }}
+                    <div class="flex items-center gap-2 px-4 py-3 select-text">
+                        <span tag>
+                            {{ row.type === 'at' ? 'At time' : 'CRON' }}
+                        </span>
+                        <span class="mono text-xs">
+                            {{ row.type === 'at' ? row.time : row.cron }}
+                        </span>
                     </div>
                 </ng-template>
                 <ng-template #comparison_template let-row="row">
-                    <div class="mono flex items-center space-x-4 p-4 text-xs">
+                    <div class="mono flex items-center gap-4 px-4 py-3 text-xs">
                         <pre class="select-text">{{ row.left | json }}</pre>
-                        <code
-                            class="bg-success text-success-content select-text"
-                        >
+                        <!-- A span, as the global code style would cancel the tag -->
+                        <span tag="success" class="font-mono select-text">
                             {{ row.operator }}
-                        </code>
+                        </span>
                         <pre class="select-text">{{ row.right | json }}</pre>
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div class="mx-auto flex items-center space-x-2 p-2">
+                    <div class="mx-auto flex items-center gap-1 px-2 py-1">
                         <button
                             icon
                             default
@@ -239,7 +240,7 @@ import { TriggerStateService } from './trigger-state.service';
                     [empty_message]="'TRIGGERS.ACTION_EMAIL_EMPTY' | translate"
                 />
                 <ng-template #function_call_template let-row="row">
-                    <div class="mono flex space-x-2 p-4 text-xs">
+                    <div class="mono flex gap-2 px-4 py-3 text-xs">
                         <div>
                             <code class="select-text">{{ row.mod }}</code>
                         </div>
@@ -249,7 +250,7 @@ import { TriggerStateService } from './trigger-state.service';
                     </div>
                 </ng-template>
                 <ng-template #email_call_template let-row="row">
-                    <div class="flex items-center space-x-2 p-4 select-text">
+                    <div class="flex items-center gap-2 px-4 py-3 select-text">
                         <span
                             [appTooltip]="
                                 row.emails.join(
@@ -262,7 +263,7 @@ import { TriggerStateService } from './trigger-state.service';
                     </div>
                 </ng-template>
                 <ng-template #fn_actions_template let-row="row">
-                    <div class="mx-auto flex items-center space-x-2 p-2">
+                    <div class="mx-auto flex items-center gap-1 px-2 py-1">
                         <button
                             icon
                             default

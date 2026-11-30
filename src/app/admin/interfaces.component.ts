@@ -37,12 +37,12 @@ import { TranslatePipe } from '../ui/translate.pipe';
             />
             <div class="h-12 w-full"></div>
             <ng-template #name_template let-row="row">
-                <div class="p-4">
+                <div class="px-4 py-3">
                     @if (row.name) {
-                        <div class="font-mono">{{ row.name }}</div>
+                        <div class="font-mono text-xs">{{ row.name }}</div>
                     }
                     @if (!row.name) {
-                        <span class="text-xs opacity-30">
+                        <span class="text-xs opacity-60">
                             {{ 'ADMIN.INTERFACES_COMMIT_EMPTY' | translate }}
                         </span>
                     }

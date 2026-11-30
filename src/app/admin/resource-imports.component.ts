@@ -151,7 +151,7 @@ export interface ExternalResource {
                             key: 'imported',
                             name: 'ADMIN.RESOURCE_IMPORTS_IMPORTED' | translate,
                             content: bool_template,
-                            size: '5.5rem',
+                            size: '7.5rem',
                         },
                         {
                             key: 'actions',
@@ -170,35 +170,33 @@ export interface ExternalResource {
                     "
                 />
                 <ng-template #email_template let-data="data">
-                    <div class="mono p-4 text-xs">{{ data }}</div>
+                    <div class="px-4 py-3 font-mono text-xs">{{ data }}</div>
                 </ng-template>
                 <ng-template #bool_template let-data="data">
-                    <div
-                        [class.bg-error]="!data"
-                        [class.bg-success]="data"
-                        class="mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl text-white"
+                    <span
+                        class="ml-4"
+                        [attr.status-pill]="data ? 'success' : ''"
                     >
-                        <icon>{{ data ? 'done' : 'close' }}</icon>
-                    </div>
+                        {{
+                            (data
+                                ? 'ADMIN.RESOURCE_IMPORTS_IMPORTED'
+                                : 'ADMIN.RESOURCE_IMPORTS_NOT_IMPORTED'
+                            ) | translate
+                        }}
+                    </span>
                 </ng-template>
                 <ng-template #name_template let-row="row">
-                    <div
-                        class="flex items-center justify-between space-x-2 px-4 py-2"
-                    >
-                        <div class="flex flex-1 flex-col">
-                            <div class="w-full truncate">
-                                {{ row.display_name }}
+                    <div class="flex min-w-0 flex-1 flex-col px-4 py-2">
+                        <div class="truncate">{{ row.display_name }}</div>
+                        @if (row.nickname !== row.display_name) {
+                            <div class="text-xs opacity-60">
+                                {{ row.nickname }}
                             </div>
-                            @if (row.nickname !== row.display_name) {
-                                <div class="text-xs opacity-30">
-                                    {{ row.nickname }}
-                                </div>
-                            }
-                        </div>
+                        }
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div class="mx-auto flex items-center space-x-2 p-2">
+                    <div class="mx-auto flex items-center gap-1 px-2 py-1">
                         <button
                             icon
                             default

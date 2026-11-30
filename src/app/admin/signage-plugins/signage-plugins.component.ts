@@ -126,41 +126,32 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
             </div>
         </div>
         <ng-template #mono_template let-data="data">
-            <div class="max-w-[50vw] truncate p-4 font-mono text-xs">
+            <div class="max-w-[50vw] truncate px-4 py-3 font-mono text-xs">
                 {{ data }}
             </div>
         </ng-template>
         <ng-template #description_template let-data="data">
-            <div class="p-4 text-xs">
+            <div class="px-4 py-3 text-xs">
                 {{ data }}
                 @if (!data) {
-                    <span class="opacity-30">{{
+                    <span class="opacity-60">{{
                         'COMMON.DESCRIPTION_EMPTY' | translate
                     }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #type_template let-data="data">
-            <div class="p-4 text-xs uppercase">{{ data }}</div>
+            <div class="px-4">
+                <span tag>{{ data }}</span>
+            </div>
         </ng-template>
         <ng-template #enabled_template let-data="data">
-            @if (data) {
-                <div
-                    class="bg-success mx-auto flex h-8 w-8 items-center justify-center rounded-sm"
-                >
-                    <icon class="text-success-content text-2xl">check</icon>
-                </div>
-            }
-            @if (!data) {
-                <div
-                    class="bg-error mx-auto flex h-8 w-8 items-center justify-center rounded-sm"
-                >
-                    <icon class="text-error-content text-2xl">close</icon>
-                </div>
-            }
+            <span class="ml-4" [attr.status-pill]="data ? 'success' : ''">
+                {{ (data ? 'COMMON.TRUE' : 'COMMON.FALSE') | translate }}
+            </span>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="flex items-center space-x-2 p-2">
+            <div class="flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

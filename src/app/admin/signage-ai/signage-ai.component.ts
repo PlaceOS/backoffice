@@ -78,7 +78,7 @@ import {
                             {
                                 key: 'provider',
                                 name: 'ADMIN.AI_PROVIDER_VENDOR' | translate,
-                                content: code_template,
+                                content: vendor_template,
                                 size: '10rem',
                             },
                             {
@@ -141,7 +141,7 @@ import {
                             {
                                 key: 'provider',
                                 name: 'ADMIN.AI_PROVIDER_VENDOR' | translate,
-                                content: code_template,
+                                content: vendor_template,
                             },
                             {
                                 key: 'model',
@@ -171,38 +171,33 @@ import {
         </div>
         <ng-template #name_template let-row="row">
             <div class="flex flex-col px-4 py-2">
-                <div>{{ row.name }}</div>
-                <div class="text-xs opacity-30">
+                <div class="font-medium">{{ row.name }}</div>
+                <div class="text-xs opacity-60">
                     {{ row.domain?.name || row.authority_id || 'Any domain' }}
                 </div>
             </div>
         </ng-template>
-        <ng-template #code_template let-data="data">
-            <div class="p-4">
-                <code>{{ data }}</code>
+        <ng-template #vendor_template let-data="data">
+            <div class="px-4">
+                <span tag>{{ data }}</span>
             </div>
+        </ng-template>
+        <ng-template #code_template let-data="data">
+            <div class="px-4 py-3 font-mono text-xs">{{ data }}</div>
         </ng-template>
         <ng-template #plain_template let-data="data">
-            <div class="p-4">{{ data }}</div>
+            <div class="px-4 py-3">{{ data }}</div>
         </ng-template>
         <ng-template #date_from_template let-data="data">
-            <div class="p-4">{{ +data * 1000 | dateFrom }}</div>
+            <div class="px-4 py-3">{{ +data * 1000 | dateFrom }}</div>
         </ng-template>
         <ng-template #bool_template let-data="data">
-            <div class="flex h-full w-full items-center justify-center">
-                <div
-                    class="flex h-8 w-8 items-center justify-center rounded-sm"
-                    [class.bg-success]="data"
-                    [class.text-success-content]="data"
-                    [class.bg-error]="!data"
-                    [class.text-error-content]="!data"
-                >
-                    <icon class="text-2xl">{{ data ? 'check' : 'close' }}</icon>
-                </div>
-            </div>
+            <span class="ml-4" [attr.status-pill]="data ? 'success' : ''">
+                {{ (data ? 'COMMON.TRUE' : 'COMMON.FALSE') | translate }}
+            </span>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="mx-auto flex items-center space-x-2 p-2">
+            <div class="mx-auto flex items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default

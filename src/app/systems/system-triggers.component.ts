@@ -59,7 +59,7 @@ export interface TriggerInstanceState {
                             key: 'status',
                             name: 'SYSTEMS.MODULE_FIELD_STATE' | translate,
                             hide_name: true,
-                            size: '3rem',
+                            size: '8.5rem',
                             content: status_template,
                         },
                         {
@@ -103,15 +103,13 @@ export interface TriggerInstanceState {
                         [(model)]="trigger_state[row.id]"
                         (modelChange)="updateComparisons(row.id)"
                     ></i>
-                    <div
-                        class="mx-auto h-2 w-2 rounded-full"
-                        [class.bg-base-content]="
-                            !trigger_state[row.id]?.triggered
-                        "
-                        [class.bg-success]="trigger_state[row.id]?.triggered"
-                    ></div>
                     <!-- Colour alone does not show the state, so name it -->
-                    <span class="sr-only">
+                    <span
+                        class="ml-4"
+                        [attr.status-pill]="
+                            trigger_state[row.id]?.triggered ? 'success' : ''
+                        "
+                    >
                         {{
                             (trigger_state[row.id]?.triggered
                                 ? 'SYSTEMS.TRIGGER_TRIGGERED'
@@ -122,26 +120,26 @@ export interface TriggerInstanceState {
                 </ng-template>
                 <ng-template #name_template let-row="row">
                     <div
-                        class="flex flex-col items-start px-4 py-2 leading-snug"
+                        class="flex max-w-full flex-col items-start overflow-hidden px-4 py-2 leading-snug"
                     >
                         <a
-                            class="truncate underline"
+                            class="max-w-full truncate font-medium underline"
                             [routerLink]="['/triggers', row.trigger_id]"
                         >
                             {{ row.name }}
                         </a>
-                        <div class="font-mono text-[0.625rem] opacity-30">
+                        <div class="font-mono text-xs opacity-60">
                             {{ row.trigger_id }}
                         </div>
                     </div>
                 </ng-template>
                 <ng-template #count_template let-row="row">
-                    <div class="p-4">
+                    <div class="px-4 py-3">
                         {{ trigger_state[row.id]?.trigger_count }}
                     </div>
                 </ng-template>
                 <ng-template #errors_template let-row="row">
-                    <div class="p-4">
+                    <div class="px-4 py-3">
                         {{
                             trigger_state[row.id]?.action_errors +
                                 trigger_state[row.id]?.comparison_errors || '0'
@@ -149,12 +147,12 @@ export interface TriggerInstanceState {
                     </div>
                 </ng-template>
                 <ng-template #added_template let-row="row">
-                    <div class="p-4">
+                    <div class="px-4 py-3">
                         {{ +row.created_at * 1000 | dateFrom }}
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div class="flex items-center space-x-2 p-2">
+                    <div class="flex items-center gap-1 px-2 py-1">
                         <button
                             icon
                             default

@@ -25,9 +25,11 @@ async function fontGlyphs() {
 /** Words in the source that could be icon names */
 async function sourceWords() {
     const words = new Set<string>();
-    // Text inside icon elements, e.g. <icon>add</icon> or <icon>{{ a ? 'b' : 'c' }}</icon>
+    // Text inside icon elements, e.g. <icon>add</icon> or <icon>{{ a ? 'b' : 'c' }}</icon>.
+    // Skip self-closing tags (<icon [icon]="x" />), or the match runs on to
+    // the next closing tag and reads the markup between as icon names.
     const icon_tags =
-        /<(?:icon|app-icon)\b[^>]*>([\s\S]*?)<\/(?:icon|app-icon)>/g;
+        /<(?:icon|app-icon)\b[^>]*(?<!\/)>([\s\S]*?)<\/(?:icon|app-icon)>/g;
     // Icon objects and inputs, e.g. { content: 'add' } or icon: 'add'
     const icon_props = /\b(?:content|icon)\s*:\s*['"`]([a-z0-9_]+)['"`]/g;
     for await (const file of new Glob('src/app/**/*.ts').scan()) {
