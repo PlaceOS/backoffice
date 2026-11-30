@@ -226,8 +226,9 @@ function cancelBuildJob(job: string) {
                     />
                 </app-form-field>
                 <button
-                    icon
+                    icon default
                     ripple
+                    class="text-xl"
                     [appTooltip]="'ADMIN.BUILD_LIST_REFRESH' | translate"
                     [attr.aria-label]="'ADMIN.BUILD_LIST_REFRESH' | translate"
                     (click)="refresh()"
