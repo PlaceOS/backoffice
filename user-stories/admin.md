@@ -562,6 +562,12 @@ The Admin section provides comprehensive system administration capabilities incl
 - When I trigger a manual build
 - Then a new build job should be started
 
+**AC-ADM-015-5: Find Jobs**
+- Given I am viewing build jobs
+- When I select a state tab (All, Active, Failed, Done or Cancelled) or search for a driver, repository, branch or commit
+- Then I should see only the jobs that match, newest first
+- And each tab should show its count of matching jobs
+
 ---
 
 # Schemas

@@ -167,6 +167,23 @@ const build_jobs = createMockStore('build_jobs', [
         commit: 'HEAD',
         timestamp: new Date(Date.now() - 3_600_000).toISOString(),
     },
+    {
+        id: `job-${generateID()}`,
+        state: 'error',
+        message: [
+            'Error: undefined constant Lighting::Interface',
+            '',
+            'In drivers/place/lutron.cr:12:13',
+            '',
+            ' 12 | include Lighting::Interface',
+            '                ^------------------',
+        ].join('\n'),
+        driver: 'drivers/place/lutron.cr',
+        repo: 'https://github.com/PlaceOS/drivers',
+        branch: 'feature/lighting',
+        commit: '4f2a9c1e8b7d6a5f4e3d2c1b0a9f8e7d6c5b4a39',
+        timestamp: new Date(Date.now() - 600_000).toISOString(),
+    },
 ]);
 
 registerMockEndpoint({

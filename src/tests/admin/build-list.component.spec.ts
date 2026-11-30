@@ -7,7 +7,12 @@ import {
 } from '@placeos/ts-client';
 import { mockReply } from '@placeos/ts-client/compat';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PlaceBuildListComponent } from '../../app/admin/build-list.component';
+import {
+    outputSummary,
+    PlaceBuildListComponent,
+    repoName,
+    shortCommit,
+} from '../../app/admin/build-list.component';
 vi.mock('@placeos/ts-client', { spy: true });
 // Confirm each cancel and run its action, with no dialog
 vi.mock('../../app/overlays/confirm-modal.component', () => ({
@@ -23,9 +28,13 @@ vi.mock('../../app/overlays/confirm-modal.component', () => ({
 
 type MonitorReply = Awaited<ReturnType<typeof build_monitor.monitor>>;
 
+/** Cancel button of a job row */
+const CANCEL_BUTTON = '[data-row] button[icon]';
+
 const job = (
     state: BuildMonitorState,
     id = 'job-1',
+    changes: Partial<BuildMonitorTaskStatus> = {},
 ): BuildMonitorTaskStatus => ({
     state,
     id,
@@ -35,6 +44,7 @@ const job = (
     branch: 'master',
     commit: 'abc123',
     timestamp: '2026-01-01T00:00:00Z',
+    ...changes,
 });
 
 /** A promise and the function that resolves it */
@@ -205,8 +215,111 @@ describe('PlaceBuildListComponent', () => {
         expect(element.textContent.split('drivers/place/meet.cr')).toHaveLength(
             2,
         );
-        expect(element.querySelectorAll('button[icon]')).toHaveLength(0);
+        expect(element.querySelectorAll(CANCEL_BUTTON)).toHaveLength(0);
         fixture.destroy();
+    });
+
+    it('lists the newest jobs first', async () => {
+        const { fixture, component } = await setup((state) =>
+            mockReply(
+                state === 'done'
+                    ? [
+                          job('done', 'old', {
+                              timestamp: '2026-01-01T00:00:00Z',
+                          }),
+                          job('done', 'new', {
+                              timestamp: '2026-01-02T00:00:00Z',
+                          }),
+                      ]
+                    : [],
+            ),
+        );
+
+        expect(component.job_list().map(({ id }) => id)).toEqual([
+            'new',
+            'old',
+        ]);
+        fixture.destroy();
+    });
+
+    it('filters the jobs by state tab and search, with counts on the tabs', async () => {
+        const { fixture, component } = await setup((state) =>
+            mockReply(
+                state === 'error'
+                    ? [job('error', 'a', { driver: 'drivers/place/lutron.cr' })]
+                    : state === 'done'
+                      ? [job('done', 'b'), job('done', 'c', { branch: 'dev' })]
+                      : [],
+            ),
+        );
+        const shown = () => component.shown_jobs().map(({ id }) => id);
+        expect(shown()).toEqual(['a', 'b', 'c']);
+
+        // Failed tab
+        component.filter_index.set(2);
+        expect(shown()).toEqual(['a']);
+
+        // Search, ignoring case, also changes the counts
+        component.filter_index.set(0);
+        component.search.set(' DEV ');
+        expect(shown()).toEqual(['c']);
+        expect(component.filter_labels().map((_) => _.slice(-3))).toEqual([
+            '(1)',
+            '(0)',
+            '(0)',
+            '(1)',
+            '(0)',
+        ]);
+        fixture.destroy();
+    });
+
+    it('shortens repository URLs and commit hashes', () => {
+        expect(repoName('https://github.com/PlaceOS/drivers.git')).toBe(
+            'PlaceOS/drivers',
+        );
+        expect(repoName('local-drivers')).toBe('local-drivers');
+        expect(shortCommit('4f2a9c1e8b7d6a5f')).toBe('4f2a9c1');
+        expect(shortCommit('HEAD')).toBe('HEAD');
+    });
+
+    it('shows at most 500 jobs, and counts all the matches', async () => {
+        const jobs = Array.from({ length: 501 }, (_, i) =>
+            job('done', `job-${i}`, {
+                timestamp: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
+            }),
+        );
+        const { fixture, component } = await setup((state) =>
+            mockReply(state === 'done' ? jobs : []),
+        );
+
+        expect(component.shown_jobs()).toHaveLength(500);
+        expect(component.shown_jobs()[0].id).toBe('job-500');
+        expect(component.matched_count()).toBe(501);
+        fixture.destroy();
+    });
+
+    it('summarises build output as the last error and its location', () => {
+        const output = [
+            'In lib/placeos-driver/src/placeos-driver.cr:627:1',
+            'Error: expanding macro',
+            ...Array.from({ length: 1000 }, () => 'macro expansion'),
+            'In drivers/place/staff_api.cr:986:102',
+            '',
+            ' 986 | raise "error" unless response.success?',
+            "Error: undefined local variable or method 'message_id'",
+            ' (PlaceOS::Api::Error::CompileError)',
+        ].join('\n');
+        expect(outputSummary(output)).toBe(
+            [
+                'In drivers/place/staff_api.cr:986:102',
+                "Error: undefined local variable or method 'message_id'",
+            ].join('\n'),
+        );
+        expect(outputSummary('Error: unexpected token')).toBe(
+            'Error: unexpected token',
+        );
+        expect(outputSummary('Compiled')).toBe('Compiled');
+        expect(outputSummary('x'.repeat(600))).toHaveLength(501);
     });
 
     it('moves focus to the table when a refresh removes the focused button', async () => {
@@ -217,7 +330,7 @@ describe('PlaceBuildListComponent', () => {
         );
         fixture.detectChanges();
         const element: HTMLElement = fixture.nativeElement;
-        const cancel = element.querySelector<HTMLButtonElement>('button[icon]');
+        const cancel = element.querySelector<HTMLButtonElement>(CANCEL_BUTTON);
         cancel?.focus();
         expect(document.activeElement).toBe(cancel);
 
@@ -225,9 +338,9 @@ describe('PlaceBuildListComponent', () => {
         await vi.advanceTimersByTimeAsync(5 * 1000);
         fixture.detectChanges();
 
-        expect(element.querySelector('button[icon]')).toBeNull();
+        expect(element.querySelector(CANCEL_BUTTON)).toBeNull();
         expect(document.activeElement).toBe(
-            element.querySelector('[tabindex="-1"]'),
+            element.querySelector('[role="tabpanel"]'),
         );
         fixture.destroy();
     });
