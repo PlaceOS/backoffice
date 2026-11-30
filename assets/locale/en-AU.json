@@ -137,6 +137,9 @@
         "OFFLINE": "Offline",
         "SECURE": "Secure",
         "TLS": "TLS",
+        "NO_TLS": "No TLS",
+        "ENABLED": "Enabled",
+        "DISABLED": "Disabled",
         "UDP": "UDP",
         "LAST_SEEN": "Last Seen",
         "NEVER": "Never",
@@ -415,9 +418,9 @@
         "ERROR": "Runtime error in the module",
         "STATUS_LABEL": "Connection status: {{ status }}",
         "STATUS_STOPPED": "Stopped",
-        "STATUS_CONNECTING": "Connecting",
-        "STATUS_CONNECTED": "Connected",
-        "STATUS_DISCONNECTED": "Disconnected"
+        "STATUS_WAITING": "Waiting",
+        "STATUS_ONLINE": "Online",
+        "STATUS_OFFLINE": "Offline"
     },
     "ZONES": {
         "SINGULAR": "Zone",
@@ -1130,6 +1133,7 @@
         "RESOURCE_IMPORTS_HEADER": "Resource Imports",
         "RESOURCE_IMPORTS_ALL": "Import All",
         "RESOURCE_IMPORTS_IMPORTED": "Imported",
+        "RESOURCE_IMPORTS_NOT_IMPORTED": "Not imported",
         "RESOURCE_IMPORTS_IMPORT": "Import resource",
         "RESOURCE_IMPORTS_VIEW": "View System",
         "DOMAINS_LOAD_ERROR": "No domains are available.",
@@ -1164,6 +1168,7 @@
         "EXTENSIONS_CONDITION_OP": "Operation",
         "EXTENSIONS_CONDITION_FIELD": "Condition Field",
         "APP_KEYS_HEADER": "PlaceOS Application Keys",
+        "APP_KEYS_EXPIRED": "Expired",
         "APP_KEYS_ADD": "Add App Key",
         "APP_KEYS_QUICK_CREATE": "Quick Create",
         "APP_KEYS_NEW": "New Application Key",

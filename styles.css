@@ -1093,6 +1093,7 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
   --leading-tight: 1.25;
   --leading-snug: 1.375;
   --radius-xs: 0.125rem;
@@ -1863,9 +1864,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .inline-block {
   display: inline-block;
 }
-#placeos .inline-flex {
-  display: inline-flex;
-}
 #placeos .inline-grid {
   display: inline-grid;
 }
@@ -2276,10 +2274,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .max-w-5 {
   max-width: calc(0.25rem * 5);
   max-width: calc(var(--spacing) * 5);
-}
-#placeos .max-w-6 {
-  max-width: calc(0.25rem * 6);
-  max-width: calc(var(--spacing) * 6);
 }
 #placeos .max-w-24 {
   max-width: calc(0.25rem * 24);
@@ -2746,6 +2740,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .overflow-auto {
   overflow: auto;
+}
+#placeos .overflow-clip {
+  overflow: clip;
 }
 #placeos .overflow-hidden {
   overflow: hidden;
@@ -3269,6 +3266,12 @@ input:where([type=button], [type=reset], [type=submit]),
   padding-top: calc(var(--spacing) * 2);
   padding-bottom: calc(var(--spacing) * 2);
 }
+#placeos .py-2\.5 {
+  padding-top: calc(0.25rem * 2.5);
+  padding-bottom: calc(0.25rem * 2.5);
+  padding-top: calc(var(--spacing) * 2.5);
+  padding-bottom: calc(var(--spacing) * 2.5);
+}
 #placeos .py-3 {
   padding-top: calc(0.25rem * 3);
   padding-bottom: calc(0.25rem * 3);
@@ -3526,11 +3529,19 @@ input:where([type=button], [type=reset], [type=submit]),
   letter-spacing: 0.025em;
   letter-spacing: var(--tracking-wide);
 }
+#placeos .tracking-wider {
+  --tw-tracking: var(--tracking-wider);
+  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-wider);
+}
 #placeos .break-words {
   word-wrap: break-word;
 }
 #placeos .wrap-break-word {
   word-wrap: break-word;
+}
+#placeos .break-all {
+  word-break: break-all;
 }
 #placeos .whitespace-nowrap {
   white-space: nowrap;
@@ -3644,10 +3655,6 @@ input:where([type=button], [type=reset], [type=submit]),
   color: hsl(0, 0%, 100%);
   color: var(--info-content);
 }
-#placeos .text-neutral {
-  color: hsl(0, 0%, 50%);
-  color: var(--neutral);
-}
 #placeos .text-primary {
   color: hsl(336, 57%, 48%);
   color: var(--primary);
@@ -3680,9 +3687,6 @@ input:where([type=button], [type=reset], [type=submit]),
   color: hsl(0, 0%, 0%);
   color: var(--warn-content);
 }
-#placeos .text-white {
-  color: #ffffff;
-}
 #placeos .capitalize {
   text-transform: capitalize;
 }
@@ -3703,9 +3707,6 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .opacity-10 {
   opacity: 0.1;
-}
-#placeos .opacity-20 {
-  opacity: 0.2;
 }
 #placeos .opacity-30 {
   opacity: 0.3;
@@ -5005,6 +5006,10 @@ span.highlight {
     var(--tw-ring-shadow),
     var(--tw-shadow);
 }
+:root:has(.cdk-drag-preview),
+:root:has(.cdk-drag-preview) * {
+  cursor: grabbing !important;
+}
 input,
 textarea {
   -webkit-user-select: text;
@@ -5548,6 +5553,142 @@ app-chip-list {
   background: none;
   outline: none;
 }
+[status-pill] {
+  --status: var(--base-content);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  [status-pill] {
+    --status: color-mix(in srgb, var(--base-content) 55%, transparent);
+  }
+}
+[status-pill] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background-color: var(--status);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  [status-pill] {
+    background-color: color-mix(in srgb, var(--status) 16%, transparent);
+  }
+}
+[status-pill]::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--status);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [status-pill][pulse]::before {
+    animation: status-pulse 1s ease-in-out infinite alternate;
+  }
+}
+[status-pill=success] {
+  --status: var(--success);
+}
+[status-pill=warning] {
+  --status: var(--warn);
+}
+[status-pill=error] {
+  --status: var(--error);
+}
+[status-pill=info] {
+  --status: var(--info);
+}
+@keyframes status-pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+[tag] {
+  --tag: var(--base-content);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0 0.375rem;
+  border: 1px solid hsl(0, 0%, 0%);
+  border: 1px solid var(--tag);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  [tag] {
+    border: 1px solid color-mix(in srgb, var(--tag) 25%, transparent);
+  }
+}
+[tag] {
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+  color: hsl(0, 0%, 0%);
+  color: var(--base-content);
+  transition: background-color 120ms cubic-bezier(0.8, -0.4, 0.5, 1);
+  transition: background-color var(--motion-snap);
+}
+[tag][tag=success],
+[tag][tag=warning],
+[tag][tag=error],
+[tag][tag=info] {
+  border-color: var(--tag);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  [tag][tag=success],
+  [tag][tag=warning],
+  [tag][tag=error],
+  [tag][tag=info] {
+    border-color: color-mix(in srgb, var(--tag) 40%, transparent);
+  }
+}
+[tag][tag=success],
+[tag][tag=warning],
+[tag][tag=error],
+[tag][tag=info] {
+  background-color: var(--tag);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  [tag][tag=success],
+  [tag][tag=warning],
+  [tag][tag=error],
+  [tag][tag=info] {
+    background-color: color-mix(in srgb, var(--tag) 10%, transparent);
+  }
+}
+[tag][tag=success] icon,
+[tag][tag=warning] icon,
+[tag][tag=error] icon,
+[tag][tag=info] icon {
+  color: var(--tag);
+}
+a[tag]:hover,
+button[tag]:hover {
+  background-color: var(--tag);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  a[tag]:hover,
+  button[tag]:hover {
+    background-color: color-mix(in srgb, var(--tag) 20%, transparent);
+  }
+}
+[tag=success] {
+  --tag: var(--success);
+}
+[tag=warning] {
+  --tag: var(--warn);
+}
+[tag=error] {
+  --tag: var(--error);
+}
+[tag=info] {
+  --tag: var(--info);
+}
 input[type=checkbox] {
   width: 1.125rem;
   height: 1.125rem;
@@ -5603,7 +5744,7 @@ input[type=checkbox][role=switch]::before,
 input[type=checkbox][role=switch]::after {
   content: "";
   position: absolute;
-  top: -2px;
+  top: -1px;
   left: 0;
   width: 1.25rem;
   height: 1.25rem;
@@ -5630,7 +5771,7 @@ input[type=checkbox][role=switch]::after {
 }
 input[type=checkbox][role=switch]:checked {
   --switch-chonk: var(--secondary-focus);
-  --switch-thumb-x: calc(1rem - 2px);
+  --switch-thumb-x: calc(1rem - 1px);
   --switch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --switch-icon-color: var(--secondary);
   background-color: hsl(237, 37%, 20%);

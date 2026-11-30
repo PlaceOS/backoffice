@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["system-modules.component.ts"],
-  "sourcesContent": ["\n            button[btn] {\n                min-width: 8rem;\n            }\n\n            button .text {\n                margin-left: 1rem;\n            }\n\n            .bg-success {\n                height: 0.5rem !important;\n                width: 0.5rem !important;\n            }\n\n            [dot] {\n                transition:\n                    height 200ms,\n                    width 200ms;\n            }\n        "],
-  "mappings": ";AACY,MAAA,CAAA;AACI,aAAA;AACJ;AAEA,OAAA,CAAA;AACI,eAAA;AACJ;AAEA,CAAA;AACI,UAAA;AACA,SAAA;AACJ;AAEA,CAAA;AACI;AAGJ;",
+  "sourcesContent": ["\n            button[btn] {\n                min-width: 8rem;\n            }\n\n            button .text {\n                margin-left: 1rem;\n            }\n\n            [tls] {\n                color: var(--success);\n            }\n            /* Faded, so the many plain TCP devices do not look like errors */\n            [no-tls] {\n                color: color-mix(in srgb, var(--error) 55%, transparent);\n            }\n        "],
+  "mappings": ";AACY,MAAA,CAAA;AACI,aAAA;AACJ;AAEA,OAAA,CAAA;AACI,eAAA;AACJ;AAEA,CAAA;AACI,SAAA,IAAA;AACJ;AAEA,CAAA;AACI,SAAA,UAAA,GAAA,IAAA,EAAA,IAAA,SAAA,GAAA,EAAA;AACJ;",
   "names": []
 }

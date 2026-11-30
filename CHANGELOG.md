@@ -48,6 +48,10 @@ All notable changes to this project will be documented in this file.
 
 - Check TLS certificates in the dev proxy
 
+#### Drivers
+
+- Show Waiting for unknown device state, and translate module states
+
 #### Extensions
 
 - Load admin tabs and reply to all frame requests
@@ -96,6 +100,7 @@ All notable changes to this project will be documented in this file.
 - Sidebar highlight slides from the last link, not the top
 - Sidebar loads applications once, popup refreshes on open
 - Keyboard, focus and phone layout fixes in shared UI
+- Wide tables scroll instead of clipping the last columns
 
 ### Documentation
 
@@ -151,11 +156,19 @@ All notable changes to this project will be documented in this file.
 
 - Share group membership logic and table
 
+#### Systems
+
+- Clearer module list states, edge tag and TLS icons
+
 #### Ui
 
 - Share one item page shell across features
 - Replace Angular Material with our own controls
 - Remove unused animation styles and document the motion conventions
+- Quieter simple-table rows and header
+- Narrower reorder handle and module state columns
+- Consistent table cells with shared status pills and tags
+- Six-dot drag handles with grab cursors, and fix false icon names in the subset
 
 ### Styling
 
