@@ -28,6 +28,10 @@ All notable changes to this project will be documented in this file.
 
 - Use the root redirect_uri on any localhost dev server
 
+#### Backoffice
+
+- Update alert level labels
+
 #### Build
 
 - Use node fs in the version script
