@@ -21,7 +21,7 @@ export function clientId(redirect_uri: string): string {
 
 /**
  * The redirect_uri the app gives ts-client (`setupPlace` in
- * src/app/common/placeos.ts): `${origin}${route}/oauth-resp.html`. On a dev
+ * src/app/common/placeos.ts): `oauth-resp.html` next to the app. On a dev
  * server the app is at the root; a stack-served build is at `/backoffice/`.
  */
 export function redirectUriFor(app_url: string): string {

@@ -45,7 +45,6 @@ const SETTINGS: PlaceSettings = {
     protocol: 'https:',
     domain: 'api.example.com',
     port: 8443,
-    route: '/backoffice',
     use_domain: true,
     local_login: false,
     mock: false,
@@ -97,7 +96,7 @@ describe('setupPlace', () => {
         expect(mocks.createAuthSession).toHaveBeenCalledWith(
             expect.objectContaining({
                 base_url: 'https://api.example.com:8443',
-                redirect_uri: `${location.origin}/backoffice/oauth-resp.html`,
+                redirect_uri: `${location.origin}/oauth-resp.html`,
                 grant: { kind: 'code' },
                 use_frame: true,
                 handle_login: true,
@@ -117,7 +116,22 @@ describe('setupPlace', () => {
         expect(isMock()).toBe(false);
     });
 
-    it('uses the page origin, and drops the route on a local dev server', async () => {
+    it('uses the oauth-resp.html next to the app', async () => {
+        // A 6.x backoffice at /backoffice/ must not get the redirect of a 7.x build at /backoffice2/
+        const base = document.createElement('base');
+        base.href = '/backoffice2/';
+        document.head.append(base);
+        onTestFinished(() => base.remove());
+        mocks.createAuthSession.mockReturnValue(fakeSession());
+        await setupPlace(SETTINGS);
+        expect(mocks.createAuthSession).toHaveBeenCalledWith(
+            expect.objectContaining({
+                redirect_uri: `${location.origin}/backoffice2/oauth-resp.html`,
+            }),
+        );
+    });
+
+    it('uses the page origin on a local dev server', async () => {
         mocks.createAuthSession.mockReturnValue(fakeSession());
         await setupPlace({
             ...SETTINGS,

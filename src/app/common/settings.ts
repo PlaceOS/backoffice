@@ -105,7 +105,6 @@ const app = {
 
 const composer = {
     domain: '',
-    route: '/backoffice',
     protocol: '',
     use_domain: false,
     local_login: false,

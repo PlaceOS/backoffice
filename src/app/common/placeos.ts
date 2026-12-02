@@ -42,8 +42,6 @@ export interface PlaceSettings {
     domain: string;
     /** Port number of the API server */
     port: number;
-    /** Route on domain application rests */
-    route: string;
     /** Whether to use the settings domain for auth */
     use_domain: boolean;
     /** Whether login is handled locally by the application */
@@ -445,12 +443,10 @@ export async function setupPlace(settings: PlaceSettings): Promise<void> {
     const base_url = settings.use_domain
         ? `${protocol}//${host}${port ? ':' + port : ''}`
         : '';
-    // A local dev server serves the app at the root, on any port
-    const route =
-        host.includes('localhost') &&
-        !location.pathname.startsWith(settings.route)
-            ? ''
-            : settings.route || '';
+    // The OAuth page next to the app, such as `/backoffice2/oauth-resp.html`.
+    // Hash routing keeps the page path at the app folder. A page of another
+    // app, such as a 6.x backoffice, sends a frame message that 7.x refuses.
+    const redirect_uri = new URL('oauth-resp.html', document.baseURI).href;
     _mock =
         settings.mock ||
         location.href.includes('mock=true') ||
@@ -463,7 +459,7 @@ export async function setupPlace(settings: PlaceSettings): Promise<void> {
     _session?.stop();
     const session = createAuthSession({
         base_url,
-        redirect_uri: `${location.origin}${route}/oauth-resp.html`,
+        redirect_uri,
         scope: 'public',
         grant: { kind: 'code' },
         use_frame: true,

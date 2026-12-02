@@ -70,10 +70,6 @@ describe('DEFAULT_SETTINGS', () => {
             expect(composer.domain).toBe('');
         });
 
-        it('should have route set to /backoffice', () => {
-            expect(composer.route).toBe('/backoffice');
-        });
-
         it('should have empty protocol by default', () => {
             expect(composer.protocol).toBe('');
         });
