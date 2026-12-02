@@ -17,6 +17,10 @@ All notable changes to this project will be documented in this file.
 - Domain-correct imports and uploads, retries and live build jobs
 - Build jobs show the real build error, with filters and search
 
+#### Api
+
+- Accept responses from older servers without new fields
+
 #### App
 
 - Hide optional UI when its deferred chunk fails to load
