@@ -106,6 +106,7 @@ All notable changes to this project will be documented in this file.
 - Sidebar loads applications once, popup refreshes on open
 - Keyboard, focus and phone layout fixes in shared UI
 - Wide tables scroll instead of clipping the last columns
+- Toasts animate in and out without jank
 
 ### Documentation
 
