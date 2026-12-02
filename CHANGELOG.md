@@ -32,6 +32,7 @@ All notable changes to this project will be documented in this file.
 
 - Use the root redirect_uri on any localhost dev server
 - Use the oauth-resp.html next to the app
+- A server without the groups API does not block sign in
 
 #### Backoffice
 
