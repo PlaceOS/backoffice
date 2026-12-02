@@ -12,6 +12,7 @@ import {
     zones,
 } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
+import { httpError } from './errors';
 import { collectPages, type QueryResponse, staticPage } from './types';
 
 let storage_key = '';
@@ -78,6 +79,15 @@ export function canAccessSection(section: string) {
     return false;
 }
 
+/**
+ * An older server has no groups API and gives 404. Its users have no groups,
+ * so the 404 gives an empty list. Other failures stay errors.
+ */
+function noGroupsApi(error: unknown): GroupsCurrentGroup[] {
+    if (httpError(error)?.status === 404) return [];
+    throw error;
+}
+
 /** Id of the latest `loadSupportAccess` call, so stale group lists are dropped */
 let load_version = 0;
 
@@ -114,18 +124,23 @@ function publishAccess(user: User, groups: readonly GroupsCurrentGroup[]) {
  * usable. Sys admins can open every route without groups, so unless a saved
  * group scopes their first queries, they are published at once and the group
  * list fills in when it arrives. For other users, rejects when the membership
- * request fails, so the caller can retry. A failure is not "no groups".
+ * request fails, so the caller can retry. A failure is not "no groups", but
+ * a 404 from a server without the groups API is.
  */
 export async function loadSupportAccess(user: User) {
     const version = ++load_version;
     const previous = access();
     clearSupportModuleCache();
     storage_key = `BACKOFFICE.support_group.${user.authority_id}.${user.id}`;
-    const groups = user.sys_admin
-        ? collectPages(groups_v7.query({ limit: 1000 }).then(orThrowPage)).then(
-              (groups) => groups.map((group) => ({ group, permissions: 255 })),
-          )
-        : groups_v7.current({ subsystem: 'support' }).then(orThrow);
+    const groups = (
+        user.sys_admin
+            ? collectPages(
+                  groups_v7.query({ limit: 1000 }).then(orThrowPage),
+              ).then((groups) =>
+                  groups.map((group) => ({ group, permissions: 255 })),
+              )
+            : groups_v7.current({ subsystem: 'support' }).then(orThrow)
+    ).catch(noGroupsApi);
     if (user.sys_admin && !savedGroupId()) {
         // Keep the old list on reconnect so the group picker does not blink
         access.set({

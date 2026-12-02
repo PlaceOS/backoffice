@@ -1,4 +1,5 @@
 import { Group, User } from '@placeos/ts-client';
+import { CallFailed } from '@placeos/ts-client/compat';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { newItem } from '../../app/common/placeos';
 import {
@@ -94,6 +95,31 @@ describe('support subsystem access', () => {
         );
         expect(hasSupportSubsystem()).toBe(false);
     });
+
+    it.each([{ sys_admin: true }, { support: true }])(
+        'gives no groups when the server has no groups API: %o',
+        async (role) => {
+            const user = newItem(User, { id: 'user-1', ...role });
+            // A saved group makes an admin wait for the group list too
+            localStorage.setItem(
+                `BACKOFFICE.support_group.${user.authority_id}.${user.id}`,
+                'group-1',
+            );
+            const not_found = new CallFailed({
+                kind: 'http',
+                status: 404,
+                message: null,
+                body: null,
+                text: null,
+            });
+            api.queryGroups.mockRejectedValue(not_found);
+            api.currentGroups.mockRejectedValue(not_found);
+            await loadSupportAccess(user);
+            expect(hasSupportRole()).toBe(true);
+            expect(support_groups()).toEqual([]);
+            expect(selected_support_group_id()).toBe('');
+        },
+    );
 
     it.each([{ sys_admin: true }, { support: true }])(
         'preserves JWT access: %o',
