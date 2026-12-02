@@ -107,6 +107,7 @@ describe('setupPlace', () => {
                 base_url: 'https://api.example.com:8443',
                 auth: session.client_auth,
                 headers: { 'X-App-Id': 'client-1' },
+                missing_fields: 'zero',
             }),
         );
         expect(mocks.createRealtime).toHaveBeenCalledWith(

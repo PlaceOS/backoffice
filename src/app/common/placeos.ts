@@ -477,6 +477,10 @@ export async function setupPlace(settings: PlaceSettings): Promise<void> {
         base_url,
         auth,
         headers: { 'X-App-Id': session.client_id },
+        // An older server does not send all the fields of the newest API,
+        // such as `associated_metadata` of a user. A missing field gets its
+        // empty value, as in 6.x, so the response does not fail.
+        missing_fields: 'zero',
         log: debugLog,
     });
     _realtime?.stop();
