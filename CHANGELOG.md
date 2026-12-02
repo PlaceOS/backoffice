@@ -27,6 +27,7 @@ All notable changes to this project will be documented in this file.
 #### Auth
 
 - Use the root redirect_uri on any localhost dev server
+- Use the oauth-resp.html next to the app
 
 #### Backoffice
 
