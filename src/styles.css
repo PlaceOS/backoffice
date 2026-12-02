@@ -1566,13 +1566,74 @@ input[type='checkbox'][role='switch'] {
     }
 }
 
-/* Toasts */
+/* Toasts. The stack is at the bottom of the screen, newest last */
+/* Two classes, so it wins over the CDK pane style */
+.cdk-overlay-pane.toast-pane {
+    /* Clicks go through the empty space around the toasts */
+    pointer-events: none;
+}
+
 .toast-stack {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    padding: 0.25rem 0.5rem;
+}
+
+/*
+ * Holds one toast. Its row grows from zero height on enter and shrinks to
+ * zero on leave, so the other toasts slide to their new position.
+ * animate.enter and animate.leave in the toast outlet set the classes.
+ */
+.toast-slot {
+    display: grid;
+    grid-template-rows: 1fr;
+
+    &.toast-enter {
+        animation: toast-slot-enter 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    &.toast-leave {
+        animation: toast-slot-leave 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+        pointer-events: none;
+    }
+
+    /* Fade only. The other toasts move to their new position at once */
+    @media (prefers-reduced-motion: reduce) {
+        &.toast-enter {
+            animation-name: fade-in;
+        }
+
+        &.toast-leave {
+            animation-name: fade-out;
+        }
+    }
+}
+
+/*
+ * Clips the toast while its row is shorter than the toast. The toast keeps
+ * to the bottom edge, so it slides up into view and down out of view.
+ */
+.toast-clip {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 0;
+    overflow: hidden;
+}
+
+@keyframes toast-slot-enter {
+    from {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@keyframes toast-slot-leave {
+    to {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
 }
 
 .toast {
@@ -1598,19 +1659,13 @@ input[type='checkbox'][role='switch'] {
     );
     color: var(--base-content);
     font-size: 0.875rem;
-    animation: fade-in-scale 150ms ease-out;
     /* Solid darker base below, like the raised buttons */
     box-shadow: 0 2px 0 0 color-mix(in srgb, var(--toast-accent) 55%, black);
-
-    /* Fade in without the scale for reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-        animation-name: fade-in;
-    }
-
-    /* Set by animate.leave in the toast outlet while the toast closes */
-    &.toast-leave {
-        animation: fade-out 120ms ease-in forwards;
-    }
+    /* The space between toasts. A margin shrinks with the slot, a gap does not */
+    margin: 0.25rem 0;
+    /* Keep the full height while the slot clips it */
+    flex-shrink: 0;
+    pointer-events: auto;
 
     &.success {
         --toast-accent: var(--success);
@@ -2131,17 +2186,6 @@ a[icon] {
     }
     to {
         opacity: 1;
-    }
-}
-
-@keyframes fade-in-scale {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
     }
 }
 

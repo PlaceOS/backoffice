@@ -40,19 +40,25 @@ const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
             <div class="toast-stack">
                 @for (toast of list(); track toast.id) {
                     <div
-                        class="toast"
-                        [class]="toast.type"
+                        class="toast-slot"
+                        animate.enter="toast-enter"
                         animate.leave="toast-leave"
                     >
-                        <div class="toast-icon">
-                            <icon [icon]="iconFor(toast.type)" />
+                        <div class="toast-clip">
+                            <div class="toast" [class]="toast.type">
+                                <div class="toast-icon">
+                                    <icon [icon]="iconFor(toast.type)" />
+                                </div>
+                                <span class="toast-message">{{
+                                    toast.message
+                                }}</span>
+                                @if (toast.action) {
+                                    <button type="button" (click)="act(toast)">
+                                        {{ toast.action }}
+                                    </button>
+                                }
+                            </div>
                         </div>
-                        <span class="toast-message">{{ toast.message }}</span>
-                        @if (toast.action) {
-                            <button type="button" (click)="act(toast)">
-                                {{ toast.action }}
-                            </button>
-                        }
                     </div>
                 }
             </div>
@@ -84,17 +90,17 @@ export class ToastOutletComponent {
         effect(() => {
             const list = this.list();
             const newest = list[list.length - 1];
-            if (!newest) {
-                this._overlay_ref.detach();
-                return;
-            }
-            if (newest.id === this._last_id) return;
+            if (!newest || newest.id === this._last_id) return;
             this._last_id = newest.id;
-            // Attach again so the pane moves above dialogs opened since
-            if (this._overlay_ref.hasAttached()) this._overlay_ref.detach();
-            this._overlay_ref.attach(
-                new TemplatePortal(this._panel(), view_container),
-            );
+            // The pane stays attached. A detach would destroy the toasts on
+            // screen and stop their leave animations.
+            if (!this._overlay_ref.hasAttached()) {
+                this._overlay_ref.attach(
+                    new TemplatePortal(this._panel(), view_container),
+                );
+            } else {
+                this._moveToTop();
+            }
             untracked(() =>
                 this._announcer.announce(
                     newest.message,
@@ -103,6 +109,19 @@ export class ToastOutletComponent {
             );
         });
         inject(DestroyRef).onDestroy(() => this._overlay_ref.dispose());
+    }
+
+    /** Move the pane above the dialogs opened after it */
+    private _moveToTop() {
+        const host = this._overlay_ref.hostElement;
+        const parent = host.parentElement;
+        if (!parent || !host.nextSibling) return;
+        // moveBefore keeps the running animations. appendChild restarts them
+        if (typeof parent.moveBefore === 'function') {
+            parent.moveBefore(host, null);
+        } else {
+            parent.appendChild(host);
+        }
     }
 
     /** Icon to show at the start of a toast of the given type */
