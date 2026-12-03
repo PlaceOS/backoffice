@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.2611.10] - 2026-11-24
+## [2.2612.2] - 2026-12-02
 
 ### Bug Fixes
 
@@ -12,14 +12,31 @@ All notable changes to this project will be documented in this file.
 - Link tab panels, name loaders and reorder by keyboard
 - Set page language from the loaded translations
 
+#### Admin
+
+- Domain-correct imports and uploads, retries and live build jobs
+- Build jobs show the real build error, with filters and search
+
+#### Api
+
+- Accept responses from older servers without new fields
+
 #### App
 
 - Hide optional UI when its deferred chunk fails to load
 - Stop failed startup imports from raising unhandled chunk errors
+- Cancel in-flight requests when a newer request starts
+- Fix module sort, zone order, driver save and settings retry
 
 #### Auth
 
 - Use the root redirect_uri on any localhost dev server
+- Use the oauth-resp.html next to the app
+- A server without the groups API does not block sign in
+
+#### Backoffice
+
+- Update alert level labels
 
 #### Build
 
@@ -32,6 +49,19 @@ All notable changes to this project will be documented in this file.
 - E2e tests run on Ubuntu 24.04, where Playwright can install Chromium
 - Release backoffice with each PlaceOS release
 - Limit workflow token permissions and release only develop commits
+
+#### Common
+
+- Fix data loss, races and hidden errors in shared services
+- Save edited boolean bulk cells, keep settings saved during a failed read
+
+#### Dev
+
+- Check TLS certificates in the dev proxy
+
+#### Drivers
+
+- Show Waiting for unknown device state, and translate module states
 
 #### Extensions
 
@@ -80,6 +110,9 @@ All notable changes to this project will be documented in this file.
 - Empty uploads and invalid email domains show an error toast
 - Sidebar highlight slides from the last link, not the top
 - Sidebar loads applications once, popup refreshes on open
+- Keyboard, focus and phone layout fixes in shared UI
+- Wide tables scroll instead of clipping the last columns
+- Toasts animate in and out without jank
 
 ### Documentation
 
@@ -135,11 +168,19 @@ All notable changes to this project will be documented in this file.
 
 - Share group membership logic and table
 
+#### Systems
+
+- Clearer module list states, edge tag and TLS icons
+
 #### Ui
 
 - Share one item page shell across features
 - Replace Angular Material with our own controls
 - Remove unused animation styles and document the motion conventions
+- Quieter simple-table rows and header
+- Narrower reorder handle and module state columns
+- Consistent table cells with shared status pills and tags
+- Six-dot drag handles with grab cursors, and fix false icon names in the subset
 
 ### Styling
 

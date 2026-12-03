@@ -1,0 +1,2 @@
+import{W as Hw,x as E}from"./chunk-OrSfnPuV.js";import{f as br}from"./chunk-B8PcNiD-.js";var o=()=>import(`./chunk-D9Q4gb-I.js`);var m=class r{sanitizer=E(br);cache=new Map;transform(i){let e=i||``;return this.cache.has(e)||this.cache.set(e,o().then(({renderMarkdown:t})=>t(e)).then(t=>this.sanitizer.bypassSecurityTrustHtml(t))),this.cache.get(e)}static ɵfac=function(e){return new(e||r)};static ɵpipe=Hw({name:`markdown`,type:r,pure:!0})};export{m as t};
+//# debugId=f35b3c66-27af-5e52-a3b2-84ea80408c97
