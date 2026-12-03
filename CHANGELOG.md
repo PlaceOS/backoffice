@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2612.3] - 2026-12-03
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.2
+
 ## [2.2612.2] - 2026-12-02
 
 ### Bug Fixes
