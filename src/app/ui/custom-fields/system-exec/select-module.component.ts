@@ -102,8 +102,13 @@ export class SelectModuleComponent
 {
     /** ID of the system to select the module from */
     public readonly system = input<System>(undefined);
-    /** Trigger to refresh modules list */
-    public readonly refresh = input<number>(0);
+    /**
+     * Modules of the system, when the host already loaded them. Then this
+     * field does not load them again. It shows changes to this list
+     */
+    public readonly system_modules = input<readonly Module[] | undefined>(
+        undefined,
+    );
 
     private _system = signal('');
     private _change = signal(0);
@@ -114,13 +119,17 @@ export class SelectModuleComponent
 
     public readonly loading = signal(false);
 
-    private readonly _modules = resource({
-        params: () => ({ id: this._system(), change: this._change() }),
+    /** Modules of the system, when the host did not give them */
+    private readonly _loaded_modules = resource({
+        params: () =>
+            this.system_modules()
+                ? undefined
+                : { id: this._system(), change: this._change() },
         loader: async ({ params, abortSignal }) => {
-            if (!params.id) return [] as (ModuleLike & { running: boolean })[];
+            if (!params.id) return [] as Module[];
             this.loading.set(true);
             try {
-                const mod_list = await modules
+                return await modules
                     .query(
                         {
                             control_system_id: params.id,
@@ -131,18 +140,6 @@ export class SelectModuleComponent
                     .then(orThrowPage)
                     .then(({ data }) => [...data])
                     .catch((): Module[] => []);
-                // The system can come from a list load, without `modules`
-                const order = this.system()?.modules ?? [];
-                mod_list.sort(
-                    (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
-                );
-                return mod_list.map((mod) => ({
-                    id: mod.id,
-                    name: mod.name,
-                    running: mod.running,
-                    module: mod.custom_name || mod.name,
-                    index: calculateModuleIndex(mod_list, mod),
-                }));
             } finally {
                 // The newer load owns `loading` once this one is aborted
                 if (!abortSignal.aborted) this.loading.set(false);
@@ -150,7 +147,21 @@ export class SelectModuleComponent
         },
     });
 
-    public readonly modules = computed(() => this._modules.value() || []);
+    public readonly modules = computed(() => {
+        const mod_list = [
+            ...(this.system_modules() ?? this._loaded_modules.value() ?? []),
+        ];
+        // The system can come from a list load, without `modules`
+        const order = this.system()?.modules ?? [];
+        mod_list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+        return mod_list.map((mod) => ({
+            id: mod.id,
+            name: mod.name,
+            running: mod.running,
+            module: mod.custom_name || mod.name,
+            index: calculateModuleIndex(mod_list, mod),
+        }));
+    });
     public readonly filtered_modules = computed(() => {
         const search = this.module_filter().trim().toLowerCase();
         if (!search) return this.modules();
@@ -188,9 +199,6 @@ export class SelectModuleComponent
             const system = this.system();
             this._system.set(system?.id || '');
             this._change.set(system?.updated_at || 0);
-        }
-        if (changes.refresh && !changes.refresh.firstChange) {
-            this._change.set(Date.now());
         }
     }
 

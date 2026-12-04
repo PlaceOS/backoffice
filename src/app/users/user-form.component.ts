@@ -396,10 +396,14 @@ export class UserFormComponent {
     public readonly show_confirm = signal(false);
     /** List of available domains */
     private readonly _domain_list = resource({
-        loader: async () =>
+        loader: async ({ abortSignal }) =>
             isSubsystemUser()
                 ? [authority()].filter(Boolean)
-                : (await domains_v7.query({}).then(orThrowPage)).data,
+                : (
+                      await domains_v7
+                          .query({}, { signal: abortSignal })
+                          .then(orThrowPage)
+                  ).data,
     });
     public readonly domain_list = computed(
         () => this._domain_list.value() || [],

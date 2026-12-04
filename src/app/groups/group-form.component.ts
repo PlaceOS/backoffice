@@ -224,8 +224,12 @@ export class GroupFormComponent implements OnInit {
         `${this._name}.${this._data.item.id ? 'EDIT' : 'NEW'}`,
     );
     private readonly _domain_list = resource({
-        loader: async () =>
-            (await domains.query({ limit: 1000 }).then(orThrowPage)).data,
+        loader: async ({ abortSignal }) =>
+            (
+                await domains
+                    .query({ limit: 1000 }, { signal: abortSignal })
+                    .then(orThrowPage)
+            ).data,
     });
     public readonly domain_list = computed(
         () => this._domain_list.value() || [],

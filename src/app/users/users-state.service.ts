@@ -70,14 +70,19 @@ export class UsersStateService {
             change: this._change(),
             full: this._load_groups(),
         }),
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             const { item, full } = params;
             const empty = { data: [] as GroupUser[], total: 0 };
             if (!item) return empty;
             const response = await groups_users
-                .query({ user_id: item.id, limit: full ? 1000 : 1 })
+                .query(
+                    { user_id: item.id, limit: full ? 1000 : 1 },
+                    { signal: abortSignal },
+                )
                 .then(orThrowPage)
                 .catch((error) => {
+                    // A newer load replaced this one
+                    if (abortSignal.aborted) return empty;
                     notifyError(
                         i18n('USERS.GROUPS_LOAD_ERROR', {
                             error: describeError(error),

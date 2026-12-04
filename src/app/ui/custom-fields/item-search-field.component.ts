@@ -77,7 +77,7 @@ function isModule(item: unknown): item is Module {
                               '...'
                     "
                     [appAutocomplete]="display_list() ? undefined : auto"
-                    (focus)="search_str.set('')"
+                    (focus)="search_str.set(''); opened.set(true)"
                     (blur)="markTouched(); resetSearchString()"
                 />
                 <div class="prefix" prefix>
@@ -248,6 +248,11 @@ export class ItemSearchFieldComponent<T extends SearchItem>
     public active_item = signal(null);
     /** Current display value of the search input field  */
     public search_str = signal('');
+    /**
+     * Whether the input had focus. The autocomplete shows the items only
+     * after focus, so it does not load them before. A visible list loads at once.
+     */
+    public readonly opened = signal(false);
     private readonly _items = resource({
         params: () => ({
             changed: this._changed(),
@@ -255,9 +260,11 @@ export class ItemSearchFieldComponent<T extends SearchItem>
             options: this.options(),
             min_length: this.minLength(),
             query_fn: this.query_fn(),
+            load: this.opened() || this.display_list(),
         }),
         loader: async ({ params, abortSignal }) => {
-            const { query, options, min_length, query_fn } = params;
+            const { query, options, min_length, query_fn, load } = params;
+            if (!load) return [] as T[];
             const trimmed_query = query.trim();
             this.loading.set(true);
             try {

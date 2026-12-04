@@ -802,6 +802,9 @@ export class ActiveItemService extends AsyncHandler {
             this._next_query.set(null);
             this._active_item.set(null);
             this._search.set('');
+            // The total of the old section. Load-more must not read it as the
+            // total of the new list, as it then requests a failed page again.
+            this._count.set(0);
             const name = this._type[0]?.toUpperCase() + this._type.slice(1);
             this._name.set(name);
             this._settings.title = name;

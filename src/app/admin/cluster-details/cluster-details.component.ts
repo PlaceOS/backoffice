@@ -3,7 +3,7 @@ import { Component, signal } from '@angular/core';
 import { cluster as cluster_v7 } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 import { AsyncHandler } from '../../common/async-handler.class';
-import { describeError } from '../../common/errors';
+import { describeError, httpError } from '../../common/errors';
 import { HashMap } from '../../common/types';
 
 import { RouterModule } from '@angular/router';
@@ -130,6 +130,9 @@ export class PlaceClusterDetailsComponent extends AsyncHandler {
             .then((nodes) => nodes.map(clusterFromStatus))
             .catch((error: unknown): null => {
                 this.refresh_error.set(describeError(error));
+                // The user cannot see the clusters. Polling cannot change that.
+                if (httpError(error)?.status === 403)
+                    this.clearInterval('clusters');
                 return null;
             });
         if (!list) {

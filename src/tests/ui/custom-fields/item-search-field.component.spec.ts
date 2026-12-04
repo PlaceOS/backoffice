@@ -12,6 +12,12 @@ import { ItemSearchFieldComponent } from '../../../app/ui/custom-fields/item-sea
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Focus the input, as a user does before typing */
+function focusInput(field: ComponentFixture<unknown>) {
+    (field.nativeElement.querySelector('input') as HTMLInputElement)
+        .dispatchEvent(new Event('focus'));
+}
+
 interface SystemLike {
     id: string;
     name: string;
@@ -82,6 +88,22 @@ describe('ItemSearchFieldComponent', () => {
         expect(names['sys-1']).toBe('&lt;Unnamed&gt;');
     });
 
+    it('should not query before the input has focus', async () => {
+        const query_fn = vi.fn(() => Promise.resolve([]));
+        const field = TestBed.createComponent(ItemSearchFieldComponent);
+        field.componentRef.setInput('query_fn', query_fn);
+        field.detectChanges();
+        await sleep(450);
+        expect(query_fn).not.toHaveBeenCalled();
+
+        focusInput(field);
+        await sleep(50);
+        expect(query_fn).toHaveBeenCalledExactlyOnceWith(
+            '',
+            expect.any(AbortSignal),
+        );
+    });
+
     it('should query only once the trimmed search reaches the minimum length', async () => {
         const query_fn = vi.fn(() =>
             Promise.resolve([
@@ -93,6 +115,7 @@ describe('ItemSearchFieldComponent', () => {
         field.componentRef.setInput('minLength', 3);
         field.componentRef.setInput('query_fn', query_fn);
         field.detectChanges();
+        focusInput(field);
 
         field.componentInstance.search_str.set(' lo ');
         await sleep(450);
@@ -118,6 +141,7 @@ describe('ItemSearchFieldComponent', () => {
         const field = TestBed.createComponent(ItemSearchFieldComponent);
         field.componentRef.setInput('query_fn', query_fn);
         field.detectChanges();
+        focusInput(field);
 
         field.componentInstance.search_str.set('lob');
         await sleep(450);

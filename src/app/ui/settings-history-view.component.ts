@@ -156,18 +156,29 @@ export class SettingsHistoryViewComponent {
     public readonly old_setting = signal<Settings | null>(null);
     public readonly types = ['UNENCRYPTED', 'SUPPORT', 'ADMIN', 'ENCRYPTED'];
 
+    /** The settings of the item, when the item service could not load them */
     private readonly _settings = resource({
-        params: () => this._service.item()?.id,
+        params: () => {
+            const item = this._service.item();
+            return item && !item.settings ? item.id : undefined;
+        },
         loader: async ({ params: id, abortSignal }) =>
-            id
-                ? (
-                      await settings
-                          .query({ parent_id: [id] }, { signal: abortSignal })
-                          .then(orThrowPage)
-                  ).data
-                : [],
+            (
+                await settings
+                    .query({ parent_id: [id] }, { signal: abortSignal })
+                    .then(orThrowPage)
+            ).data,
     });
-    public readonly settings = computed(() => this._settings.value() || []);
+    /**
+     * The saved settings of the item. The item service loads them with the
+     * item, with a blank entry for each level that has none. Blanks have no id.
+     */
+    public readonly settings = computed(
+        () =>
+            this._service.item()?.settings?.filter((level) => !!level.id) ??
+            this._settings.value() ??
+            [],
+    );
 
     private readonly _history = resource({
         params: () => this.active_setting()?.id,

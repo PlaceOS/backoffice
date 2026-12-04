@@ -54,7 +54,7 @@ import { SystemStateService } from './system-state.service';
                     </h3>
                     <execute-method-field
                         [system]="item_signal()"
-                        [refresh]="modules_refresh()"
+                        [system_modules]="modules()"
                     />
                 </section>
             }
@@ -434,10 +434,6 @@ export class SystemModulesComponent {
     private readonly _item_id = computed(() => this.item_signal()?.id);
     public readonly loading = this._service.loading;
     public readonly modules = this._service.modules;
-    public readonly modules_refresh = computed(() => {
-        this.modules();
-        return Date.now();
-    });
     public readonly status_tones = MODULE_STATUS_TONES;
     public readonly moduleStatus = moduleStatus;
     public readonly debugging = this._service.debug_state;

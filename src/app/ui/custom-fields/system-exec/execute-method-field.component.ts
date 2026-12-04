@@ -7,6 +7,7 @@ import {
 } from '@angular/forms';
 import {
     type JsonValue,
+    type Module,
     type System,
     systems,
     TriggerActionsFunction,
@@ -32,7 +33,7 @@ import { ModuleLike, SelectModuleComponent } from './select-module.component';
             <div [class.pointer-events-none]="loading()">
                 <select-system-module
                     [system]="system()"
-                    [refresh]="refresh()"
+                    [system_modules]="system_modules()"
                     [disabled]="disabled()"
                     [(ngModel)]="module"
                     (ngModelChange)="fn.set(null)"
@@ -115,8 +116,10 @@ export class ExecuteMethodFieldComponent implements ControlValueAccessor {
     public readonly system = input<System>(undefined);
     /** Whether component is allowed to execute methods on the system */
     public readonly can_execute = input(true);
-    /** Trigger to refresh modules list */
-    public readonly refresh = input<number>(0);
+    /** Modules of the system, when the host already loaded them */
+    public readonly system_modules = input<readonly Module[] | undefined>(
+        undefined,
+    );
 
     public readonly valid = signal(true);
     public readonly module = signal<ModuleLike>(undefined);
