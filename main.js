@@ -1,13 +1,13 @@
 import {
   authorisedAdminGuard,
   authorisedUserGuard
-} from "./chunk-MU2D3UYQ.js";
+} from "./chunk-XM55GFC4.js";
 import {
   ProgressBarComponent
 } from "./chunk-5324XBSK.js";
 import {
   BackofficeUsersService
-} from "./chunk-NUOKDN5N.js";
+} from "./chunk-2CZUYVUG.js";
 import {
   tenants_exports
 } from "./chunk-ZUAP4Y6Q.js";
@@ -24,13 +24,13 @@ import {
 } from "./chunk-T3FLJUD4.js";
 import {
   SettingsService
-} from "./chunk-JZ73I2JB.js";
+} from "./chunk-Q6KFFB4M.js";
 import {
   currentUser
 } from "./chunk-W43E54A2.js";
 import {
   VERSION
-} from "./chunk-77QKMZ6G.js";
+} from "./chunk-EHHKZA4U.js";
 import {
   AsyncHandler
 } from "./chunk-A6VGRDHN.js";
@@ -837,11 +837,11 @@ var AppComponent_Defer_6_DepsFn = () => [
 ];
 var AppComponent_Conditional_1_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-676TRYNW.js").then((m) => m.GlobalBannerComponent)
+  import("./chunk-VMXJJJZ2.js").then((m) => m.GlobalBannerComponent)
 ];
 var AppComponent_Conditional_1_Defer_8_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-4Q26NNBC.js").then((m) => m.UploadListComponent)
+  import("./chunk-VICTDQO3.js").then((m) => m.UploadListComponent)
 ];
 var AppComponent_Conditional_9_Defer_2_DepsFn = () => [
   /* @ts-ignore */
@@ -1166,9 +1166,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chunk-676TRYNW.js").then((m) => m.GlobalBannerComponent),
+    import("./chunk-VMXJJJZ2.js").then((m) => m.GlobalBannerComponent),
     /* @ts-ignore */
-    import("./chunk-4Q26NNBC.js").then((m) => m.UploadListComponent),
+    import("./chunk-VICTDQO3.js").then((m) => m.UploadListComponent),
     /* @ts-ignore */
     import("./chunk-OXBYXIZN.js").then((m) => m.ToastOutletComponent),
     /* @ts-ignore */
@@ -1360,55 +1360,55 @@ var appRoutes = [
   {
     path: "modules",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-DEHCGS2O.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-O6624DKY.js").then((m) => m.ROUTES)
   },
   {
     path: "domains",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-FBTCQWZW.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-NDX6ZCMA.js").then((m) => m.ROUTES)
   },
   {
     path: "drivers",
     data: { role_only: true },
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-4ESDFLZC.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-PI2QIHGR.js").then((m) => m.ROUTES)
   },
   {
     path: "groups",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-MNGQ5SOT.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-4NE2FUGK.js").then((m) => m.ROUTES)
   },
   {
     path: "systems",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-LDJDTHWU.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-QV25HLN5.js").then((m) => m.ROUTES)
   },
   {
     path: "repositories",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-KX5DMTNV.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-SJ5NJHLR.js").then((m) => m.ROUTES)
   },
   {
     path: "triggers",
     data: { role_only: true },
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-3YIVBAJY.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-P6B5URHM.js").then((m) => m.ROUTES)
   },
   {
     path: "users",
     data: { allow_subsystem: true },
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-YJIPJQGQ.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-22J5PYOJ.js").then((m) => m.ROUTES)
   },
   {
     path: "zones",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-BQLW55YF.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-CI6NL5H2.js").then((m) => m.ROUTES)
   },
   {
     path: "admin",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-TNJT4PUA.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-IF277MCN.js").then((m) => m.ROUTES)
   },
   { path: "**", redirectTo: "systems" }
 ];

@@ -4,6 +4,36 @@ All notable changes to this project will be documented in this file.
 
 ## [unreleased]
 
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.4
+
+### Refactor
+
+#### App
+
+- Stop repeat and unused API requests, cancel replaced loads
+
+## [2.2612.4] - 2026-12-03
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.3
+
+## [2.2612.3] - 2026-12-03
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.2
+
+## [2.2612.2] - 2026-12-02
+
 ### Bug Fixes
 
 #### A11y
