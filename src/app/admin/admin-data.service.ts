@@ -1,4 +1,4 @@
-import { Service, WritableSignal, signal } from '@angular/core';
+import { Service, WritableSignal, signal, untracked } from '@angular/core';
 import { domains as domains_v7, type Domain } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
 import { authority } from '../common/placeos';
@@ -45,18 +45,25 @@ export class AdminDataService {
         return sort;
     }
 
+    /**
+     * Load the domain list once and share it. Calls during a load share that
+     * load. A failed load gives `[]` and does not change the list, so the next
+     * call tries again. Safe to call in an effect: it does not make the effect
+     * depend on the list, so a failure does not start a new load.
+     */
     public async loadDomains(limit = 500): Promise<readonly Domain[]> {
-        if (this._domain_list().length) return this._domain_list();
+        const loaded = untracked(this._domain_list);
+        if (loaded.length) return loaded;
         if (this._domain_request) return this._domain_request;
         this._domain_request = domains_v7
             .query({ limit })
             .then(orThrowPage)
-            .then((response) => response.data || [])
-            .catch((): readonly Domain[] => [])
-            .then((domains) => {
+            .then((response) => {
+                const domains = response.data || [];
                 this._domain_list.set(domains);
                 return domains;
             })
+            .catch((): readonly Domain[] => [])
             .finally(() => {
                 this._domain_request = null;
             });

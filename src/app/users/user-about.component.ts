@@ -137,10 +137,10 @@ export class UserAboutComponent {
 
     private readonly _domain = resource({
         params: () => this._service.activeOf('users')?.authority_id,
-        loader: async ({ params: id }) =>
+        loader: async ({ params: id, abortSignal }) =>
             id
                 ? domains
-                      .show({ id })
+                      .show({ id }, { signal: abortSignal })
                       .then(orThrow)
                       .catch(() => null)
                 : null,

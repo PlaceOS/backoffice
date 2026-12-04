@@ -1,3 +1,9 @@
+import {
+    effect,
+    Injector,
+    provideZonelessChangeDetection,
+} from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { type Domain, domains } from '@placeos/ts-client';
 import { mockPage } from '@placeos/ts-client/compat';
 import { describe, expect, it, vi } from 'vitest';
@@ -30,5 +36,27 @@ describe('AdminDataService', () => {
 
         expect(await result).toBe(picked);
         expect(service.selectedDomain('zones')()).toBe(picked);
+    });
+
+    it('loads once from an effect when the load fails', async () => {
+        vi.mocked(domains.query).mockReset().mockResolvedValue({
+            ok: false,
+            error: { kind: 'http', status: 403 },
+        } as Awaited<ReturnType<typeof domains.query>>);
+        TestBed.configureTestingModule({
+            providers: [provideZonelessChangeDetection()],
+        });
+        const service = TestBed.inject(AdminDataService);
+        effect(() => void service.loadDomains(), {
+            injector: TestBed.inject(Injector),
+        });
+
+        for (let i = 0; i < 5; i++) {
+            TestBed.tick();
+            await new Promise((r) => setTimeout(r));
+        }
+
+        expect(domains.query).toHaveBeenCalledOnce();
+        expect(service.domain_list()).toEqual([]);
     });
 });
