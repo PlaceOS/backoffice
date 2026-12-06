@@ -3,6 +3,7 @@ import { User, users } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 
 import { AsyncHandler } from '../common/async-handler.class';
+import { loadOrganisationAccess } from '../common/organisation-access';
 import { logout, newItem, online } from '../common/placeos';
 import { SettingsService } from '../common/settings.service';
 import { loadSupportAccess } from '../common/support-access';
@@ -102,6 +103,8 @@ export class BackofficeUsersService extends AsyncHandler {
                 .then(orThrow)
                 .then(async (user) => {
                     if (!user) return retry();
+                    // Select the organisation before anything else is loaded
+                    await loadOrganisationAccess(user);
                     await loadSupportAccess(user);
                     setCurrentUser(user);
                     this.state.set('success');

@@ -22,6 +22,12 @@ import {
 import { Dialog } from '@angular/cdk/dialog';
 import { AsyncHandler } from '../common/async-handler.class';
 import { ActiveItemService } from '../common/item.service';
+import {
+    hasOrganisationPicker,
+    selected_organisation,
+    selectionRequired,
+    switchOrganisation,
+} from '../common/organisation-access';
 import { backofficeConfig } from '../common/placeos';
 import { SettingsService } from '../common/settings.service';
 import {
@@ -40,6 +46,7 @@ import { TooltipDirective } from './controls/tooltip.directive';
 import { CustomTooltipComponent } from './custom-tooltip.component';
 import { DebugInfoComponent } from './debug-info.component';
 import { IconComponent } from './icon.component';
+import { OrganisationPickerComponent } from './organisation-picker.component';
 import { SkipToContentComponent } from './skip-to-content.component';
 import { SupportGroupPickerComponent } from './support-group-picker.component';
 import { TranslatePipe } from './translate.pipe';
@@ -103,6 +110,30 @@ let last_indicator: IndicatorPlace = {
                         alt="PlaceOS logo"
                     />
                 </a>
+                @if (has_organisation_picker()) {
+                    <button
+                        ripple
+                        type="button"
+                        data-testid="organisation-switcher"
+                        class="border-base-300 hover:bg-base-100 mx-auto flex w-[calc(100%-1rem)] items-center gap-2 rounded border p-2 text-left"
+                        [class.justify-center]="compact()"
+                        [class.border-warning]="selection_required()"
+                        [attr.aria-label]="'ORGANISATIONS.SWITCH' | translate"
+                        [appTooltip]="organisation_label() | translate"
+                        appTooltipPosition="right"
+                        (click)="openOrganisationPicker()"
+                    >
+                        <icon class="text-xl" [class.text-warning]="selection_required()">{{
+                            selection_required() ? 'warning' : 'corporate_fare'
+                        }}</icon>
+                        <span
+                            class="min-w-0 flex-1 truncate text-sm"
+                            [class.sm:hidden]="compact()"
+                            >{{ organisation_label() | translate }}</span
+                        >
+                        <icon [class.sm:hidden]="compact()">unfold_more</icon>
+                    </button>
+                }
                 <div
                     #link_list
                     class="relative isolate w-full flex-1 space-y-2 overflow-auto pb-2"
@@ -511,6 +542,27 @@ export class SidebarMenuComponent extends AsyncHandler implements OnInit {
 
     public get metrics_url(): string {
         return backofficeConfig().metrics_url;
+    }
+
+    public readonly has_organisation_picker = hasOrganisationPicker;
+    public readonly selection_required = selectionRequired;
+    /** Name of the selected organisation, or a translation key */
+    public readonly organisation_label = computed(() =>
+        this.selection_required()
+            ? 'ORGANISATIONS.SELECTION_REQUIRED'
+            : selected_organisation()?.name || 'ORGANISATIONS.ALL',
+    );
+
+    public openOrganisationPicker() {
+        this._dialog
+            .open<
+                string,
+                undefined,
+                OrganisationPickerComponent
+            >(OrganisationPickerComponent, { maxWidth: 'calc(100vw - 2rem)' })
+            .closed.subscribe((id) => {
+                if (id !== undefined) switchOrganisation(id);
+            });
     }
 
     public switchGroup() {

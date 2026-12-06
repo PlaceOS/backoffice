@@ -85,6 +85,31 @@ let _realtime: Realtime | null = null;
 let _mock = false;
 const _authority = signal<DomainAuthority | null>(null);
 const _online = signal(false);
+/** Organisation of each request and socket. `''` uses the login domain's */
+let _organisation_id = '';
+
+/**
+ * Select the organisation that each later request and new socket uses.
+ * `''` sends no selection, so the API uses the login domain's organisation.
+ * Set it before the realtime client connects: an open socket keeps its
+ * organisation.
+ */
+export function setOrganisation(id: string) {
+    _organisation_id = id;
+}
+
+/** Selected organisation for the client and realtime configuration */
+const selectedOrganisation = () => _organisation_id || null;
+
+/**
+ * `url` with the selected organisation, for a request made with `fetch`
+ * instead of the client, such as an image or a download.
+ */
+export function withOrganisation(url: string): string {
+    if (!_organisation_id) return url;
+    const separator = url.includes('?') ? '&' : '?';
+    return `${url}${separator}organisation_id=${encodeURIComponent(_organisation_id)}`;
+}
 
 /** Whether the user has a credential and the authority is loaded */
 export const online = _online.asReadonly();
@@ -432,12 +457,14 @@ function setupMock() {
         fetch: mockFetch,
         missing_fields: 'zero',
         log: debugLog,
+        organisation_id: selectedOrganisation,
     });
     _realtime = createRealtime({
         base_url: '',
         auth: { kind: 'none' },
         environment: mockRealtimeEnvironment(),
         log: debugLog,
+        organisation_id: selectedOrganisation,
     });
     _authority.set(MOCK_AUTHORITY);
     _online.set(true);
@@ -493,9 +520,15 @@ export async function setupPlace(settings: PlaceSettings): Promise<void> {
         // empty value, as in 6.x, so the response does not fail.
         missing_fields: 'zero',
         log: debugLog,
+        organisation_id: selectedOrganisation,
     });
     _realtime?.stop();
-    _realtime = createRealtime({ base_url, auth, log: debugLog });
+    _realtime = createRealtime({
+        base_url,
+        auth,
+        log: debugLog,
+        organisation_id: selectedOrganisation,
+    });
     const result = await session.start();
     _authority.set(session.authority());
     if (result.ok === false && result.error.kind !== 'redirecting') {

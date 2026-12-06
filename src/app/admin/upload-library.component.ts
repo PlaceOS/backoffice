@@ -18,7 +18,7 @@ import { readError } from '../common/errors';
 import { escapeHtml } from '../common/general';
 import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
-import { authority, setAuthCookie } from '../common/placeos';
+import { authority, setAuthCookie, withOrganisation } from '../common/placeos';
 import { UploadsService } from '../common/uploads.service';
 import { confirmAndRun } from '../overlays/confirm-modal.component';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
@@ -427,7 +427,7 @@ export class UploadLibraryComponent extends AsyncHandler {
             );
         }
         const url = `/api/engine/v2/uploads/${upload.id}/url`;
-        const result = await fetch(url);
+        const result = await fetch(withOrganisation(url));
         if (!result.ok) {
             return notifyError(
                 i18n('ADMIN.UPLOADS_LIB_DOWNLOAD_ERROR', {

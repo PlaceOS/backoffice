@@ -8,7 +8,7 @@ import {
     input,
 } from '@angular/core';
 import { AsyncHandler } from '../common/async-handler.class';
-import { authority, setAuthCookie } from '../common/placeos';
+import { authority, setAuthCookie, withOrganisation } from '../common/placeos';
 
 /** Tries to wait for the API authority before giving up (300ms apart) */
 const MAX_AUTH_WAIT_ATTEMPTS = 100;
@@ -78,7 +78,9 @@ export class AuthenticatedImageDirective
         if (!(await setAuthCookie('/api/'))) {
             throw new Error('Not signed in');
         }
-        const response = await fetch(source, { signal: abort.signal });
+        const response = await fetch(withOrganisation(source), {
+            signal: abort.signal,
+        });
         // Do not show an error body, such as a 401, as the image
         if (!response.ok) {
             throw new Error(`${response.status} ${response.statusText}`);
