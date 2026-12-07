@@ -89,22 +89,25 @@ import { SystemStateService } from './system-state.service';
                     [class.invisible]="!loading().zones"
                 />
                 <simple-table
-                    class="block min-w-180 text-sm"
+                    class="block text-sm"
                     [data]="show_original ? original_zones() : zones()"
                     [columns]="[
                         {
                             key: 'name',
+                            sticky: 'start',
                             name: 'SYSTEMS.ZONE_FIELD_NAME' | translate,
                             content: name_template,
                             size: '14rem',
                         },
                         {
                             key: 'description',
+                            priority: 1,
                             name: 'SYSTEMS.ZONE_FIELD_DESCRIPTION' | translate,
                             content: description_template,
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             size: '3.5rem',

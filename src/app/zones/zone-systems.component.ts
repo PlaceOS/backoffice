@@ -45,6 +45,7 @@ import { ZonesStateService } from './zones-state.service';
                     },
                     {
                         key: 'module_count',
+                        align: 'end',
                         name: 'ZONES.SYSTEMS_FIELD_MODULE_COUNT' | translate,
                         size: '10rem',
                     },

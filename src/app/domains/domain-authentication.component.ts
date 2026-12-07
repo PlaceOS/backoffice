@@ -27,22 +27,25 @@ import { DomainStateService } from './domain-state.service';
                     [class.invisible]="loading() !== true"
                 />
                 <simple-table
-                    class="block min-w-160 text-sm"
+                    class="block text-sm"
                     [data]="auth_sources"
                     [columns]="[
                         {
                             key: 'name',
+                            sticky: 'start',
                             name: 'COMMON.FIELD_NAME' | translate,
                             content: name_template,
                         },
                         {
                             key: 'type',
+                            priority: 1,
                             name: 'DOMAINS.FIELD_TYPE' | translate,
                             size: '6rem',
                             content: type_template,
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,

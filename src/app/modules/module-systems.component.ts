@@ -45,6 +45,7 @@ import { ModuleStateService } from './module-state.service';
                         },
                         {
                             key: 'module_count',
+                            align: 'end',
                             name:
                                 'MODULES.SYSTEMS_FIELD_MODULE_COUNT'
                                 | translate,

@@ -66,28 +66,32 @@ import {
                 }
                 <div class="-mx-4 overflow-x-auto px-4">
                     <simple-table
-                        class="block w-max min-w-full text-sm"
+                        class="block text-sm"
                         [class.hidden]="provider_error()"
                         [data]="provider_list()"
                         [columns]="[
                             {
                                 key: 'name',
+                                sticky: 'start',
                                 name: 'ADMIN.AI_PROVIDER_NAME' | translate,
                                 content: name_template,
                             },
                             {
                                 key: 'provider',
+                                priority: 3,
                                 name: 'ADMIN.AI_PROVIDER_VENDOR' | translate,
                                 content: vendor_template,
                                 size: '10rem',
                             },
                             {
                                 key: 'default_model',
+                                priority: 2,
                                 name: 'ADMIN.AI_PROVIDER_MODEL' | translate,
                                 content: code_template,
                             },
                             {
                                 key: 'updated_at',
+                                priority: 1,
                                 name: 'COMMON.UPDATED_AT' | translate,
                                 content: date_from_template,
                                 size: '10rem',
@@ -100,6 +104,7 @@ import {
                             },
                             {
                                 key: 'is_default',
+                                priority: 4,
                                 name:
                                     'ADMIN.AI_PROVIDER_IS_DEFAULT' | translate,
                                 content: bool_template,
@@ -107,6 +112,7 @@ import {
                             },
                             {
                                 key: 'actions',
+                                sticky: 'end',
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 content: actions_template,
@@ -134,7 +140,7 @@ import {
                 }
                 <div class="-mx-4 mb-8 overflow-x-auto px-4">
                     <simple-table
-                        class="block w-max min-w-full text-sm"
+                        class="block text-sm"
                         [class.hidden]="usage_error()"
                         [data]="usage()"
                         [columns]="[
@@ -150,16 +156,20 @@ import {
                             },
                             {
                                 key: 'jobs',
+                                align: 'end',
                                 name: 'ADMIN.AI_USAGE_JOBS' | translate,
                                 content: plain_template,
                             },
                             {
                                 key: 'candidates',
+                                priority: 1,
+                                align: 'end',
                                 name: 'ADMIN.AI_USAGE_ASKED' | translate,
                                 content: plain_template,
                             },
                             {
                                 key: 'images_produced',
+                                align: 'end',
                                 name: 'ADMIN.AI_USAGE_MADE' | translate,
                                 content: plain_template,
                             },

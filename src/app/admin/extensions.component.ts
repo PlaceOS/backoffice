@@ -92,7 +92,7 @@ function jsonObject(
                     [class.invisible]="!loading()"
                 />
                 <simple-table
-                    class="block min-w-5xl text-sm"
+                    class="block text-sm"
                     [data]="extensions()"
                     [columns]="[
                         {
@@ -108,17 +108,20 @@ function jsonObject(
                         },
                         {
                             key: 'url',
+                            priority: 2,
                             name: 'ADMIN.EXTENSIONS_FIELD_URL' | translate,
                             content: url_template,
                         },
                         {
                             key: 'conditions',
+                            priority: 1,
                             name: 'ADMIN.EXTENSIONS_FIELD_CHECKS' | translate,
                             content: conditions_template,
                             size: '6rem',
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             size: '6rem',

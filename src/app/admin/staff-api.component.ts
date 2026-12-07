@@ -69,16 +69,22 @@ export interface PlaceTenant extends TenantResponder {
                     [class.invisible]="!loading()"
                 />
                 <simple-table
-                    class="block min-w-3xl text-sm"
+                    class="block text-sm"
                     [data]="tenants()"
                     [columns]="[
-                        { key: 'name', name: 'COMMON.FIELD_NAME' | translate },
+                        {
+                            key: 'name',
+                            sticky: 'start',
+                            name: 'COMMON.FIELD_NAME' | translate,
+                        },
                         {
                             key: 'platform',
+                            priority: 2,
                             name: 'ADMIN.TENANTS_PLATFORM' | translate,
                         },
                         {
                             key: 'booking_period',
+                            priority: 3,
                             name:
                                 'ADMIN.TENANTS_BOOKING_PERIOD_COLUMN'
                                 | translate,
@@ -87,12 +93,14 @@ export interface PlaceTenant extends TenantResponder {
                         },
                         {
                             key: 'secret_expiry',
+                            priority: 1,
                             name: 'ADMIN.TENANTS_SECRET_EXPIRY' | translate,
                             content: expires_template,
                             size: '12rem',
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
