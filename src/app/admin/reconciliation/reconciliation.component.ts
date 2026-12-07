@@ -18,7 +18,9 @@ import { organisations } from '../../common/organisation-access';
 import { openConfirmModal } from '../../overlays/confirm-modal.component';
 import { FormFieldComponent } from '../../ui/controls/form-field.component';
 import { OptionComponent } from '../../ui/controls/option.component';
+import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { SelectComponent } from '../../ui/controls/select.component';
+import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { IconComponent } from '../../ui/icon.component';
 import { TranslatePipe } from '../../ui/translate.pipe';
 import { TenancyStatusComponent } from '../tenancy-status.component';
@@ -69,10 +71,12 @@ function findingKey(item: ReconciliationFinding) {
         FormFieldComponent,
         IconComponent,
         OptionComponent,
+        ProgressBarComponent,
         ReconciliationChangesComponent,
         RouterModule,
         SelectComponent,
         TenancyStatusComponent,
+        TooltipDirective,
         TranslatePipe,
     ],
     template: `
@@ -82,13 +86,16 @@ function findingKey(item: ReconciliationFinding) {
                     {{ 'RECONCILIATION.TITLE' | translate }}
                 </h2>
                 <button
-                    btn
+                    icon
+                    default
                     ripple
-                    class="inverse"
+                    class="text-xl"
                     [disabled]="findings_loading()"
+                    [appTooltip]="'RECONCILIATION.REFRESH' | translate"
+                    [attr.aria-label]="'RECONCILIATION.REFRESH' | translate"
                     (click)="state.loadFindings()"
                 >
-                    {{ 'RECONCILIATION.REFRESH' | translate }}
+                    <icon>refresh</icon>
                 </button>
             </div>
             <p class="text-sm opacity-80">
@@ -211,11 +218,16 @@ function findingKey(item: ReconciliationFinding) {
                             }
                         }
                     </p>
+                    <app-progress-bar
+                        mode="indeterminate"
+                        class="w-full"
+                        [class.invisible]="!findings_loading()"
+                    />
                     <div class="max-h-[50vh] overflow-auto">
-                        <table class="w-full text-left text-sm">
-                            <thead class="bg-base-200 sticky top-0">
+                        <table findings-table class="w-full text-left text-sm">
+                            <thead class="sticky top-0">
                                 <tr>
-                                    <th class="w-10 p-2">
+                                    <th class="w-10 py-2.5 pr-0 pl-4">
                                         <input
                                             type="checkbox"
                                             [attr.aria-label]="
@@ -227,21 +239,29 @@ function findingKey(item: ReconciliationFinding) {
                                             (change)="toggleAll()"
                                         />
                                     </th>
-                                    <th class="p-2">
+                                    <th
+                                        class="px-4 py-2.5 text-xs font-medium tracking-wider whitespace-nowrap uppercase"
+                                    >
                                         {{
                                             'RECONCILIATION.RESOURCE'
                                                 | translate
                                         }}
                                     </th>
-                                    <th class="p-2">
+                                    <th
+                                        class="px-4 py-2.5 text-xs font-medium tracking-wider whitespace-nowrap uppercase"
+                                    >
                                         {{
                                             'RECONCILIATION.REASON' | translate
                                         }}
                                     </th>
-                                    <th class="p-2">
+                                    <th
+                                        class="px-4 py-2.5 text-xs font-medium tracking-wider whitespace-nowrap uppercase"
+                                    >
                                         {{ 'RECONCILIATION.OWNER' | translate }}
                                     </th>
-                                    <th class="p-2">
+                                    <th
+                                        class="px-4 py-2.5 text-xs font-medium tracking-wider whitespace-nowrap uppercase"
+                                    >
                                         {{
                                             'RECONCILIATION.RELATED' | translate
                                         }}
@@ -251,7 +271,7 @@ function findingKey(item: ReconciliationFinding) {
                             <tbody data-testid="findings">
                                 @for (item of findings(); track key(item)) {
                                     <tr class="border-base-200 border-t">
-                                        <td class="p-2">
+                                        <td class="py-2 pr-0 pl-4">
                                             <input
                                                 type="checkbox"
                                                 [attr.aria-label]="
@@ -270,7 +290,7 @@ function findingKey(item: ReconciliationFinding) {
                                                 (change)="toggle(item)"
                                             />
                                         </td>
-                                        <td class="p-2">
+                                        <td class="px-4 py-2 whitespace-nowrap">
                                             <span
                                                 class="block text-xs opacity-60"
                                                 >{{
@@ -294,7 +314,7 @@ function findingKey(item: ReconciliationFinding) {
                                                 {{ item.resource_id }}
                                             }
                                         </td>
-                                        <td class="p-2">
+                                        <td class="px-4 py-2">
                                             {{
                                                 reason_key(item.reason)
                                                     | translate
@@ -309,14 +329,14 @@ function findingKey(item: ReconciliationFinding) {
                                                 >
                                             }
                                         </td>
-                                        <td class="p-2">
+                                        <td class="px-4 py-2">
                                             {{
                                                 owner(item.organisation_id) ||
                                                     ('RECONCILIATION.NO_OWNER'
                                                         | translate)
                                             }}
                                         </td>
-                                        <td class="p-2">
+                                        <td class="px-4 py-2 whitespace-nowrap">
                                             @if (item.related_id) {
                                                 <span
                                                     class="block text-xs opacity-60"
@@ -521,8 +541,14 @@ function findingKey(item: ReconciliationFinding) {
                             </li>
                         }
                     </ul>
-                    <details class="border-base-200 border-t">
-                        <summary class="cursor-pointer px-4 py-2 text-sm">
+                    <details class="border-base-200 group border-t">
+                        <summary
+                            class="flex cursor-pointer list-none items-center gap-1 px-4 py-2 text-sm [&::-webkit-details-marker]:hidden"
+                        >
+                            <icon
+                                class="text-xl group-open:rotate-90 motion-safe:transition-transform"
+                                >chevron_right</icon
+                            >
                             {{ 'RECONCILIATION.ADD_OPERATION' | translate }}
                         </summary>
                         <div class="flex flex-wrap items-end gap-2 p-2">
@@ -745,6 +771,26 @@ function findingKey(item: ReconciliationFinding) {
             }
         </div>
     `,
+    styles: [
+        `
+            /* The quiet header and row tint of simple-table */
+            [findings-table] th {
+                color: color-mix(in srgb, var(--base-content) 65%, transparent);
+                background-color: color-mix(
+                    in srgb,
+                    var(--base-content) 4%,
+                    var(--base-100)
+                );
+            }
+            [findings-table] tbody tr:hover > td {
+                background-color: color-mix(
+                    in srgb,
+                    var(--base-content) 4%,
+                    transparent
+                );
+            }
+        `,
+    ],
 })
 export class ReconciliationComponent implements OnInit {
     private _dialog = inject(Dialog);

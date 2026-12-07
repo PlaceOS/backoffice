@@ -263,13 +263,14 @@ let last_indicator: IndicatorPlace = {
             }
             <debug-info [compact]="compact()" />
             @if (has_organisation_picker()) {
+                <!-- A row like the group switcher. A warning tint when no organisation is selected -->
                 <button
                     ripple
                     type="button"
                     data-testid="organisation-switcher"
-                    class="border-base-300 hover:bg-base-100 mx-auto mb-2 flex w-[calc(100%-1rem)] items-center gap-2 rounded border p-2 text-left"
+                    class="hover:bg-base-100 border-base-300 flex min-h-14 items-center gap-2 border-t p-3 text-left"
                     [class.justify-center]="compact()"
-                    [class.border-warning]="selection_required()"
+                    [class.bg-warning/20]="selection_required()"
                     [attr.aria-label]="
                         (organisation_label() | translate) +
                         ', ' +
@@ -279,7 +280,7 @@ let last_indicator: IndicatorPlace = {
                     appTooltipPosition="right"
                     (click)="openOrganisationPicker()"
                 >
-                    <icon class="text-xl" [class.text-warning]="selection_required()">{{
+                    <icon class="text-2xl">{{
                         selection_required() ? 'warning' : 'corporate_fare'
                     }}</icon>
                     <span

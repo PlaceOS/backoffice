@@ -60,8 +60,16 @@ import {
                     }}
                 </h4>
                 @for (group of change_groups(); track group.type) {
-                    <details class="border-base-200 mb-2 rounded-sm border">
-                        <summary class="cursor-pointer px-3 py-2 text-sm">
+                    <details
+                        class="border-base-200 group mb-2 rounded-sm border"
+                    >
+                        <summary
+                            class="flex cursor-pointer list-none items-center gap-1 px-3 py-2 text-sm [&::-webkit-details-marker]:hidden"
+                        >
+                            <icon
+                                class="text-xl group-open:rotate-90 motion-safe:transition-transform"
+                                >chevron_right</icon
+                            >
                             {{ type_key(group.type) | translate }}:
                             {{ group.items.length }}
                         </summary>
