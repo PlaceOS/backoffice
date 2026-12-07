@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     SimpleTableComponent,
+    splitMiddle,
     TableColumn,
 } from '../../../app/ui/simple-table.component';
 
@@ -156,6 +157,131 @@ describe('SimpleTableComponent', () => {
         await fixture.whenStable();
         expect(document.activeElement).toBe(handle(0));
         fixture.nativeElement.remove();
+    });
+
+    describe('column folding', () => {
+        /** Resize callback of the table's observer */
+        let resize: () => void = () => undefined;
+        /** Make the table this many pixels wide, as a layout would */
+        function setWidth(width: number) {
+            Object.defineProperty(fixture.nativeElement, 'clientWidth', {
+                value: width,
+                configurable: true,
+            });
+            resize();
+        }
+        beforeEach(() =>
+            vi.stubGlobal(
+                'ResizeObserver',
+                class {
+                    constructor(callback: () => void) {
+                        resize = callback;
+                    }
+                    observe() {
+                        resize();
+                    }
+                    disconnect() {
+                        resize = () => undefined;
+                    }
+                },
+            ),
+        );
+        afterEach(() => vi.unstubAllGlobals());
+
+        const columns: TableColumn[] = [
+            { key: 'name', name: 'Name', size: '12rem' },
+            { key: 'email', name: 'Email', size: '12rem', priority: 1 },
+            { key: 'notes', name: 'Notes', size: '12rem', priority: 2 },
+        ];
+
+        it('folds the highest priority columns into the row details', async () => {
+            setWidth(500);
+            fixture.componentRef.setInput('data', [
+                { id: '1', name: 'Item 1', email: 'a@b.c', notes: 'Note 1' },
+            ]);
+            fixture.componentRef.setInput('columns', columns);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(component.collapsed_columns().map((_) => _.key)).toEqual([
+                'notes',
+            ]);
+            expect(component.column_template()).toBe('2.5rem 12rem 12rem');
+            const el: HTMLElement = fixture.nativeElement;
+            expect(el.textContent).not.toContain('Note 1');
+
+            el.querySelector<HTMLElement>('[aria-expanded]').click();
+            fixture.detectChanges();
+            await fixture.whenStable();
+            const details = el.querySelector('[row-details]');
+            expect(details.querySelector('dt').textContent).toContain('Notes');
+            expect(details.querySelector('dd').textContent).toContain('Note 1');
+        });
+
+        it('folds empty columns first and shows them when there is room', async () => {
+            setWidth(500);
+            fixture.componentRef.setInput('data', [
+                { id: '1', name: 'Item 1', email: null, notes: 'Note 1' },
+            ]);
+            fixture.componentRef.setInput('columns', columns);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(component.collapsed_columns().map((_) => _.key)).toEqual([
+                'email',
+            ]);
+
+            setWidth(600);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(component.collapsed_columns()).toEqual([]);
+            // An empty value shows a dash, with a name for screen readers
+            const cell = fixture.nativeElement.querySelectorAll(
+                '[role="cell"]',
+            )[1] as HTMLElement;
+            expect(cell.textContent).toContain('—');
+            expect(cell.querySelector('.sr-only')).not.toBeNull();
+        });
+
+        it('does not fold reorderable tables', async () => {
+            setWidth(300);
+            fixture.componentRef.setInput('data', [{ id: '1', name: 'A' }]);
+            fixture.componentRef.setInput('columns', columns);
+            fixture.componentRef.setInput('can_reorder', true);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(component.collapsed_columns()).toEqual([]);
+        });
+    });
+
+    it('pins columns to their edges with the widths of the columns before them', async () => {
+        fixture.componentRef.setInput('data', [{ id: '1', name: 'Item 1' }]);
+        fixture.componentRef.setInput('columns', [
+            { key: 'name', name: 'Name', size: '10rem', sticky: 'start' },
+            { key: 'notes', name: 'Notes' },
+            { key: 'state', name: 'State', size: '4rem', sticky: 'end' },
+            { key: 'actions', name: 'Actions', size: '6rem', sticky: 'end' },
+        ]);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component.sticky().columns).toEqual([
+            { side: 'start', offset: '0px', edge: true },
+            { side: null, offset: '', edge: false },
+            { side: 'end', offset: '6rem', edge: true },
+            { side: 'end', offset: '0px', edge: false },
+        ]);
+        const cells = fixture.nativeElement.querySelectorAll(
+            '[role="cell"]',
+        ) as NodeListOf<HTMLElement>;
+        expect(cells[0].classList).toContain('sticky-start');
+        expect(cells[2].style.right).toBe('6rem');
+    });
+
+    it('cuts the middle of a long value and keeps its end', () => {
+        expect(splitMiddle('mod-bld-01-045')).toEqual(['mod-bld-01', '-045']);
+        expect(splitMiddle('abcdefghijklmnop')).toEqual([
+            'abcdefghij',
+            'klmnop',
+        ]);
+        expect(splitMiddle('abc')).toEqual(['abc', '']);
     });
 
     describe('default state', () => {

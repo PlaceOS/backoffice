@@ -46,17 +46,23 @@ import { BrokerFormComponent } from './broker-form.component';
                     [class.invisible]="!loading()"
                 />
                 <simple-table
-                    class="block min-w-5xl text-sm"
+                    class="block text-sm"
                     [data]="brokers()"
                     [columns]="[
-                        { key: 'name', name: 'COMMON.FIELD_NAME' | translate },
+                        {
+                            key: 'name',
+                            sticky: 'start',
+                            name: 'COMMON.FIELD_NAME' | translate,
+                        },
                         {
                             key: 'auth_type',
+                            priority: 3,
                             name: 'ADMIN.BROKERS_FIELD_AUTH_TYPE' | translate,
                             content: auth_type_template,
                         },
                         {
                             key: 'description',
+                            priority: 5,
                             name: 'COMMON.FIELD_DESCRIPTION' | translate,
                         },
                         {
@@ -66,23 +72,28 @@ import { BrokerFormComponent } from './broker-form.component';
                         },
                         {
                             key: 'port',
+                            priority: 2,
+                            align: 'end',
                             name: 'ADMIN.BROKERS_FIELD_PORT' | translate,
                             content: mono_template,
                             size: '6rem',
                         },
                         {
                             key: 'tls',
+                            priority: 1,
                             name: 'ADMIN.BROKERS_FIELD_TLS' | translate,
                             content: tls_template,
                             size: '6rem',
                         },
                         {
                             key: 'filters',
+                            priority: 4,
                             name: 'ADMIN.BROKERS_FIELD_FILTERS' | translate,
                             content: filters_template,
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             size: '6rem',

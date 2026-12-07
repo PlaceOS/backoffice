@@ -113,25 +113,29 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     </div>
                 } @else {
                     <simple-table
-                        class="block min-w-7xl text-sm"
+                        class="block text-sm"
                         [data]="key_list"
                         [columns]="[
                             {
                                 key: 'name',
+                                sticky: 'start',
                                 name: 'COMMON.FIELD_NAME' | translate,
                             },
                             {
                                 key: 'description',
+                                priority: 3,
                                 name: 'COMMON.FIELD_DESCRIPTION' | translate,
                                 content: description_template,
                             },
                             {
                                 key: 'scopes',
+                                priority: 2,
                                 name: 'ADMIN.APP_KEYS_FIELD_SCOPES' | translate,
                                 content: scopes_template,
                             },
                             {
                                 key: 'permissions',
+                                priority: 4,
                                 name:
                                     'ADMIN.APP_KEYS_FIELD_PERMISSIONS'
                                     | translate,
@@ -140,12 +144,14 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                             },
                             {
                                 key: 'created_at',
+                                priority: 5,
                                 name: 'COMMON.CREATED_AT' | translate,
                                 content: data_from_template,
                                 size: '8rem',
                             },
                             {
                                 key: 'expires_at',
+                                priority: 1,
                                 name:
                                     'ADMIN.APP_KEYS_FIELD_EXPIRES_AT'
                                     | translate,
@@ -154,6 +160,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                             },
                             {
                                 key: 'actions',
+                                sticky: 'end',
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 content: actions_template,

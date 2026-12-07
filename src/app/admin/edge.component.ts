@@ -63,7 +63,7 @@ import { EdgeModalComponent } from './edge-modal.component';
                     [class.invisible]="!loading()"
                 />
                 <simple-table
-                    class="block min-w-5xl text-sm"
+                    class="block text-sm"
                     [data]="edge_list()"
                     [columns]="[
                         {
@@ -80,17 +80,20 @@ import { EdgeModalComponent } from './edge-modal.component';
                         },
                         {
                             key: 'description',
+                            priority: 2,
                             name: 'COMMON.FIELD_DESCRIPTION' | translate,
                             size: '36rem',
                             content: description_template,
                         },
                         {
                             key: 'last_seen',
+                            priority: 1,
                             name: 'COMMON.LAST_SEEN' | translate,
                             content: time_template,
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
