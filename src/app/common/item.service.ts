@@ -293,7 +293,10 @@ export class ActiveItemService extends AsyncHandler {
         // A modifier stops speech input and stray key presses from firing them
         this._hotkey.listen(['Alt', 'Shift', 'KeyN'], () => this.create());
         this._hotkey.listen(['Alt', 'Shift', 'KeyE'], () => this.edit());
-        setTimeout(() => this.updateType(), 300);
+        // The router outlet shows after start up, so the first page can load
+        // after its navigation ended. Then no `NavigationEnd` comes for it.
+        if (this._router.navigated) this.updateType();
+        else setTimeout(() => this.updateType(), 300);
     }
 
     /** Update the active item */
