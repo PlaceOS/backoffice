@@ -7,7 +7,8 @@ const { fromV1Mock } = await vi.hoisted(
     () => import('@placeos/ts-client/compat'),
 );
 
-vi.mock('@placeos/ts-client', () => ({
+vi.mock('@placeos/ts-client', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@placeos/ts-client')>()),
     PlaceRepositoryType: { Interface: 'interface' },
     SignagePlugin: class {},
     repositories: {

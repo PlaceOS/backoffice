@@ -71,12 +71,16 @@ import { TranslatePipe } from './translate.pipe';
                             }
                         </span>
                     </button>
-                } @empty {
-                    <p class="p-3 opacity-60">
-                        {{ 'ORGANISATIONS.NO_MATCHES' | translate }}
-                    </p>
                 }
             </div>
+            <!-- Stays in the page, so a screen reader announces the change -->
+            <p role="status" class="opacity-60">
+                @if (!list().length) {
+                    <span class="block p-3">{{
+                        'ORGANISATIONS.NO_MATCHES' | translate
+                    }}</span>
+                }
+            </p>
         </div>
         <div class="flex items-center justify-between gap-2 p-2 pl-6">
             <p class="text-xs opacity-60" data-testid="tenancy-status">

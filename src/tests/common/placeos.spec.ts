@@ -1,4 +1,5 @@
 import {
+    Domain,
     Settings,
     Zone,
     type AuthStatus,
@@ -24,6 +25,7 @@ vi.mock('@placeos/ts-client/compat', async (importOriginal) => ({
 }));
 
 import {
+    asDomain,
     authority,
     getLoadingMessage,
     isMock,
@@ -34,11 +36,13 @@ import {
     realtime,
     setAuthCookie,
     setLoadingMessage,
+    setOrganisation,
     settingsLevels,
     setupPlace,
     toBody,
     validCredential,
     withEmptyLists,
+    withOrganisation,
 } from '../../app/common/placeos';
 
 const SETTINGS: PlaceSettings = {
@@ -259,6 +263,48 @@ describe('setupPlace', () => {
             token: 'mock-token',
         });
         expect(localStorage.getItem('BACKOFFICE.mock')).toBe('true');
+    });
+});
+
+describe('organisation selection', () => {
+    beforeEach(() => setOrganisation(''));
+
+    it('gives the selection to the client and the realtime client', async () => {
+        mocks.createAuthSession.mockReturnValue(fakeSession());
+        await setupPlace(SETTINGS);
+        const { organisation_id } = mocks.configure.mock.lastCall![0];
+        const realtime_config = mocks.createRealtime.mock
+            .lastCall as unknown as [{ organisation_id: () => string | null }];
+        expect(organisation_id()).toBeNull();
+        setOrganisation('org-acme');
+        expect(organisation_id()).toBe('org-acme');
+        expect(realtime_config[0].organisation_id()).toBe('org-acme');
+    });
+
+    it('adds the selection to a fetch URL', () => {
+        expect(withOrganisation('/api/engine/v2/uploads/1')).toBe(
+            '/api/engine/v2/uploads/1',
+        );
+        setOrganisation('org a&b');
+        expect(withOrganisation('/api/engine/v2/uploads/1')).toBe(
+            '/api/engine/v2/uploads/1?organisation_id=org%20a%26b',
+        );
+        expect(withOrganisation('/file?x=1')).toBe(
+            '/file?x=1&organisation_id=org%20a%26b',
+        );
+        // Before a fragment, or the server does not get it
+        expect(withOrganisation('/file.pdf#page=2')).toBe(
+            '/file.pdf?organisation_id=org%20a%26b#page=2',
+        );
+    });
+});
+
+describe('asDomain', () => {
+    it('gives a read-only domain empty internals, and keeps a full domain', () => {
+        const domain = newItem(Domain, { id: 'auth-1', internals: {} });
+        expect(asDomain(domain)).toBe(domain);
+        const { internals: _, ...read_only } = domain;
+        expect(asDomain(read_only)).toEqual({ ...read_only, internals: null });
     });
 });
 

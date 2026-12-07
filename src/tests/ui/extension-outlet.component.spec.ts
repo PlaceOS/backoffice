@@ -40,6 +40,7 @@ vi.mock('../../app/common/placeos', async () => {
     return {
         online: signal(true),
         setAuthCookie: vi.fn(async () => true),
+        withOrganisation: (url: string) => `${url}?organisation_id=org-1`,
         backofficeConfig: vi.fn(() => ({
             extend: {
                 systems: {
@@ -208,7 +209,9 @@ describe('ExtensionOutletComponent', () => {
             await vi.waitFor(() =>
                 expect(`${replies.at(-1)?.content}`).toMatch(/^data:/),
             );
-            expect(fetch_spy).toHaveBeenCalledTimes(1);
+            expect(fetch_spy).toHaveBeenCalledExactlyOnceWith(
+                `${upload(location.origin)}?organisation_id=org-1`,
+            );
         });
 
         it.each([

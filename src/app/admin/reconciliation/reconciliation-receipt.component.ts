@@ -1,6 +1,16 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+    Component,
+    DestroyRef,
+    ElementRef,
+    inject,
+    Injector,
+    OnInit,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { refocusIfLost } from '../../common/focus';
 import { IconComponent } from '../../ui/icon.component';
 import { TranslatePipe } from '../../ui/translate.pipe';
 import { ReconciliationChangesComponent } from './reconciliation-changes.component';
@@ -29,7 +39,7 @@ import {
                 >
                     <icon>arrow_back</icon>
                 </a>
-                <h2 class="text-2xl">
+                <h2 #heading tabindex="-1" class="text-2xl">
                     {{ 'RECONCILIATION.RECEIPT' | translate }}
                 </h2>
             </div>
@@ -92,6 +102,8 @@ export class ReconciliationReceiptComponent implements OnInit {
     private _state = inject(ReconciliationStateService);
     private _route = inject(ActivatedRoute);
     private _destroy = inject(DestroyRef);
+    private _injector = inject(Injector);
+    private readonly _heading = viewChild<ElementRef<HTMLElement>>('heading');
     /** Receipt that is shown or loading */
     private _id = '';
 
@@ -111,6 +123,9 @@ export class ReconciliationReceiptComponent implements OnInit {
         this.receipt.set(null);
         if (!id) return;
         const receipt = await this._state.loadReceipt(id);
-        if (id === this._id) this.receipt.set(receipt);
+        if (id !== this._id) return;
+        this.receipt.set(receipt);
+        // After an apply the page with the Apply button is gone
+        refocusIfLost(this._injector, () => this._heading()?.nativeElement);
     }
 }

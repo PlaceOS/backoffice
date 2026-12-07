@@ -1,9 +1,10 @@
 import { Organisation, User } from '@placeos/ts-client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
     app_location,
     canReconcile,
     canSelectAll,
+    domainUpdateScope,
     hasOrganisationPicker,
     isClusterOnlySectionHidden,
     loadOrganisationAccess,
@@ -22,7 +23,7 @@ import { newItem } from '../../app/common/placeos';
 import { setCurrentUser } from '../../app/common/user-state';
 
 const api = vi.hoisted(() => ({
-    /** Gives the reach, or the HTTP status of a failure */
+    /** Gives the reach, the HTTP status of a failure, or `'aborted'` */
     currentReach: vi.fn(),
     queryOrganisations: vi.fn(),
     setOrganisation: vi.fn(),
@@ -35,8 +36,11 @@ vi.mock('@placeos/ts-client', async (importOriginal) => {
         ...actual,
         organisations: {
             ...actual.organisations,
-            current: async () => {
-                const value = await api.currentReach();
+            current: async (_input: unknown, options: unknown) => {
+                const value = await api.currentReach(options);
+                if (value === 'aborted') {
+                    return { ok: false, error: { kind: 'aborted' } };
+                }
                 return typeof value === 'number'
                     ? {
                           ok: false,
@@ -50,8 +54,8 @@ vi.mock('@placeos/ts-client', async (importOriginal) => {
                       }
                     : mockReply(value);
             },
-            query: async (input: unknown) =>
-                mockPage(await api.queryOrganisations(input)),
+            query: async (input: unknown, options: unknown) =>
+                mockPage(await api.queryOrganisations(input, options)),
         },
     };
 });
@@ -102,12 +106,50 @@ describe('organisation access', () => {
         expect(api.setOrganisation).toHaveBeenLastCalledWith('');
     });
 
-    it('keeps the last answer when the request fails for another reason', async () => {
+    it('throws and keeps the last answer when discovery fails for another reason', async () => {
         api.currentReach.mockResolvedValue(reach());
         await loadOrganisationAccess(USER);
         api.currentReach.mockResolvedValue(502);
-        await loadOrganisationAccess(USER);
+        await expect(loadOrganisationAccess(USER)).rejects.toThrow();
+        api.currentReach.mockResolvedValue(reach());
+        api.queryOrganisations.mockRejectedValue(new Error('offline'));
+        await expect(loadOrganisationAccess(USER)).rejects.toThrow();
         expect(tenancyAvailable()).toBe(true);
+        expect(organisations()).toHaveLength(3);
+    });
+
+    it('stops discovery that stalls, so that sign-in can retry', async () => {
+        /** A request that ends only when the discovery deadline aborts it */
+        const stall = (options?: { signal?: AbortSignal }) =>
+            new Promise<void>((resolve) =>
+                options?.signal?.addEventListener('abort', () => resolve()),
+            );
+        const timeout = vi.spyOn(AbortSignal, 'timeout');
+        onTestFinished(() => timeout.mockRestore());
+
+        const reach_deadline = new AbortController();
+        timeout.mockReturnValue(reach_deadline.signal);
+        api.currentReach.mockImplementation(async (options) => {
+            await stall(options);
+            return 'aborted';
+        });
+        const reach_load = loadOrganisationAccess(USER);
+        reach_deadline.abort();
+        await expect(reach_load).rejects.toThrow();
+
+        const list_deadline = new AbortController();
+        timeout.mockReturnValue(list_deadline.signal);
+        api.currentReach.mockResolvedValue(reach());
+        api.queryOrganisations.mockImplementation(async (_input, options) => {
+            await stall(options);
+            throw new Error('aborted');
+        });
+        const list_load = loadOrganisationAccess(USER);
+        await vi.waitFor(() =>
+            expect(api.queryOrganisations).toHaveBeenCalled(),
+        );
+        list_deadline.abort();
+        await expect(list_load).rejects.toThrow();
     });
 
     it('lists every organisation for cluster reach, sorted by name', async () => {
@@ -163,6 +205,17 @@ describe('organisation access', () => {
         await loadOrganisationAccess(USER);
         expect(selected_organisation_id()).toBe(ACME.id);
         expect(api.setOrganisation).toHaveBeenLastCalledWith(ACME.id);
+    });
+
+    it('gives domain updates the selection only with enforcement', async () => {
+        localStorage.setItem(STORAGE_KEY, ACME.id);
+        api.currentReach.mockResolvedValue(reach());
+        await loadOrganisationAccess(USER);
+        // Without enforcement the parameter would move the domain
+        expect(domainUpdateScope()).toEqual({});
+        api.currentReach.mockResolvedValue(reach({ enforcing: true }));
+        await loadOrganisationAccess(USER);
+        expect(domainUpdateScope()).toEqual({ organisation_id: ACME.id });
     });
 
     it('ignores a saved organisation that is out of reach', async () => {

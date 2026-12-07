@@ -8,6 +8,7 @@ import {
 import { mockPage, mockReply } from '@placeos/ts-client/compat';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+    canPlanFinding,
     groupFindings,
     MAX_OPERATION_IDS,
     operationForFindings,
@@ -134,6 +135,22 @@ describe('reconciliation operations', () => {
             finding({ resource_id: 'zone-x', organisation_id: 'org-b' }),
         ]);
         expect(groups.map((group) => group.length)).toEqual([500, 1, 1, 1]);
+    });
+
+    it('cannot plan a domain with no organisation', () => {
+        // A domain move needs the current organisation
+        expect(canPlanFinding(finding({ resource_type: 'authority' }))).toBe(
+            false,
+        );
+        expect(
+            canPlanFinding(
+                finding({
+                    resource_type: 'authority',
+                    organisation_id: 'org-b',
+                }),
+            ),
+        ).toBe(true);
+        expect(canPlanFinding(finding())).toBe(true);
     });
 
     it('reports invalid operations', () => {
@@ -275,6 +292,65 @@ describe('ReconciliationStateService', () => {
                 localStorage.getItem('BACKOFFICE.reconciliation.receipts')!,
             ),
         ).toEqual(['receipt-1']);
+    });
+
+    it('keeps the plan unchanged while it applies', async () => {
+        api.preview.mockResolvedValue(mockReply(preview()));
+        let reply: (value: Awaited<ReturnType<typeof api.apply>>) => void;
+        api.apply.mockReturnValue(new Promise((resolve) => (reply = resolve)));
+        state.addOperations([CLAIM]);
+        await state.runPreview();
+        const applying = state.apply();
+        expect(state.plan_locked()).toBe(true);
+        // A findings load, also a failed one, leaves the apply alone
+        api.query.mockResolvedValue(failure(502));
+        await state.loadFindings();
+        expect(state.findings_error()).toBeTruthy();
+        expect(state.error()).toBe('');
+        expect(state.plan_locked()).toBe(true);
+        expect(await state.apply()).toBe('');
+        expect(api.apply).toHaveBeenCalledTimes(1);
+        state.addOperations([{ ...CLAIM, resource_ids: ['zone-2'] }]);
+        state.removeOperation(0);
+        state.clearPlan();
+        expect(state.operations()).toEqual([CLAIM]);
+        expect(state.preview()).not.toBeNull();
+        reply!(mockReply({ id: 'receipt-1' }));
+        expect(await applying).toBe('receipt-1');
+        expect(state.plan_locked()).toBe(false);
+    });
+
+    it('enables Apply for a preview that only moves grants', async () => {
+        api.preview.mockResolvedValue(
+            mockReply(
+                preview({
+                    changes: [],
+                    grant_changes: [
+                        {
+                            grant_id: 'grant-1',
+                            user_id: 'user-1',
+                            source_scope_id: 'zone-b',
+                            target_scope_id: 'zone-a',
+                            permissions: 1,
+                            expires_at: null,
+                        },
+                    ],
+                }),
+            ),
+        );
+        state.addOperations([CLAIM]);
+        await state.runPreview();
+        expect(state.can_apply()).toBe(true);
+    });
+
+    it('keeps the plan when the apply response has no receipt ID', async () => {
+        api.preview.mockResolvedValue(mockReply(preview()));
+        api.apply.mockResolvedValue(mockReply({}));
+        state.addOperations([CLAIM]);
+        await state.runPreview();
+        expect(await state.apply()).toBe('');
+        expect(state.operations()).toEqual([CLAIM]);
+        expect(state.error()).toBeTruthy();
     });
 
     it('asks for a new preview when ownership changed', async () => {

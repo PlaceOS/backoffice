@@ -86,6 +86,12 @@ import {
                                         <span>{{ item.resource_id }}</span>
                                     }
                                     <span class="opacity-60">
+                                        <span class="sr-only"
+                                            >{{
+                                                'RECONCILIATION.SOURCE'
+                                                    | translate
+                                            }}:</span
+                                        >
                                         {{
                                             owner(
                                                 item.source_organisation_id
@@ -97,9 +103,17 @@ import {
                                     <span class="opacity-60" aria-hidden="true"
                                         >→</span
                                     >
-                                    <span>{{
-                                        owner(item.target_organisation_id)
-                                    }}</span>
+                                    <span
+                                        ><span class="sr-only"
+                                            >{{
+                                                'RECONCILIATION.TARGET'
+                                                    | translate
+                                            }}:</span
+                                        >
+                                        {{
+                                            owner(item.target_organisation_id)
+                                        }}</span
+                                    >
                                 </li>
                             }
                         </ul>
@@ -133,12 +147,22 @@ import {
                                         >{{ item.authority_id }}</a
                                     >
                                     :
+                                    <span class="sr-only"
+                                        >{{
+                                            'RECONCILIATION.SOURCE' | translate
+                                        }}:</span
+                                    >
                                     {{
                                         owner(item.source_organisation_id) ||
                                             ('RECONCILIATION.NO_OWNER'
                                                 | translate)
                                     }}
-                                    →
+                                    <span aria-hidden="true">→</span>
+                                    <span class="sr-only"
+                                        >{{
+                                            'RECONCILIATION.TARGET' | translate
+                                        }}:</span
+                                    >
                                     {{ owner(item.target_organisation_id) }}
                                 </div>
                                 <div class="opacity-80">

@@ -13,6 +13,7 @@ import { tenants as tenants_v7 } from '@placeos/ts-client/staff';
 import type { PlaceTenant } from '../admin/staff-api.component';
 import { httpError } from './errors';
 import { i18n } from './locale.service';
+import { tenancyEnforced } from './organisation-access';
 import { asDomain, newItem } from './placeos';
 import { collectPages, mapPage } from './types';
 
@@ -350,6 +351,8 @@ function orgZoneId(domain: Domain): string {
 export async function planDomainCascade(domain: Domain): Promise<CascadePlan> {
     const plan = emptyPlan();
     const org_zone_id = orgZoneId(domain);
+    // Read once, so the domain query and the zone decision below agree
+    const enforced = tenancyEnforced();
     // None of these are caught. A failed or truncated listing used to read as
     // "nothing found", which is the dangerous direction: an unavailable
     // ownership list makes a shared org zone look unshared, and this function
@@ -368,10 +371,13 @@ export async function planDomainCascade(domain: Domain): Promise<CascadePlan> {
             MAX_PAGES,
         ),
         domainTenants(domain.domain),
-        org_zone_id
+        // Under enforcement the list has one organisation, so the zone stays
+        // (below). Without it, no selection lists the domains of every
+        // organisation, so none that uses the zone is hidden.
+        org_zone_id && !enforced
             ? collectPages(
                   domains
-                      .query({ limit: PAGE_SIZE })
+                      .query({ limit: PAGE_SIZE, organisation_id: null })
                       .then(orThrowPage)
                       .then((page) => mapPage(page, asDomain)),
                   MAX_PAGES,
@@ -424,6 +430,12 @@ export async function planDomainCascade(domain: Domain): Promise<CascadePlan> {
 
     if (!org_zone_id) {
         plan.warnings.push(i18n('CASCADE.NO_ORG_ZONE'));
+        return plan;
+    }
+    // A domain of another organisation can still use the zone tree, and
+    // under enforcement this check cannot see it
+    if (enforced) {
+        plan.warnings.push(i18n('CASCADE.ORG_ZONE_UNCHECKED'));
         return plan;
     }
 

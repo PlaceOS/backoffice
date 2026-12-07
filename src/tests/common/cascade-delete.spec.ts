@@ -7,6 +7,11 @@ vi.mock('../../app/common/locale.service', () => ({
         Object.keys(args).length ? `${key}:${JSON.stringify(args)}` : key,
 }));
 
+const tenancy = vi.hoisted(() => ({ enforced: false }));
+vi.mock('../../app/common/organisation-access', () => ({
+    tenancyEnforced: () => tenancy.enforced,
+}));
+
 vi.mock('@placeos/ts-client/staff', () => ({
     tenants: { query: vi.fn(), destroy: vi.fn() },
 }));
@@ -129,6 +134,7 @@ const httpFailure = (status: number) =>
 describe('cascade-delete', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        tenancy.enforced = false;
         (zones_v7.query as Query).mockImplementation(
             fromV1Mock(() => page([]), ['...'], 'page'),
         );
@@ -535,17 +541,22 @@ describe('cascade-delete', () => {
         });
 
         it('leaves the org zone alone when another domain shares it', async () => {
+            // Beta is in another organisation, so a selection would hide it
             (domains.query as Query).mockImplementation(
                 fromV1Mock(
-                    () =>
+                    (input: { organisation_id?: string | null }) =>
                         page([
                             domain({ org_zone: 'zone-org' }),
-                            {
-                                id: 'authority-2',
-                                name: 'Beta',
-                                domain: 'beta.example.com',
-                                config: { org_zone: 'zone-org' },
-                            },
+                            ...(input.organisation_id === null
+                                ? [
+                                      {
+                                          id: 'authority-2',
+                                          name: 'Beta',
+                                          domain: 'beta.example.com',
+                                          config: { org_zone: 'zone-org' },
+                                      },
+                                  ]
+                                : []),
                         ]),
                     ['...'],
                     'page',
@@ -562,6 +573,16 @@ describe('cascade-delete', () => {
             expect(plan.warnings[0]).toContain('Beta');
             expect(plan.steps).toEqual([]);
             expect(zones_v7.show).not.toHaveBeenCalled();
+        });
+
+        it('keeps the org zone under enforcement, where other organisations cannot be checked', async () => {
+            tenancy.enforced = true;
+            const plan = await planDomainCascade(
+                domain({ org_zone: 'zone-org' }),
+            );
+            expect(plan.warnings).toContain('CASCADE.ORG_ZONE_UNCHECKED');
+            expect(domains.query).not.toHaveBeenCalled();
+            expect(plan.steps).toEqual([]);
         });
 
         it('fails rather than planning an org zone it could not check ownership of', async () => {

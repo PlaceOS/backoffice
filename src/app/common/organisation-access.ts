@@ -5,13 +5,15 @@ import {
     type OrganisationsSummary,
     type User,
 } from '@placeos/ts-client';
-import { orThrowPage } from '@placeos/ts-client/compat';
+import { CallFailed, orThrowPage } from '@placeos/ts-client/compat';
 import { setOrganisation } from './placeos';
 import { collectPages } from './types';
 import { current_user } from './user-state';
 
 /** Organisations to load for the switcher, at most */
 const ORGANISATIONS_MAX = 5000;
+/** Time for all discovery requests. Less than the 30 s start-up limit, so a retry fits */
+const DISCOVERY_TIMEOUT_MS = 15_000;
 
 let storage_key = '';
 const _reach = signal<OrganisationsCurrentReach | null>(null);
@@ -49,6 +51,13 @@ export const hasOrganisationPicker = computed(
 export const canSelectAll = computed(
     () => tenancyAvailable() && !tenancyEnforced(),
 );
+/**
+ * The organisation that requests operate in. With enforcement and no
+ * selection it is the home organisation, while `selected_organisation_id`
+ * stays `''`. `null` when that organisation is not in the loaded list: every
+ * organisation if `canSelectAll()`, an older API, or a login domain with no
+ * organisation.
+ */
 export const selected_organisation = computed(() => {
     const id = _selected_id() || (canSelectAll() ? '' : home_id());
     return _organisations().find((item) => item.id === id) || null;
@@ -130,30 +139,38 @@ export function resetOrganisationAccess() {
  * Load the caller's reach and the organisations they can switch between,
  * and select the saved organisation for every later request. Requests made
  * before this resolves use the API default.
+ * A 404 from `organisations/current` means an older API, and clears the state.
+ * @throws when discovery fails in another way or takes longer than
+ * `DISCOVERY_TIMEOUT_MS`, so that the caller retries instead of starting in
+ * the wrong organisation. The state from the last load stays.
  */
 export async function loadOrganisationAccess(
     user: Pick<User, 'id' | 'authority_id'>,
 ) {
     storage_key = `BACKOFFICE.organisation.${user.authority_id}.${user.id}`;
     // The selection is not sent: the reach is of the login domain
-    const result = await organisations_api.current({ organisation_id: null });
+    const signal = AbortSignal.timeout(DISCOVERY_TIMEOUT_MS);
+    const result = await organisations_api.current(
+        { organisation_id: null },
+        { signal },
+    );
     if (result.ok === false) {
-        // Older APIs do not have the route. Keep the last answer on other failures.
         const { error } = result;
+        // Older APIs do not have the route
         if (error.kind === 'http' && error.status === 404) {
-            resetOrganisationAccess();
+            return resetOrganisationAccess();
         }
-        return;
+        throw new CallFailed(error);
     }
     const details = result.value.data;
     const list =
         details.organisations ??
         (await collectPages(
             organisations_api
-                .query({ limit: 500, organisation_id: null })
+                .query({ limit: 500, organisation_id: null }, { signal })
                 .then(orThrowPage),
             ORGANISATIONS_MAX / 500,
-        ).catch(() => [] as OrganisationsSummary[]));
+        ));
     const sorted = list
         .filter((item) => !!item.id)
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -163,6 +180,16 @@ export async function loadOrganisationAccess(
     _selected_id.set(selected);
     setOrganisation(selected);
     _reach.set(details);
+}
+
+/**
+ * The `organisation_id` input of `domains.update`. The client does not add the
+ * selection there, because without enforcement the parameter moves the domain.
+ * With enforcement it selects the organisation of the domain.
+ */
+export function domainUpdateScope(): { organisation_id?: string } {
+    const id = _selected_id();
+    return tenancyEnforced() && id ? { organisation_id: id } : {};
 }
 
 /** Cluster administrators repair ownership on the Reconciliation page */

@@ -5,6 +5,7 @@ import { orThrow } from '@placeos/ts-client/compat';
 import { readError } from '../common/errors';
 import { escapeHtml } from '../common/general';
 import { notifyError } from '../common/notifications';
+import { domainUpdateScope } from '../common/organisation-access';
 import { asDomain, toBody } from '../common/placeos';
 import { waitForEvent } from '../common/signals';
 import {
@@ -307,7 +308,11 @@ export class PlaceExtensionsComponent implements OnInit {
             },
         };
         const new_domain = await domains
-            .update({ id: domain.id, body: toBody(Domain, updated) })
+            .update({
+                id: domain.id,
+                ...domainUpdateScope(),
+                body: toBody(Domain, updated),
+            })
             .then(orThrow)
             .then(asDomain);
         this._admin_data.replaceDomain(new_domain);

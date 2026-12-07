@@ -38,6 +38,7 @@ import {
 } from './cascade-delete';
 import { readError } from './errors';
 import { i18n } from './locale.service';
+import { domainUpdateScope } from './organisation-access';
 import { asDomain, newItem, parseIdList, toBody, toJsonBody } from './placeos';
 import {
     clearSupportModuleCache,
@@ -135,7 +136,17 @@ const domains: ItemActions<Domain> = {
     query: (q, options) =>
         domain_crud.query(q, options).then((page) => mapPage(page, asDomain)),
     show: (id, signal) => domain_crud.show(id, signal).then(asDomain),
-    save: (item) => domain_crud.save(item).then(asDomain),
+    save: (item) =>
+        (item.id
+            ? domains_v7
+                  .update({
+                      id: item.id,
+                      ...domainUpdateScope(),
+                      body: toBody(Domain, item),
+                  })
+                  .then(orThrow)
+            : domain_crud.save(item)
+        ).then(asDomain),
     schema: Domain,
     loadModal: () =>
         import('../domains/domain-form.component').then(

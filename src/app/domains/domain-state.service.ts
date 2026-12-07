@@ -29,6 +29,7 @@ import { ActiveItemService } from '../common/item.service';
 import { reportLoadError } from '../common/load-error';
 import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
+import { domainUpdateScope } from '../common/organisation-access';
 import { newItem, toBody } from '../common/placeos';
 import { waitForDialog } from '../common/signals';
 import { Identity } from '../common/types';
@@ -213,7 +214,11 @@ export class DomainStateService {
 
     public async update(domain: Domain) {
         const item = await domains
-            .update({ id: domain.id, body: toBody(Domain, domain) })
+            .update({
+                id: domain.id,
+                ...domainUpdateScope(),
+                body: toBody(Domain, domain),
+            })
             .then(orThrow);
         this._state.replaceItem(item as unknown as Identity);
     }

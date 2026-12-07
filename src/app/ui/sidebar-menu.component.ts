@@ -118,7 +118,11 @@ let last_indicator: IndicatorPlace = {
                         class="border-base-300 hover:bg-base-100 mx-auto flex w-[calc(100%-1rem)] items-center gap-2 rounded border p-2 text-left"
                         [class.justify-center]="compact()"
                         [class.border-warning]="selection_required()"
-                        [attr.aria-label]="'ORGANISATIONS.SWITCH' | translate"
+                        [attr.aria-label]="
+                            (organisation_label() | translate) +
+                            ', ' +
+                            ('ORGANISATIONS.SWITCH' | translate)
+                        "
                         [appTooltip]="organisation_label() | translate"
                         appTooltipPosition="right"
                         (click)="openOrganisationPicker()"

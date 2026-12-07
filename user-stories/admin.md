@@ -695,9 +695,10 @@ The Admin section provides comprehensive system administration capabilities incl
 
 **AC-ADM-017-2: Switch**
 
-- Given I am viewing a list or an item
+- Given I am viewing a list, an item or an Admin page
 - When I choose another organisation
-- Then Backoffice should reload in that organisation at the list of the section
+- Then Backoffice should reload in that organisation
+- And a list or an item should reload at the list of its section, and an Admin page at the same path
 - And it should remember my choice for this domain and user
 
 **AC-ADM-017-3: All Organisations**
@@ -715,15 +716,15 @@ The Admin section provides comprehensive system administration capabilities incl
 
 ## US-ADM-018: Reconcile Ownership
 
-**As a** management domain administrator,
-**I want** to give unowned resources an organisation and repair references between organisations,
+**As a** system administrator who can reach every organisation,
+**I want** to resolve ownership conflicts: give unowned resources an organisation and repair references between organisations,
 **So that** separation can be enforced safely.
 
 ### Acceptance Criteria
 
 **AC-ADM-018-1: Tab Visibility**
 
-- Given I am an administrator of the management domain
+- Given I am a system administrator who can reach every organisation
 - When I open Admin
 - Then I should see the Reconciliation tab, whether or not separation is enforced
 
@@ -731,7 +732,7 @@ The Admin section provides comprehensive system administration capabilities incl
 
 - Given I am on the Reconciliation page
 - Then I should see unowned resources and references between organisations, with their reason
-- And I should be able to filter them by type, ID and reason
+- And I should be able to filter them by type and ID, and filter each page by reason
 
 **AC-ADM-018-3: Plan and Preview**
 

@@ -112,6 +112,15 @@ export function operationProblem(operation: ReconciliationOperation) {
 }
 
 /**
+ * Whether a plan can repair the finding. The API moves a domain only from
+ * its current organisation, and a claim refuses domains, so a plan cannot
+ * give an unowned domain an organisation.
+ */
+export function canPlanFinding(finding: ReconciliationFinding) {
+    return finding.resource_type !== 'authority' || !!finding.organisation_id;
+}
+
+/**
  * The operation that repairs a set of findings of one resource type and one
  * current owner. Unowned resources are claimed; owned ones are reassigned.
  */
@@ -234,9 +243,12 @@ export class ReconciliationStateService {
     });
     private _operations = signal<readonly ReconciliationOperation[]>([]);
     private _preview = signal<UtilsReconciliationPreview | null>(null);
-    private _loading = signal('');
+    /** The plan request in progress: `preview` or `apply`, or `''` */
+    private _loading = signal<'' | 'preview' | 'apply'>('');
+    private _findings_loading = signal(false);
     private _forbidden = signal(false);
     private _error = signal('');
+    private _findings_error = signal('');
     private _receipts = signal<string[]>(this._readReceipts());
     /** Key reused when an apply is retried, so it applies once */
     private _idempotency_key = '';
@@ -257,12 +269,17 @@ export class ReconciliationStateService {
     public readonly filters = this._filters.asReadonly();
     public readonly operations = this._operations.asReadonly();
     public readonly preview = this._preview.asReadonly();
-    /** What is in progress: `findings`, `preview` or `apply`, or `''` */
+    /** The plan request in progress: `preview` or `apply`, or `''` */
     public readonly loading = this._loading.asReadonly();
+    public readonly findings_loading = this._findings_loading.asReadonly();
+    /** The plan must not change while it applies */
+    public readonly plan_locked = computed(() => this._loading() === 'apply');
     /** The API refused the caller: not a cluster administrator */
     public readonly forbidden = this._forbidden.asReadonly();
-    /** Last failure, as a translation key or the API's message */
+    /** Last plan or receipt failure, as a translation key or the API's message */
     public readonly error = this._error.asReadonly();
+    /** Last findings failure. Apart from `error`, so a page load cannot hide a plan failure */
+    public readonly findings_error = this._findings_error.asReadonly();
     public readonly recent_receipts = this._receipts.asReadonly();
     public readonly plan_problems = computed(() =>
         this._operations().map(operationProblem),
@@ -279,7 +296,8 @@ export class ReconciliationStateService {
         return (
             !!preview &&
             preview.blockers.length === 0 &&
-            preview.changes.length > 0 &&
+            // A merge can move grants and no resources
+            (preview.changes.length > 0 || preview.grant_changes.length > 0) &&
             !this._loading()
         );
     });
@@ -288,8 +306,8 @@ export class ReconciliationStateService {
     public async loadFindings(page = this._page()) {
         const request = ++this._findings_request;
         const { resource_type, resource_id } = this._filters();
-        this._loading.set('findings');
-        this._error.set('');
+        this._findings_loading.set(true);
+        this._findings_error.set('');
         try {
             const result = await reconciliation
                 .query({
@@ -311,9 +329,10 @@ export class ReconciliationStateService {
             this._findings.set([]);
             this._total.set(0);
             if (statusOf(error) === 403) this._forbidden.set(true);
-            else this._error.set(await readError(error));
+            else this._findings_error.set(await readError(error));
         } finally {
-            if (request === this._findings_request) this._loading.set('');
+            if (request === this._findings_request)
+                this._findings_loading.set(false);
         }
     }
 
@@ -333,6 +352,7 @@ export class ReconciliationStateService {
 
     /** Add operations to the plan. Any change discards the preview */
     public addOperations(operations: readonly ReconciliationOperation[]) {
+        if (this.plan_locked()) return false;
         if (this._operations().length + operations.length > MAX_OPERATIONS) {
             this._error.set('RECONCILIATION.PROBLEM_TOO_MANY');
             return false;
@@ -355,11 +375,13 @@ export class ReconciliationStateService {
     }
 
     public removeOperation(index: number) {
+        if (this.plan_locked()) return;
         this._operations.update((list) => list.filter((_, i) => i !== index));
         this._discardPreview();
     }
 
     public clearPlan() {
+        if (this.plan_locked()) return;
         this._operations.set([]);
         this._discardPreview();
     }
@@ -408,10 +430,12 @@ export class ReconciliationStateService {
                 })
                 .then(orThrow);
             const id = jsonText(jsonFields(result)['id']);
+            // Keep the plan and its key, so a retry gets the same result
+            if (!id) throw new Error('The apply response has no receipt ID');
             this._rememberReceipt(id);
             this._operations.set([]);
             this._discardPreview();
-            void this.loadFindings(0);
+            // The findings load again when the page opens after the receipt
             return id;
         } catch (error) {
             if (statusOf(error) === 409) {

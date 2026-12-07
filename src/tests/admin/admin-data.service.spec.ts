@@ -42,6 +42,23 @@ describe('AdminDataService', () => {
         expect(service.selectedDomain('zones')()).toBe(picked);
     });
 
+    it('gives a read-only domain empty internals', async () => {
+        // 7.0.0 gives domains outside the caller's reach without `internals`
+        const read_only = { id: 'domain-3', name: 'Other' };
+        vi.mocked(domains.query)
+            .mockReset()
+            .mockResolvedValue(
+                mockPage({ data: [read_only] }) as Awaited<
+                    ReturnType<typeof domains.query>
+                >,
+            );
+        const service = new AdminDataService();
+        await service.loadDomains();
+        expect(service.domain_list()).toEqual([
+            { ...read_only, internals: null },
+        ]);
+    });
+
     it('loads once from an effect when the load fails', async () => {
         vi.mocked(domains.query)
             .mockReset()

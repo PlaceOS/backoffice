@@ -61,10 +61,8 @@ import { TranslatePipe } from '../ui/translate.pipe';
                     {{ selected()?.name || ('ORGANISATIONS.ALL' | translate) }}
                 </div>
                 @if (selection_required()) {
-                    <div
-                        class="text-warning col-span-2 flex items-center gap-2 text-sm"
-                    >
-                        <icon>warning</icon>
+                    <div class="col-span-2 flex items-center gap-2 text-sm">
+                        <icon class="text-warning">warning</icon>
                         {{
                             'ORGANISATIONS.SELECTION_REQUIRED_DETAILS'
                                 | translate

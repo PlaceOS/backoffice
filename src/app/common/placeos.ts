@@ -107,8 +107,12 @@ const selectedOrganisation = () => _organisation_id || null;
  */
 export function withOrganisation(url: string): string {
     if (!_organisation_id) return url;
-    const separator = url.includes('?') ? '&' : '?';
-    return `${url}${separator}organisation_id=${encodeURIComponent(_organisation_id)}`;
+    // The parameter goes before a fragment, or the server does not get it
+    const hash = url.indexOf('#');
+    const [path, fragment] =
+        hash < 0 ? [url, ''] : [url.slice(0, hash), url.slice(hash)];
+    const separator = path.includes('?') ? '&' : '?';
+    return `${path}${separator}organisation_id=${encodeURIComponent(_organisation_id)}${fragment}`;
 }
 
 /** Whether the user has a credential and the authority is loaded */
@@ -175,6 +179,7 @@ export function logout() {
     try {
         sessionStorage.removeItem('BACKOFFICE.last_edge');
         localStorage.removeItem('BACKOFFICE.uploads');
+        localStorage.removeItem('BACKOFFICE.reconciliation.receipts');
     } catch {
         // Storage can be blocked. The session still ends.
     }

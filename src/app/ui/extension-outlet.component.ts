@@ -19,7 +19,7 @@ import { parseMetadataDetails } from '../common/general';
 import { ActiveItemService } from '../common/item.service';
 import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
-import { online, setAuthCookie } from '../common/placeos';
+import { online, setAuthCookie, withOrganisation } from '../common/placeos';
 import { HashMap, PlaceResource } from '../common/types';
 import { SafePipe } from './pipes/safe.pipe';
 
@@ -261,7 +261,7 @@ export class ExtensionOutletComponent extends AsyncHandler {
 
         if (!(await setAuthCookie('/api/engine/v2/uploads')))
             throw new Error('Not signed in');
-        const response = await fetch(upload_url);
+        const response = await fetch(withOrganisation(upload_url.href));
         if (!response.ok) throw new Error(`Failed to load ${src}`);
         const blob = await response.blob();
 
