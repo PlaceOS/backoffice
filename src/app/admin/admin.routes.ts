@@ -17,6 +17,20 @@ export const ROUTES: Routes = [
                     ),
             },
             {
+                path: 'reconciliation',
+                loadComponent: () =>
+                    import('./reconciliation/reconciliation.component').then(
+                        (m) => m.ReconciliationComponent,
+                    ),
+            },
+            {
+                path: 'reconciliation/:id',
+                loadComponent: () =>
+                    import(
+                        './reconciliation/reconciliation-receipt.component'
+                    ).then((m) => m.ReconciliationReceiptComponent),
+            },
+            {
                 path: 'database',
                 loadComponent: () =>
                     import('./database-details.component').then(

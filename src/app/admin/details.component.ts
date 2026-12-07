@@ -15,7 +15,9 @@ import { format } from 'date-fns';
 import { describeError } from '../common/errors';
 import { copyToClipboard } from '../common/general';
 import { i18n } from '../common/locale.service';
+import { tenancyAvailable } from '../common/organisation-access';
 import { TranslatePipe } from '../ui/translate.pipe';
+import { TenancyStatusComponent } from './tenancy-status.component';
 
 export interface PlaceServiceDetails {
     /** Name of the service */
@@ -104,6 +106,16 @@ export interface PlaceServiceDetails {
                 {{ backoffice_build }}
             </div>
         </section>
+        @if (tenancy_available()) {
+            <div
+                class="bg-base-200 mb-4 flex items-center space-x-2 rounded-sm px-4 py-2"
+            >
+                <h3 class="text-lg font-medium">
+                    {{ 'TENANCY.TITLE' | translate }}
+                </h3>
+            </div>
+            <app-tenancy-status class="mb-4 block" />
+        }
         <div
             class="bg-base-200 flex items-center space-x-4 rounded-sm px-4 py-2"
         >
@@ -194,9 +206,10 @@ export interface PlaceServiceDetails {
             }
         `,
     ],
-    imports: [TranslatePipe, DatePipe, SlicePipe],
+    imports: [TranslatePipe, DatePipe, SlicePipe, TenancyStatusComponent],
 })
 export class PlaceDetailsComponent implements OnInit {
+    public readonly tenancy_available = tenancyAvailable;
     private _dialog = inject(Dialog);
 
     /** Current details about the API */

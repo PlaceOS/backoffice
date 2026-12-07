@@ -5,6 +5,10 @@ import { extensionsForItem } from '../common/api';
 import { PlaceDebugService } from '../common/debug.service';
 import { ActiveItemService } from '../common/item.service';
 import { i18n } from '../common/locale.service';
+import {
+    canReconcile,
+    isClusterOnlySectionHidden,
+} from '../common/organisation-access';
 import { SettingsService } from '../common/settings.service';
 import { DebugOutputComponent } from '../ui/debug-output.component';
 import { IconComponent } from '../ui/icon.component';
@@ -107,6 +111,15 @@ export class PlaceComponent implements OnInit {
                     name: i18n('ADMIN.TAB_ABOUT'),
                     icon: { content: 'info' },
                 },
+                ...(canReconcile()
+                    ? [
+                          {
+                              id: 'reconciliation',
+                              name: i18n('ADMIN.TAB_RECONCILIATION'),
+                              icon: { content: 'rule' },
+                          },
+                      ]
+                    : []),
                 {
                     id: 'database',
                     name: i18n('ADMIN.TAB_DATABASE'),
@@ -183,7 +196,9 @@ export class PlaceComponent implements OnInit {
                     icon: { content: 'laps' },
                 },
             ] as ItemTab[]
-        ).concat(extensionsForItem(this._service.item(), 'admin')),
+        )
+            .filter(({ id }) => !isClusterOnlySectionHidden(id))
+            .concat(extensionsForItem(this._service.item(), 'admin')),
     );
 
     public async ngOnInit() {

@@ -12,6 +12,7 @@ import './admin.mock';
 import './auth-sources.mock';
 import './general.mock';
 import './metadata.mock';
+import './organisations.mock';
 // Settings are made from the items above, so import it after them
 import './settings.mock';
 import './staff-api.mock';

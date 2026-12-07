@@ -26,6 +26,13 @@ vi.mock('../../app/zones/zone-form.component', () => ({
     ZoneFormComponent: class {},
 }));
 
+const update_scope = vi.hoisted(() => ({
+    value: {} as { organisation_id?: string },
+}));
+vi.mock('../../app/common/organisation-access', () => ({
+    domainUpdateScope: () => update_scope.value,
+}));
+
 // Mock @placeos/ts-client
 vi.mock('@placeos/ts-client', async (importOriginal) => {
     const resolved = (value: unknown = {}) => Promise.resolve(value);
@@ -111,6 +118,7 @@ const { fromV1Mock } = await vi.hoisted(
 describe('actions.ts', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        update_scope.value = {};
     });
 
     it('loads the selected form on demand', async () => {
@@ -201,6 +209,14 @@ describe('actions.ts', () => {
                 id: 'domain-123',
                 body: item,
             });
+        });
+
+        it('sends the organisation of a domain update under enforcement', () => {
+            update_scope.value = { organisation_id: 'org-acme' };
+            ACTIONS.domains.save({ id: 'domain-123' });
+            expect(client.domains.update).toHaveBeenCalledWith(
+                expect.objectContaining({ organisation_id: 'org-acme' }),
+            );
         });
 
         it('should call removeDomain for remove', () => {

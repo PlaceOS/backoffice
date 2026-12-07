@@ -92,6 +92,7 @@ export class MyComponent extends AsyncHandler {
 - Version info auto-generated to `src/env/version.ts` on postinstall
 - Production builds output to `dist/backoffice/browser`
 - Releases follow PlaceOS/PlaceOS releases. Do not make `release/*` branches. See `docs/releases.md`
+- Organisation switching, separation status and ownership reconciliation are described in `docs/tenancy.md`
 
 ## Notes
 

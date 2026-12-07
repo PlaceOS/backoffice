@@ -10,10 +10,14 @@ import { AuthenticatedImageDirective } from '../../../app/ui/authenticated-image
 vi.mock('../../../app/common/placeos', () => ({
     authority: () => ({}),
     setAuthCookie: async () => true,
+    // Uploads belong to an organisation, so the request selects it
+    withOrganisation: (url: string) => `${url}?organisation_id=org-1`,
 }));
 
 const OLD_SOURCE = '/api/engine/v2/uploads/old/url';
 const NEW_SOURCE = '/api/engine/v2/uploads/new/url';
+/** The URL that the directive requests for a source */
+const requested = (source: string) => `${source}?organisation_id=org-1`;
 
 @Component({
     template: `
@@ -74,8 +78,10 @@ describe('AuthenticatedImageDirective', () => {
     /** Finish the requests of `url` */
     const respond = async (url: string) => {
         const made = next_url;
-        const requests = pending.filter((request) => request.url === url);
-        pending = pending.filter((request) => request.url !== url);
+        const requests = pending.filter(
+            (request) => request.url === requested(url),
+        );
+        pending = pending.filter((request) => request.url !== requested(url));
         for (const request of requests) {
             request.resolve({
                 ok: true,
@@ -102,7 +108,9 @@ describe('AuthenticatedImageDirective', () => {
         expect(sources(fixture.nativeElement)).toEqual([
             `blob:${NEW_SOURCE}#1`,
         ]);
-        const old = pending.find((request) => request.url === OLD_SOURCE);
+        const old = pending.find(
+            (request) => request.url === requested(OLD_SOURCE),
+        );
         expect(old.signal.aborted).toBe(true);
         const blob = vi.fn(() => Promise.resolve({ source: OLD_SOURCE }));
         old.resolve({ ok: true, blob } as unknown as Response);

@@ -373,3 +373,37 @@ it('keeps the latest item when an older detail response arrives last', async () 
     expect(service.active_item?.id).toBe('sys-2');
     service.ngOnDestroy();
 });
+
+it('knows the section at once when it starts after the first navigation', () => {
+    vi.useFakeTimers();
+    mocks.query.mockResolvedValue({ data: [], total: 0, next: null });
+    const user = signal({ sys_admin: true });
+    TestBed.configureTestingModule({
+        providers: [
+            ActiveItemService,
+            {
+                provide: Router,
+                useValue: {
+                    url: '/users/-',
+                    navigated: true,
+                    events: new Subject<NavigationEnd>(),
+                    parseUrl: (url: string) =>
+                        new DefaultUrlSerializer().parse(url),
+                },
+            },
+            { provide: Dialog, useValue: {} },
+            { provide: SettingsService, useValue: {} },
+            {
+                provide: HotkeysService,
+                useValue: { listen: () => () => undefined },
+            },
+            {
+                provide: BackofficeUsersService,
+                useValue: { user, current: user },
+            },
+        ],
+    });
+    const service = TestBed.inject(ActiveItemService);
+    expect(service.type).toBe('users');
+    service.ngOnDestroy();
+});

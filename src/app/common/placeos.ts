@@ -9,7 +9,9 @@ import {
     Settings,
     type AuthSession,
     type Credential,
+    type Domain,
     type DomainAuthority,
+    type DomainsReadOnlyDomain,
     type JsonValue,
     type LogFunction,
     type Metadata,
@@ -83,6 +85,43 @@ let _realtime: Realtime | null = null;
 let _mock = false;
 const _authority = signal<DomainAuthority | null>(null);
 const _online = signal(false);
+/** Organisation of each request and socket. `''` uses the login domain's */
+let _organisation_id = '';
+
+/**
+ * Select the organisation that each later request and new socket uses.
+ * `''` sends no selection, so the API uses the login domain's organisation.
+ * Set it before the realtime client connects: an open socket keeps its
+ * organisation.
+ */
+export function setOrganisation(id: string) {
+    _organisation_id = id;
+}
+
+/** Selected organisation for the client and realtime configuration */
+const selectedOrganisation = () => _organisation_id || null;
+
+/**
+ * Selected organisation as query parameters, for a library that makes its
+ * own requests, such as the upload service. Empty when there is no selection.
+ */
+export function organisationParams(): Record<string, string> {
+    return _organisation_id ? { organisation_id: _organisation_id } : {};
+}
+
+/**
+ * `url` with the selected organisation, for a request made with `fetch`
+ * instead of the client, such as an image or a download.
+ */
+export function withOrganisation(url: string): string {
+    if (!_organisation_id) return url;
+    // The parameter goes before a fragment, or the server does not get it
+    const hash = url.indexOf('#');
+    const [path, fragment] =
+        hash < 0 ? [url, ''] : [url.slice(0, hash), url.slice(hash)];
+    const separator = path.includes('?') ? '&' : '?';
+    return `${path}${separator}organisation_id=${encodeURIComponent(_organisation_id)}${fragment}`;
+}
 
 /** Whether the user has a credential and the authority is loaded */
 export const online = _online.asReadonly();
@@ -148,6 +187,7 @@ export function logout() {
     try {
         sessionStorage.removeItem('BACKOFFICE.last_edge');
         localStorage.removeItem('BACKOFFICE.uploads');
+        localStorage.removeItem('BACKOFFICE.reconciliation.receipts');
     } catch {
         // Storage can be blocked. The session still ends.
     }
@@ -383,6 +423,15 @@ export function loadMetadataBlocks(parent_id: string): Promise<Metadata[]> {
 }
 
 /**
+ * A domain from `domains.query`, `show` or `update` as a `Domain`. The API
+ * leaves out `internals` for a user who cannot see them, so it is `null`.
+ * `toBody` leaves out a `null` field, so a save keeps the saved `internals`.
+ */
+export function asDomain(domain: Domain | DomainsReadOnlyDomain): Domain {
+    return 'internals' in domain ? domain : { ...domain, internals: null };
+}
+
+/**
  * Keep the top-level fields of `data` that `schema` has, for a request body.
  * A 7.x request fails on a field that the body schema does not have, such
  * as the `settings` that the app adds to an item. 6.x sent them, and the
@@ -421,12 +470,14 @@ function setupMock() {
         fetch: mockFetch,
         missing_fields: 'zero',
         log: debugLog,
+        organisation_id: selectedOrganisation,
     });
     _realtime = createRealtime({
         base_url: '',
         auth: { kind: 'none' },
         environment: mockRealtimeEnvironment(),
         log: debugLog,
+        organisation_id: selectedOrganisation,
     });
     _authority.set(MOCK_AUTHORITY);
     _online.set(true);
@@ -482,9 +533,15 @@ export async function setupPlace(settings: PlaceSettings): Promise<void> {
         // empty value, as in 6.x, so the response does not fail.
         missing_fields: 'zero',
         log: debugLog,
+        organisation_id: selectedOrganisation,
     });
     _realtime?.stop();
-    _realtime = createRealtime({ base_url, auth, log: debugLog });
+    _realtime = createRealtime({
+        base_url,
+        auth,
+        log: debugLog,
+        organisation_id: selectedOrganisation,
+    });
     const result = await session.start();
     _authority.set(session.authority());
     if (result.ok === false && result.error.kind !== 'redirecting') {

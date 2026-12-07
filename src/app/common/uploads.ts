@@ -5,7 +5,7 @@ import {
 } from '@placeos/cloud-uploads';
 
 import { randomInt } from './general';
-import { validCredential } from './placeos';
+import { organisationParams, validCredential } from './placeos';
 import { SubscriptionLike } from './signals';
 
 /** Token last passed to the upload service */
@@ -27,6 +27,8 @@ export async function syncUploadToken(): Promise<boolean> {
         token: current_token,
         endpoint: '/api/engine/v2/uploads',
         worker_url: 'assets/md5_worker.js',
+        // A getter, so each request has the organisation selected at that time
+        query_params: organisationParams,
     });
     // Only after the upload service starts, so a failed start tries again
     upload_token = current_token;

@@ -5,7 +5,8 @@ import { orThrow } from '@placeos/ts-client/compat';
 import { readError } from '../common/errors';
 import { escapeHtml } from '../common/general';
 import { notifyError } from '../common/notifications';
-import { toBody } from '../common/placeos';
+import { domainUpdateScope } from '../common/organisation-access';
+import { asDomain, toBody } from '../common/placeos';
 import { waitForEvent } from '../common/signals';
 import {
     AppComponentExtension,
@@ -286,7 +287,10 @@ export class PlaceExtensionsComponent implements OnInit {
         if (!selected) return;
         // Change the saved domain, not the copy in the list. The list can be
         // older than a change made on another page.
-        const domain = await domains.show({ id: selected.id }).then(orThrow);
+        const domain = await domains
+            .show({ id: selected.id })
+            .then(orThrow)
+            .then(asDomain);
         const extensions: Partial<
             Record<ExtensionSection, AppComponentExtensions>
         > = {};
@@ -304,8 +308,13 @@ export class PlaceExtensionsComponent implements OnInit {
             },
         };
         const new_domain = await domains
-            .update({ id: domain.id, body: toBody(Domain, updated) })
-            .then(orThrow);
+            .update({
+                id: domain.id,
+                ...domainUpdateScope(),
+                body: toBody(Domain, updated),
+            })
+            .then(orThrow)
+            .then(asDomain);
         this._admin_data.replaceDomain(new_domain);
     }
 }
