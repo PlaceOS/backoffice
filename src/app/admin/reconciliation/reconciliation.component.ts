@@ -1,4 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { AsyncPipe } from '@angular/common';
 import {
     Component,
     computed,
@@ -40,6 +41,7 @@ import {
     resourceRoute,
     resourceTypeKey,
 } from './reconciliation-utilities';
+import { ResourceNamePipe } from './resource-name.pipe';
 
 const REASONS = [
     'unknown_owner',
@@ -67,12 +69,14 @@ function findingKey(item: ReconciliationFinding) {
 @Component({
     selector: 'admin-reconciliation',
     imports: [
+        AsyncPipe,
         FormsModule,
         FormFieldComponent,
         IconComponent,
         OptionComponent,
         ProgressBarComponent,
         ReconciliationChangesComponent,
+        ResourceNamePipe,
         RouterModule,
         SelectComponent,
         TenancyStatusComponent,
@@ -270,12 +274,15 @@ function findingKey(item: ReconciliationFinding) {
                             </thead>
                             <tbody data-testid="findings">
                                 @for (item of findings(); track key(item)) {
+                                    @let name =
+                                        (item | resourceName | async) ||
+                                        item.resource_id;
                                     <tr class="border-base-200 border-t">
                                         <td class="py-2 pr-0 pl-4">
                                             <input
                                                 type="checkbox"
                                                 [attr.aria-label]="
-                                                    item.resource_id +
+                                                    name +
                                                     ', ' +
                                                     (reason_key(item.reason)
                                                         | translate) +
@@ -291,13 +298,6 @@ function findingKey(item: ReconciliationFinding) {
                                             />
                                         </td>
                                         <td class="px-4 py-2 whitespace-nowrap">
-                                            <span
-                                                class="block text-xs opacity-60"
-                                                >{{
-                                                    type_key(item.resource_type)
-                                                        | translate
-                                                }}</span
-                                            >
                                             @if (
                                                 route(
                                                     item.resource_type,
@@ -308,10 +308,10 @@ function findingKey(item: ReconciliationFinding) {
                                                 <a
                                                     class="underline"
                                                     [routerLink]="link"
-                                                    >{{ item.resource_id }}</a
+                                                    >{{ name }}</a
                                                 >
                                             } @else {
-                                                {{ item.resource_id }}
+                                                {{ name }}
                                             }
                                         </td>
                                         <td class="px-4 py-2">
