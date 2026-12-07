@@ -11,13 +11,17 @@ import { AdminDataService } from '../../app/admin/admin-data.service';
 import { authority } from '../../app/common/placeos';
 
 vi.mock('@placeos/ts-client', { spy: true });
-vi.mock('../../app/common/placeos', () => ({ authority: vi.fn() }));
+vi.mock('../../app/common/placeos', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../../app/common/placeos')>()),
+    authority: vi.fn(),
+}));
 
 describe('AdminDataService', () => {
     it('keeps a domain picked while the domain list is loading', async () => {
         type DomainPage = Awaited<ReturnType<typeof domains.query>>;
-        const current = { id: 'domain-1' } as Domain;
-        const picked = { id: 'domain-2' } as Domain;
+        // A full domain has `internals`, so `asDomain` keeps the same object
+        const current = { id: 'domain-1', internals: null } as Domain;
+        const picked = { id: 'domain-2', internals: null } as Domain;
         let resolveDomains: (page: DomainPage) => void;
         vi.mocked(domains.query).mockImplementation(
             () =>
@@ -39,10 +43,12 @@ describe('AdminDataService', () => {
     });
 
     it('loads once from an effect when the load fails', async () => {
-        vi.mocked(domains.query).mockReset().mockResolvedValue({
-            ok: false,
-            error: { kind: 'http', status: 403 },
-        } as Awaited<ReturnType<typeof domains.query>>);
+        vi.mocked(domains.query)
+            .mockReset()
+            .mockResolvedValue({
+                ok: false,
+                error: { kind: 'http', status: 403 },
+            } as Awaited<ReturnType<typeof domains.query>>);
         TestBed.configureTestingModule({
             providers: [provideZonelessChangeDetection()],
         });

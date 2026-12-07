@@ -9,7 +9,9 @@ import {
     Settings,
     type AuthSession,
     type Credential,
+    type Domain,
     type DomainAuthority,
+    type DomainsReadOnlyDomain,
     type JsonValue,
     type LogFunction,
     type Metadata,
@@ -380,6 +382,15 @@ export function loadMetadataBlocks(parent_id: string): Promise<Metadata[]> {
         request.then(forget, forget);
     }
     return request.then((list) => list.map((block) => ({ ...block })));
+}
+
+/**
+ * A domain from `domains.query`, `show` or `update` as a `Domain`. The API
+ * leaves out `internals` for a user who cannot see them, so it is `null`.
+ * `toBody` leaves out a `null` field, so a save keeps the saved `internals`.
+ */
+export function asDomain(domain: Domain | DomainsReadOnlyDomain): Domain {
+    return 'internals' in domain ? domain : { ...domain, internals: null };
 }
 
 /**

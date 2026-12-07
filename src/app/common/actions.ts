@@ -38,7 +38,7 @@ import {
 } from './cascade-delete';
 import { readError } from './errors';
 import { i18n } from './locale.service';
-import { newItem, parseIdList, toBody, toJsonBody } from './placeos';
+import { asDomain, newItem, parseIdList, toBody, toJsonBody } from './placeos';
 import {
     clearSupportModuleCache,
     querySupportModules,
@@ -128,8 +128,15 @@ function crudActions<T extends { readonly id?: string }, B>(
     } satisfies Partial<ItemActions<T>>;
 }
 
+/** The API can give a domain without `internals`. See `asDomain` */
+const domain_crud = crudActions(domains_v7, Domain, ['id', 'name', 'domain']);
 const domains: ItemActions<Domain> = {
-    ...crudActions(domains_v7, Domain, ['id', 'name', 'domain']),
+    ...domain_crud,
+    query: (q, options) =>
+        domain_crud.query(q, options).then((page) => mapPage(page, asDomain)),
+    show: (id, signal) => domain_crud.show(id, signal).then(asDomain),
+    save: (item) => domain_crud.save(item).then(asDomain),
+    schema: Domain,
     loadModal: () =>
         import('../domains/domain-form.component').then(
             (m) => m.DomainFormComponent,

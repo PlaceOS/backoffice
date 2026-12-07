@@ -1,7 +1,7 @@
 import { Service, WritableSignal, signal, untracked } from '@angular/core';
 import { domains as domains_v7, type Domain } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
-import { authority } from '../common/placeos';
+import { asDomain, authority } from '../common/placeos';
 import { TableSort } from '../ui/simple-table.component';
 
 @Service()
@@ -59,7 +59,7 @@ export class AdminDataService {
             .query({ limit })
             .then(orThrowPage)
             .then((response) => {
-                const domains = response.data || [];
+                const domains = (response.data || []).map(asDomain);
                 this._domain_list.set(domains);
                 return domains;
             })

@@ -13,7 +13,7 @@ import { tenants as tenants_v7 } from '@placeos/ts-client/staff';
 import type { PlaceTenant } from '../admin/staff-api.component';
 import { httpError } from './errors';
 import { i18n } from './locale.service';
-import { newItem } from './placeos';
+import { asDomain, newItem } from './placeos';
 import { collectPages, mapPage } from './types';
 
 /**
@@ -370,7 +370,10 @@ export async function planDomainCascade(domain: Domain): Promise<CascadePlan> {
         domainTenants(domain.domain),
         org_zone_id
             ? collectPages(
-                  domains.query({ limit: PAGE_SIZE }).then(orThrowPage),
+                  domains
+                      .query({ limit: PAGE_SIZE })
+                      .then(orThrowPage)
+                      .then((page) => mapPage(page, asDomain)),
                   MAX_PAGES,
               )
             : Promise.resolve([] as Domain[]),
