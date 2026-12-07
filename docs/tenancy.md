@@ -28,6 +28,8 @@ reach more than one organisation.
   none.
 - The realtime client adds it to the control websocket.
 - Requests made with `fetch` use `withOrganisation` from the same file.
+- The upload service (`@placeos/cloud-uploads`) gets `organisationParams`
+  from the same file. It adds them to each PlaceOS uploads request.
 
 The discovery requests (`organisations/current` and the organisation list)
 send none, because they describe the login domain.

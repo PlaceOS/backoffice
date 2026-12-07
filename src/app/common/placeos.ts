@@ -102,6 +102,14 @@ export function setOrganisation(id: string) {
 const selectedOrganisation = () => _organisation_id || null;
 
 /**
+ * Selected organisation as query parameters, for a library that makes its
+ * own requests, such as the upload service. Empty when there is no selection.
+ */
+export function organisationParams(): Record<string, string> {
+    return _organisation_id ? { organisation_id: _organisation_id } : {};
+}
+
+/**
  * `url` with the selected organisation, for a request made with `fetch`
  * instead of the client, such as an image or a download.
  */

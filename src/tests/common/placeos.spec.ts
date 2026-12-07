@@ -32,6 +32,7 @@ import {
     loadMetadataBlocks,
     newItem,
     online,
+    organisationParams,
     PlaceSettings,
     realtime,
     setAuthCookie,
@@ -296,6 +297,12 @@ describe('organisation selection', () => {
         expect(withOrganisation('/file.pdf#page=2')).toBe(
             '/file.pdf?organisation_id=org%20a%26b#page=2',
         );
+    });
+
+    it('gives the selection as query parameters for the upload service', () => {
+        expect(organisationParams()).toEqual({});
+        setOrganisation('org-acme');
+        expect(organisationParams()).toEqual({ organisation_id: 'org-acme' });
     });
 });
 

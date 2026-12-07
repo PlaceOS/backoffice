@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
         token: 'token-0',
     })),
     initUploads: vi.fn(),
+    organisationParams: vi.fn(() => ({})),
     uploadNewFile:
         vi.fn<
             (
@@ -30,6 +31,7 @@ vi.mock('@placeos/cloud-uploads', () => ({
     uploadFile: mocks.uploadNewFile,
 }));
 vi.mock('../../app/common/placeos', () => ({
+    organisationParams: mocks.organisationParams,
     validCredential: mocks.validCredential,
 }));
 vi.mock('../../app/ui/upload-permissions-modal.component', () => ({
@@ -102,6 +104,10 @@ describe('uploadFile', () => {
             'token-1',
             'token-2',
         ]);
+        // A getter, so a later organisation switch reaches each request
+        expect(mocks.initUploads.mock.calls[0][0].query_params).toBe(
+            mocks.organisationParams,
+        );
     });
 });
 
