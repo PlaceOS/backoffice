@@ -84,6 +84,9 @@ export default defineConfig({
             PLACEOS_INSECURE: String(backend.protocol !== 'https:'),
             // The stack has a self-signed certificate
             PLACEOS_SELF_SIGNED: 'true',
+            // The dev server gets this process's environment. Nx loads every
+            // Playwright config, and the mock config refuses USE_MOCK=false.
+            USE_MOCK: '',
         },
     },
 });

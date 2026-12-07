@@ -357,7 +357,9 @@ test.describe('Users on the local backend', () => {
                 .getByRole('button', { name: 'Save items' })
                 .click();
 
-            await expect(users.dialog).toContainText('2 succeeded, 0 failed');
+            await expect(users.dialog).toContainText(
+                '2 created, 0 with warnings, 0 failed',
+            );
             for (const { name, slug } of rows) {
                 await expect
                     .poll(async () =>

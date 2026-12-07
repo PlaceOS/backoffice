@@ -338,7 +338,7 @@ test.describe('Drivers on the local backend', () => {
         await drivers.gotoItem(driver.id);
         await drivers.openDeleteConfirmation();
         await expect(page.locator('confirm-modal')).toContainText(
-            '1 modules that rely on this driver will be immediately removed.',
+            '1 modules that use this driver are deleted immediately.',
         );
         await drivers.acceptButton.click();
         await expect(page).toHaveURL(/#\/drivers\/-/);

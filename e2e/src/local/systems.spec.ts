@@ -245,7 +245,7 @@ test.describe('Systems on the local backend', () => {
             );
             await page.getByRole('button', { name: 'Save items' }).click();
             await expect(page.locator('bulk-item-status-list')).toContainText(
-                '2 succeeded, 0 failed',
+                '2 created, 0 with warnings, 0 failed',
             );
 
             // Search is indexed a moment after the system is saved
