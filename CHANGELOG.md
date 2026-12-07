@@ -34,6 +34,10 @@ All notable changes to this project will be documented in this file.
 
 - Switch organisation and show separation status
 
+#### Reconciliation
+
+- Show the resource name as the link
+
 ### Refactor
 
 #### App
