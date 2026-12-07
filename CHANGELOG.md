@@ -4,17 +4,51 @@ All notable changes to this project will be documented in this file.
 
 ## [unreleased]
 
+### Bug Fixes
+
+#### Items
+
+- Know the section at once when the first page loads late
+
+#### Organisations
+
+- Apply council review fixes
+
+#### Uploads
+
+- Send the selected organisation
+
 ### Documentation
 
 #### Changelog
 
 - Update for v2.2612.4
 
+### Features
+
+#### Admin
+
+- Reconcile organisation ownership
+
+#### Organisations
+
+- Switch organisation and show separation status
+
 ### Refactor
 
 #### App
 
 - Stop repeat and unused API requests, cancel replaced loads
+
+#### Ui
+
+- Move the organisation switcher above the user details
+
+### Styling
+
+#### Organisations
+
+- Match the switcher and reconciliation to the app
 
 ## [2.2612.4] - 2026-12-03
 

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["reconciliation.component.ts"],
+  "sourcesContent": ["\n            /* The quiet header and row tint of simple-table */\n            [findings-table] th {\n                color: color-mix(in srgb, var(--base-content) 65%, transparent);\n                background-color: color-mix(\n                    in srgb,\n                    var(--base-content) 4%,\n                    var(--base-100)\n                );\n            }\n            [findings-table] tbody tr:hover > td {\n                background-color: color-mix(\n                    in srgb,\n                    var(--base-content) 4%,\n                    transparent\n                );\n            }\n        "],
+  "mappings": ";AAEY,CAAA,gBAAA;AACI,SAAA,UAAA,GAAA,IAAA,EAAA,IAAA,gBAAA,GAAA,EAAA;AACA,oBAAA;AAKJ;AACA,CAAA,gBAAA,MAAA,EAAA,OAAA,EAAA;AACI,oBAAA;AAKJ;",
+  "names": []
+}

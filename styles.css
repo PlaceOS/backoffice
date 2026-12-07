@@ -1994,6 +1994,9 @@ input:where([type=button], [type=reset], [type=submit]),
   max-height: calc(0.25rem * 80);
   max-height: calc(var(--spacing) * 80);
 }
+#placeos .max-h-\[50vh\] {
+  max-height: 50vh;
+}
 #placeos .max-h-\[65vh\] {
   max-height: 65vh;
 }
@@ -2549,6 +2552,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .list-disc {
   list-style-type: disc;
+}
+#placeos .list-none {
+  list-style-type: none;
 }
 #placeos .grid-cols-1 {
   grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -3162,6 +3168,20 @@ input:where([type=button], [type=reset], [type=submit]),
     }
   }
 }
+#placeos .bg-warning\/20 {
+  background-color: hsla(45, 100%, 64%, 1);
+  background-color: var(--warn);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  #placeos .bg-warning\/20 {
+    background-color: color-mix(in oklab, hsla(45, 100%, 64%, 1) 20%, transparent);
+  }
+  @supports (color: color-mix(in lch, red, blue)) {
+    #placeos .bg-warning\/20 {
+      background-color: color-mix(in oklab, var(--warn) 20%, transparent);
+    }
+  }
+}
 #placeos .bg-none {
   background-image: none;
 }
@@ -3329,6 +3349,10 @@ input:where([type=button], [type=reset], [type=submit]),
   padding-top: calc(0.25rem * 10);
   padding-top: calc(var(--spacing) * 10);
 }
+#placeos .pr-0 {
+  padding-right: calc(0.25rem * 0);
+  padding-right: calc(var(--spacing) * 0);
+}
 #placeos .pr-1 {
   padding-right: calc(0.25rem * 1);
   padding-right: calc(var(--spacing) * 1);
@@ -3364,6 +3388,10 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .pl-4 {
   padding-left: calc(0.25rem * 4);
   padding-left: calc(var(--spacing) * 4);
+}
+#placeos .pl-6 {
+  padding-left: calc(0.25rem * 6);
+  padding-left: calc(var(--spacing) * 6);
 }
 #placeos .pl-8 {
   padding-left: calc(0.25rem * 8);
@@ -3948,6 +3976,15 @@ input:where([type=button], [type=reset], [type=submit]),
   -moz-user-select: text;
   user-select: text;
 }
+#placeos .group-open\:rotate-90:is([open]:where(.group) *) {
+  rotate: 90deg;
+}
+#placeos .group-open\:rotate-90:is(:where(.group):popover-open *) {
+  rotate: 90deg;
+}
+#placeos .group-open\:rotate-90:is(:where(.group):open *) {
+  rotate: 90deg;
+}
 #placeos .placeholder\:text-base-400::-moz-placeholder {
   color: hsl(0, 0%, 80%);
   color: var(--base-400);
@@ -4072,6 +4109,19 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .focus-visible\:outline-solid:focus-visible {
   --tw-outline-style: solid;
   outline-style: solid;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #placeos .motion-safe\:transition-transform {
+    transition-property:
+      transform,
+      translate,
+      scale,
+      rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: 150ms;
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
 }
 @media (min-width: 40rem) {
   #placeos .sm\:pointer-events-auto {
@@ -4411,6 +4461,9 @@ input:where([type=button], [type=reset], [type=submit]),
   #placeos .print\:hidden {
     display: none;
   }
+}
+#placeos .\[\&\:\:-webkit-details-marker\]\:hidden::-webkit-details-marker {
+  display: none;
 }
 #placeos error.\[error\]\:visible {
   visibility: visible;
