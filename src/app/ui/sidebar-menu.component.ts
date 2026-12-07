@@ -110,34 +110,6 @@ let last_indicator: IndicatorPlace = {
                         alt="PlaceOS logo"
                     />
                 </a>
-                @if (has_organisation_picker()) {
-                    <button
-                        ripple
-                        type="button"
-                        data-testid="organisation-switcher"
-                        class="border-base-300 hover:bg-base-100 mx-auto flex w-[calc(100%-1rem)] items-center gap-2 rounded border p-2 text-left"
-                        [class.justify-center]="compact()"
-                        [class.border-warning]="selection_required()"
-                        [attr.aria-label]="
-                            (organisation_label() | translate) +
-                            ', ' +
-                            ('ORGANISATIONS.SWITCH' | translate)
-                        "
-                        [appTooltip]="organisation_label() | translate"
-                        appTooltipPosition="right"
-                        (click)="openOrganisationPicker()"
-                    >
-                        <icon class="text-xl" [class.text-warning]="selection_required()">{{
-                            selection_required() ? 'warning' : 'corporate_fare'
-                        }}</icon>
-                        <span
-                            class="min-w-0 flex-1 truncate text-sm"
-                            [class.sm:hidden]="compact()"
-                            >{{ organisation_label() | translate }}</span
-                        >
-                        <icon [class.sm:hidden]="compact()">unfold_more</icon>
-                    </button>
-                }
                 <div
                     #link_list
                     class="relative isolate w-full flex-1 space-y-2 overflow-auto pb-2"
@@ -290,6 +262,34 @@ let last_indicator: IndicatorPlace = {
                 </button>
             }
             <debug-info [compact]="compact()" />
+            @if (has_organisation_picker()) {
+                <button
+                    ripple
+                    type="button"
+                    data-testid="organisation-switcher"
+                    class="border-base-300 hover:bg-base-100 mx-auto mb-2 flex w-[calc(100%-1rem)] items-center gap-2 rounded border p-2 text-left"
+                    [class.justify-center]="compact()"
+                    [class.border-warning]="selection_required()"
+                    [attr.aria-label]="
+                        (organisation_label() | translate) +
+                        ', ' +
+                        ('ORGANISATIONS.SWITCH' | translate)
+                    "
+                    [appTooltip]="organisation_label() | translate"
+                    appTooltipPosition="right"
+                    (click)="openOrganisationPicker()"
+                >
+                    <icon class="text-xl" [class.text-warning]="selection_required()">{{
+                        selection_required() ? 'warning' : 'corporate_fare'
+                    }}</icon>
+                    <span
+                        class="min-w-0 flex-1 truncate text-sm"
+                        [class.sm:hidden]="compact()"
+                        >{{ organisation_label() | translate }}</span
+                    >
+                    <icon [class.sm:hidden]="compact()">unfold_more</icon>
+                </button>
+            }
             <button
                 ripple
                 class="border-base-300 flex min-h-16 items-center space-x-2 border-t p-2 text-left"

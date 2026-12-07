@@ -690,7 +690,7 @@ The Admin section provides comprehensive system administration capabilities incl
 
 - Given the API has organisation routes and I can reach more than one organisation
 - When I open Backoffice
-- Then I should see the organisation switcher at the top of the sidebar
+- Then I should see the organisation switcher at the bottom of the sidebar, above my user details
 - And I should not see it on an API without organisations, or with one organisation
 
 **AC-ADM-017-2: Switch**

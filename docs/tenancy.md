@@ -17,8 +17,8 @@ loaded (`loadOrganisationAccess` in `src/app/common/organisation-access.ts`).
 
 ## Switching
 
-The switcher is at the top of the sidebar. It shows only when the user can
-reach more than one organisation.
+The switcher is at the bottom of the sidebar, above the user details. It shows
+only when the user can reach more than one organisation.
 
 `setOrganisation` in `src/app/common/placeos.ts` sets the selection. The
 `organisation_id` option of the ts-client and the realtime client sends it:
