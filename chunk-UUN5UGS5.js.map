@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "src/env/version.ts"
+  ],
+  "sourcesContent": [
+    "// IMPORTANT: THIS FILE IS AUTO GENERATED! DO NOT MANUALLY EDIT OR CHECKIN!\n/* tslint:disable */\nexport const VERSION = {\n    \"dirty\": false,\n    \"raw\": \"v2.2612.4-14-gf685ba5b\",\n    \"hash\": \"gf685ba5b\",\n    \"distance\": 14,\n    \"tag\": \"v2.2612.4\",\n    \"semver\": {\n        \"options\": {\n            \"loose\": false,\n            \"includePrerelease\": false\n        },\n        \"loose\": false,\n        \"raw\": \"v2.2612.4\",\n        \"major\": 2,\n        \"minor\": 2612,\n        \"patch\": 4,\n        \"prerelease\": [],\n        \"build\": [],\n        \"version\": \"2.2612.4\"\n    },\n    \"suffix\": \"14-gf685ba5b\",\n    \"semverString\": \"2.2612.4+14.gf685ba5b\",\n    \"stamp\": \"2612.148\",\n    \"version\": \"0.0.0\",\n    \"time\": 1796618914093\n};\n/* tslint:enable */\n"
+  ],
+  "mappings": ";AAEO,IAAM,UAAU;AAAA,EACnB,SAAS;AAAA,EACT,OAAO;AAAA,EACP,QAAQ;AAAA,EACR,YAAY;AAAA,EACZ,OAAO;AAAA,EACP,UAAU;AAAA,IACN,WAAW;AAAA,MACP,SAAS;AAAA,MACT,qBAAqB;AAAA,IACzB;AAAA,IACA,SAAS;AAAA,IACT,OAAO;AAAA,IACP,SAAS;AAAA,IACT,SAAS;AAAA,IACT,SAAS;AAAA,IACT,cAAc,CAAC;AAAA,IACf,SAAS,CAAC;AAAA,IACV,WAAW;AAAA,EACf;AAAA,EACA,UAAU;AAAA,EACV,gBAAgB;AAAA,EAChB,SAAS;AAAA,EACT,WAAW;AAAA,EACX,QAAQ;AACZ;",
+  "names": [],
+  "debugId": "c9e1f4d9-d46e-54d0-bcc8-ef3f671a4ca0"
+}
