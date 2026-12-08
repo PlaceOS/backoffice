@@ -19,7 +19,7 @@ import { IconComponent } from '../ui/icon.component';
             </button>
         </div>
         <main
-            class="grid h-[calc(100vh-7rem)] w-screen grid-cols-1 gap-4 overflow-hidden p-4 lg:grid-cols-2"
+            class="grid h-[calc(100dvh-7rem)] w-screen grid-cols-1 gap-4 overflow-hidden p-4 lg:grid-cols-2"
         >
             <section class="flex min-h-0 flex-col space-y-4">
                 <p class="text-sm opacity-70">

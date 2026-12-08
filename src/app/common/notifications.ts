@@ -26,13 +26,37 @@ export const TOAST_DURATION_MS = 5000;
 
 let next_id = 0;
 const _toasts = signal<Toast[]>([]);
+/** Timers that remove the toasts. Paused toasts have no timer */
+const _timers = new Map<number, ReturnType<typeof setTimeout>>();
 
 /** Toasts on screen, oldest first */
 export const toasts = _toasts.asReadonly();
 
 /** Remove a toast from the screen */
 export function dismissToast(id: number) {
+    clearTimeout(_timers.get(id));
+    _timers.delete(id);
     _toasts.update((list) => list.filter((toast) => toast.id !== id));
+}
+
+/**
+ * Keep a toast on screen while the pointer or focus is on it, so it does not
+ * close while the user reads it or moves to its button
+ */
+export function pauseToast(id: number) {
+    clearTimeout(_timers.get(id));
+    _timers.delete(id);
+}
+
+/** Start the timer of a paused toast again, with its full duration */
+export function resumeToast(id: number) {
+    const toast = _toasts().find((item) => item.id === id);
+    // Errors stay until dismissed
+    if (!toast || toast.type === 'error' || _timers.has(id)) return;
+    _timers.set(
+        id,
+        setTimeout(() => dismissToast(id), TOAST_DURATION_MS),
+    );
 }
 
 /**
@@ -56,11 +80,12 @@ export function notify(
         action: action || '',
         on_action: on_action || (() => dismissToast(id)),
     };
-    _toasts.update((list) => [...list, toast].slice(-MAX_TOASTS));
+    const list = [..._toasts(), toast];
+    // Clear the timers of the toasts that the limit removes
+    for (const old of list.slice(0, -MAX_TOASTS)) pauseToast(old.id);
+    _toasts.set(list.slice(-MAX_TOASTS));
     // Errors stay until dismissed so they can be read and acted on
-    if (type !== 'error') {
-        setTimeout(() => dismissToast(id), TOAST_DURATION_MS);
-    }
+    resumeToast(id);
 }
 
 /**

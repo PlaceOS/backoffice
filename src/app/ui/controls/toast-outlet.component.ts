@@ -11,9 +11,16 @@ import {
     viewChild,
     ViewContainerRef,
 } from '@angular/core';
-import { dismissToast, Toast, toasts } from '../../common/notifications';
+import {
+    dismissToast,
+    pauseToast,
+    resumeToast,
+    Toast,
+    toasts,
+} from '../../common/notifications';
 import { ApplicationIcon } from '../../common/types';
 import { IconComponent } from '../icon.component';
+import { TranslatePipe } from '../translate.pipe';
 
 /** Icon for each toast type. Other types use the info icon */
 const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
@@ -37,7 +44,11 @@ const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
     selector: 'app-toast-outlet',
     template: `
         <ng-template #panel>
-            <div class="toast-stack">
+            <div
+                class="toast-stack"
+                role="region"
+                [attr.aria-label]="'COMMON.NOTIFICATIONS' | translate"
+            >
                 @for (toast of list(); track toast.id) {
                     <div
                         class="toast-slot"
@@ -45,7 +56,21 @@ const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
                         animate.leave="toast-leave"
                     >
                         <div class="toast-clip">
-                            <div class="toast" [class]="toast.type">
+                            <div
+                                #toast_el
+                                class="toast"
+                                [class]="toast.type"
+                                (mouseenter)="pause(toast)"
+                                (focusin)="pause(toast)"
+                                (mouseleave)="resume(toast, toast_el)"
+                                (focusout)="
+                                    resume(
+                                        toast,
+                                        toast_el,
+                                        $event.relatedTarget
+                                    )
+                                "
+                            >
                                 <div class="toast-icon">
                                     <icon [icon]="iconFor(toast.type)" />
                                 </div>
@@ -64,7 +89,7 @@ const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
             </div>
         </ng-template>
     `,
-    imports: [IconComponent],
+    imports: [IconComponent, TranslatePipe],
 })
 export class ToastOutletComponent {
     private readonly _overlay = inject(Overlay);
@@ -127,6 +152,27 @@ export class ToastOutletComponent {
     /** Icon to show at the start of a toast of the given type */
     public iconFor(type: string) {
         return TOAST_ICONS[type] ?? TOAST_ICONS['info'];
+    }
+
+    public pause(toast: Toast) {
+        pauseToast(toast.id);
+    }
+
+    /**
+     * Start the toast timer again once neither the pointer nor the focus is
+     * on the toast. `next_focus` is the element that gets focus next, if any.
+     */
+    public resume(
+        toast: Toast,
+        element: HTMLElement,
+        next_focus?: EventTarget,
+    ) {
+        const focused =
+            next_focus instanceof Node
+                ? element.contains(next_focus)
+                : element.contains(document.activeElement);
+        if (focused || element.matches(':hover')) return;
+        resumeToast(toast.id);
     }
 
     public act(toast: Toast) {

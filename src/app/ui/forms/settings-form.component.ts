@@ -98,6 +98,7 @@ function settingsBody(item: Settings, settings_string: string) {
                     #tabs
                     class="border-base-300 border-x border-t"
                     [labels]="level_labels()"
+                    [label]="'COMMON.SETTINGS' | translate"
                     [selectedIndex]="level_index()"
                     (selectedIndexChange)="
                         encryption_level.set(+levels()[$event].id)
@@ -184,7 +185,7 @@ function settingsBody(item: Settings, settings_string: string) {
             .settings {
                 position: relative;
                 width: calc(100vw - 29em);
-                height: calc(100vh - 32em);
+                height: calc(100dvh - 32em);
 
                 @media screen and (max-width: 640px) {
                     width: calc(100vw - 3em);

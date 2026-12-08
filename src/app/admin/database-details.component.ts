@@ -356,8 +356,8 @@ export class PlaceDatabaseDetailsComponent
     public exportZoneTree() {
         const dialog_ref = this._dialog.open(ZoneTreeExportModalComponent, {
             data: { selected: [] },
-            height: '100vh',
-            maxHeight: '100vh',
+            height: '100dvh',
+            maxHeight: '100dvh',
             maxWidth: '100vw',
             panelClass: 'fullscreen-modal',
             width: '100vw',

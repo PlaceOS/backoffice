@@ -38,7 +38,7 @@ import { TranslatePipe } from './translate.pipe';
         </header>
         @if (!loading()) {
             <main
-                class="flex h-[calc(100vh-6rem)] w-[80vw] flex-col space-y-2 overflow-auto p-4"
+                class="flex h-[calc(100dvh-6rem)] w-[80vw] flex-col space-y-2 overflow-auto p-4"
             >
                 @if (errors().length) {
                     <settings-form-field
@@ -58,7 +58,7 @@ import { TranslatePipe } from './translate.pipe';
             </main>
         } @else {
             <main
-                class="flex h-[calc(100vh-6rem)] w-[80vw] flex-col items-center justify-center"
+                class="flex h-[calc(100dvh-6rem)] w-[80vw] flex-col items-center justify-center"
             >
                 <app-spinner diameter="32" />
                 <div class="opacity-30">

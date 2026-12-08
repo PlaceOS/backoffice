@@ -111,6 +111,10 @@ export class MyComponent extends AsyncHandler {
 - A row action button names its row, e.g. `[attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + row.name"`
 - Add a `ripple` attribute to an element for a press ripple. Use native `<input type="checkbox">` for checkboxes, with `role="switch"` for a switch
 - Motion: each route change is a view transition (styles in `src/styles.css`). Add a `page-transition` attribute to a routed content area to crossfade it. For enter motion use the `animate-fade-in`, `animate-dialog-enter` and `animate-slide-in-up` classes. For exit motion use `animate.leave`. Stop motion that moves or scales for `prefers-reduced-motion`
+- For full-height views use `h-dvh` or `100dvh`, not `h-screen` or `100vh`. On mobile, `100vh` is taller than the visible area
+- Put `customTooltip` on the button that opens it, not on a wrapper. It sets `aria-expanded` on its host
+- Give each `app-tabs` a `label`. It is the name of the tab row
+- The dark theme is the `theme-dark` class on `body`. `color-scheme` follows it, so native controls and scrollbars match
 - Use **IconComponent** for icons. The default icon font is a subset of the icons in the source. After you add icons, run `bun config/icon-subset.ts` (needs `pip install fonttools brotli`). An icon that is not in the subset still shows, but it loads the full 420 KB font
 - `src/index.html` has a splash that shows until the app loads. Lighthouse measures its title as the largest contentful paint, so keep the title larger than the content of the first page
 - Use `feat/*`, `fix/*`, `perf/*`, or `refactor/*` for branch names

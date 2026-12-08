@@ -77,6 +77,7 @@ import { DomainStateService } from './domain-state.service';
                     <app-tabs
                         #tabs
                         class="border-base-300 border-x border-t"
+                        [label]="'COMMON.SETTINGS' | translate"
                         [labels]="[
                             'DOMAINS.SETTINGS_CONFIG' | translate,
                             'DOMAINS.SETTINGS_INTERNALS' | translate,

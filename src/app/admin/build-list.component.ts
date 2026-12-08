@@ -241,6 +241,7 @@ function cancelBuildJob(job: string) {
                 #tabs
                 class="border-base-200 mx-4 border-b"
                 [labels]="filter_labels()"
+                [label]="'COMMON.FILTER' | translate"
                 [(selectedIndex)]="filter_index"
             />
             <!-- Gets focus when a refresh removes the focused element -->

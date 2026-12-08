@@ -26,9 +26,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
 @Component({
     selector: 'metadata-history-modal',
     template: `
-        <div
-            class="bg-base-100 flex h-screen w-screen flex-col overflow-hidden"
-        >
+        <div class="bg-base-100 flex h-dvh w-screen flex-col overflow-hidden">
             <div
                 class="bg-base-200 m-4 flex items-center justify-between rounded-sm px-4 py-2"
             >

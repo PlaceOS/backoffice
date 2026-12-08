@@ -112,4 +112,40 @@ describe('CustomTooltipComponent', () => {
 
         expect(overlay_element.textContent).toContain('Tooltip content');
     });
+
+    it('shows the open state, and names the click panel as a dialog', async () => {
+        fixture.detectChanges();
+        const button =
+            fixture.nativeElement.querySelector<HTMLButtonElement>('button');
+        expect(button.getAttribute('aria-haspopup')).toBe('dialog');
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+
+        button.click();
+        await waitForTooltipDelay();
+        fixture.detectChanges();
+
+        expect(button.getAttribute('aria-expanded')).toBe('true');
+        const panel = overlay_element.querySelector('[role="dialog"]');
+        expect(panel?.getAttribute('aria-label')).toBe('Open tooltip');
+    });
+
+    it('keeps a hover panel open while the pointer moves onto it', async () => {
+        fixture.componentInstance.backdrop = false;
+        fixture.componentInstance.hover = true;
+        fixture.detectChanges();
+        const button =
+            fixture.nativeElement.querySelector<HTMLButtonElement>('button');
+        button.dispatchEvent(new Event('mouseenter'));
+        await waitForTooltipDelay();
+        fixture.detectChanges();
+
+        button.dispatchEvent(new Event('mouseleave'));
+        overlay_element
+            .querySelector('.test-tooltip')
+            .dispatchEvent(new Event('mouseover', { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        fixture.detectChanges();
+
+        expect(overlay_element.textContent).toContain('Tooltip content');
+    });
 });

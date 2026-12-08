@@ -1,11 +1,10 @@
-import { effect, inject, Service, signal, untracked } from '@angular/core';
+import { effect, Service, signal, untracked } from '@angular/core';
 import { User, users } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 
 import { AsyncHandler } from '../common/async-handler.class';
 import { loadOrganisationAccess } from '../common/organisation-access';
 import { logout, newItem, online } from '../common/placeos';
-import { SettingsService } from '../common/settings.service';
 import { loadSupportAccess } from '../common/support-access';
 import { FilterFn } from '../common/types';
 import { current_user, setCurrentUser } from '../common/user-state';
@@ -17,8 +16,6 @@ const MAX_LOAD_ATTEMPTS = 12;
 
 @Service()
 export class BackofficeUsersService extends AsyncHandler {
-    private _settings = inject(SettingsService);
-
     /** Signal with the currently available list of users */
     public readonly listing = signal<ServiceItem[]>([]);
 
@@ -34,26 +31,6 @@ export class BackofficeUsersService extends AsyncHandler {
 
     public readonly can_create: boolean = false;
 
-    /** Whether dark mode is enabled */
-    public get dark_mode(): boolean {
-        const os_dark = window?.matchMedia
-            ? window?.matchMedia('(prefers-color-scheme: dark)')?.matches
-            : false;
-        const theme =
-            localStorage.getItem('BACKOFFICE.theme') ??
-            ((this.user() || {}) as Record<string, unknown>).ui_theme;
-        return (theme && theme === 'dark') || (!theme && os_dark);
-    }
-    public set dark_mode(state: boolean) {
-        if (state) {
-            localStorage.setItem('BACKOFFICE.theme', 'dark');
-            this._settings.post('dark_mode', state);
-            document.body.classList.add('dark-mode');
-        } else {
-            localStorage.setItem('BACKOFFICE.theme', 'light');
-            document.body.classList.remove('dark-mode');
-        }
-    }
     /** Default method for filtering the available list */
     private _filter_fn: FilterFn<ServiceItem> = (_) => true;
 
@@ -109,8 +86,6 @@ export class BackofficeUsersService extends AsyncHandler {
                     setCurrentUser(user);
                     this.state.set('success');
                     this._initialised.set(true);
-                    // Trigger dark mode getter to apply current theme
-                    const _current_theme = this.dark_mode;
                     resolve();
                 })
                 .catch(retry);

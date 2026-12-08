@@ -75,6 +75,7 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
                     'GROUPS.TAB_USERS' | translate,
                     'GROUPS.FIELD_PERMISSIONS' | translate,
                 ]"
+                [label]="title | translate"
                 [(selectedIndex)]="tab"
             />
         }
@@ -211,7 +212,7 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
                 flex-direction: column;
                 width: 32rem;
                 max-width: calc(100vw - 1rem);
-                max-height: calc(100vh - 2em);
+                max-height: calc(100dvh - 2em);
                 overflow: hidden;
             }
 

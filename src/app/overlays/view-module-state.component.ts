@@ -43,7 +43,7 @@ export interface ModuleStateModalData {
         </div>
         @if (!loading()) {
             <main
-                class="flex h-[calc(100vh-6rem)] w-[80vw] flex-col space-y-2 overflow-auto p-4"
+                class="flex h-[calc(100dvh-6rem)] w-[80vw] flex-col space-y-2 overflow-auto p-4"
             >
                 <div class="mb-2 flex items-center space-x-2">
                     <div
@@ -92,7 +92,7 @@ export interface ModuleStateModalData {
             </main>
         } @else {
             <main
-                class="flex h-[calc(100vh-6rem)] w-[80vw] flex-col items-center justify-center"
+                class="flex h-[calc(100dvh-6rem)] w-[80vw] flex-col items-center justify-center"
             >
                 <app-spinner diameter="32" />
                 <div>

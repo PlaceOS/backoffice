@@ -407,7 +407,7 @@ export class ActiveItemService extends AsyncHandler {
         const ref = this._dialog.open(BulkItemModalComponent, {
             height: 'auto',
             width: 'auto',
-            maxHeight: '100vh',
+            maxHeight: '100dvh',
             maxWidth: '100vw',
             data: {
                 schema: actions.schema,

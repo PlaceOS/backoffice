@@ -158,6 +158,7 @@
         "COPIED_ID": "ID copied to clipboard",
         "COPY": "Copy",
         "COPY_ERROR": "Could not copy to the clipboard",
+        "NOTIFICATIONS": "Notifications",
         "MESSAGE_COUNT": "{{ count }} messages",
         "MESSAGE_COUNT_1": "{{ count }} message",
         "MESSAGE_COUNT_N": "{{ count }} messages",

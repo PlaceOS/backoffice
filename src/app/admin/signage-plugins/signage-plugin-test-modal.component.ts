@@ -25,7 +25,7 @@ export interface SignagePluginTestModalData {
 @Component({
     selector: 'signage-plugin-test-modal',
     template: `
-        <div class="flex h-screen w-screen overflow-hidden">
+        <div class="flex h-dvh w-screen overflow-hidden">
             <!-- Sidebar -->
             <aside
                 class="border-base-300 bg-base-100 relative flex h-full shrink-0 flex-col border-r transition-[width] duration-200"

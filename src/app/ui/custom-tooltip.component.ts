@@ -12,6 +12,7 @@ import {
     input,
     OnChanges,
     OnDestroy,
+    signal,
     SimpleChanges,
     TemplateRef,
     Type,
@@ -21,6 +22,9 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { AsyncHandler } from '../common/async-handler.class';
 import { PANEL_GAP, VIEWPORT_MARGIN } from './controls/overlay';
+
+/** Time before a hover panel closes, so the pointer can move onto it */
+const HOVER_CLOSE_DELAY = 100;
 
 /** Injected into tooltip content so it can close its tooltip */
 export abstract class CustomTooltipData {
@@ -48,6 +52,11 @@ export abstract class CustomTooltipData {
         </ng-template>
     `,
     imports: [PortalModule, NgComponentOutlet, NgTemplateOutlet],
+    host: {
+        // A click panel is a dialog. A hover panel is a tooltip
+        '[attr.aria-haspopup]': "hover() ? null : 'dialog'",
+        '[attr.aria-expanded]': 'hover() ? null : opened()',
+    },
 })
 export class CustomTooltipComponent
     extends AsyncHandler
@@ -85,6 +94,8 @@ export class CustomTooltipComponent
     public readonly component = computed(() => this.content() as Type<unknown>);
 
     public injector: Injector;
+    /** Whether the panel is open */
+    public readonly opened = signal(false);
 
     private _overlay_ref: OverlayRef = null;
 
@@ -95,7 +106,19 @@ export class CustomTooltipComponent
     @HostListener('mouseenter') public readonly onEnter = () =>
         this.hover() ? this.open() : '';
     @HostListener('mouseleave') public readonly onLeave = () =>
-        this.hover() ? this.close() : '';
+        this.hover() ? this._closeSoon() : '';
+    /** A hover panel also opens for keyboard focus */
+    @HostListener('focusin') public readonly onFocus = () =>
+        this.hover() ? this.open() : '';
+    @HostListener('focusout', ['$event'])
+    public readonly onBlur = (event: FocusEvent) => {
+        const panel = this._overlay_ref?.overlayElement;
+        const next = event.relatedTarget;
+        if (!this.hover() || (next instanceof Node && panel?.contains(next))) {
+            return;
+        }
+        this.close();
+    };
 
     public ngOnChanges(changes: SimpleChanges): void {
         this._updateInjector();
@@ -114,6 +137,7 @@ export class CustomTooltipComponent
 
     public open() {
         if (!this.content()) return;
+        this.clearTimeout('hover_close');
         this.timeout(
             'open',
             () => {
@@ -156,10 +180,27 @@ export class CustomTooltipComponent
                         .withViewportMargin(VIEWPORT_MARGIN),
                 });
                 this._overlay_ref.attach(_portal);
+                this.opened.set(true);
+                const panel = this._overlay_ref.overlayElement;
+                if (hover) {
+                    // The pointer can move from the trigger onto the panel
+                    panel.addEventListener('mouseover', () =>
+                        this.clearTimeout('hover_close'),
+                    );
+                    panel.addEventListener('mouseleave', () =>
+                        this._closeSoon(),
+                    );
+                }
                 // The panel is outside the page, and outside the focus trap
                 // of a dialog. Move focus into it, so a keyboard can use it.
                 if (!hover) {
-                    const panel = this._overlay_ref.overlayElement;
+                    const trigger = this._element.nativeElement;
+                    panel.setAttribute('role', 'dialog');
+                    panel.setAttribute(
+                        'aria-label',
+                        trigger.getAttribute('aria-label') ||
+                            trigger.textContent.trim(),
+                    );
                     this._focus_trap = this._focus_traps.create(panel);
                     // Content that is still loading, such as a spinner, has
                     // nothing to focus. Focus the panel itself then.
@@ -202,6 +243,8 @@ export class CustomTooltipComponent
 
     public close() {
         this.clearTimeout('open');
+        this.clearTimeout('hover_close');
+        this.opened.set(false);
         this.unsub('escape');
         this.unsub('navigation');
         if (this._overlay_ref) {
@@ -215,6 +258,11 @@ export class CustomTooltipComponent
             // Give focus back to the trigger, not to the page
             if (had_focus) this._element.nativeElement.focus();
         }
+    }
+
+    /** Close a hover panel after a short delay, which a pointer on it cancels */
+    private _closeSoon() {
+        this.timeout('hover_close', () => this.close(), HOVER_CLOSE_DELAY);
     }
 
     private _updateInjector() {
