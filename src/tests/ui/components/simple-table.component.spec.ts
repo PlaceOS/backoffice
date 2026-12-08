@@ -209,7 +209,9 @@ describe('SimpleTableComponent', () => {
             const el: HTMLElement = fixture.nativeElement;
             expect(el.textContent).not.toContain('Note 1');
 
-            el.querySelector<HTMLElement>('[aria-expanded]').click();
+            el.querySelector<HTMLElement>(
+                '[role=cell] [aria-expanded]',
+            ).click();
             fixture.detectChanges();
             await fixture.whenStable();
             const details = el.querySelector('[row-details]');

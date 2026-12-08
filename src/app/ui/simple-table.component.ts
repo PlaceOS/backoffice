@@ -173,28 +173,24 @@ export function splitMiddle(text: string): [string, string] {
                         [style.gridArea]="gridSquare(1, 1)"
                     >
                         <!-- Lists the folded columns, and opens them in every row -->
-                        <div
+                        <button
+                            hidden-columns
+                            type="button"
                             customTooltip
                             xPosition="start"
                             yPosition="top"
                             [content]="hidden_columns_popup"
+                            class="flex h-6 min-w-7 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums"
+                            [attr.aria-label]="
+                                'COMMON.HIDDEN_COLUMNS'
+                                    | translate
+                                        : {
+                                              count: collapsed_columns().length,
+                                          }
+                            "
                         >
-                            <button
-                                hidden-columns
-                                type="button"
-                                class="flex h-6 min-w-7 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums"
-                                [attr.aria-label]="
-                                    'COMMON.HIDDEN_COLUMNS'
-                                        | translate
-                                            : {
-                                                  count: collapsed_columns()
-                                                      .length,
-                                              }
-                                "
-                            >
-                                +{{ collapsed_columns().length }}
-                            </button>
-                        </div>
+                            +{{ collapsed_columns().length }}
+                        </button>
                     </div>
                 }
                 @for (
