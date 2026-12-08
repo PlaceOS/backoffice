@@ -4651,7 +4651,6 @@ body {
       #ef5350 100%);
 }
 body {
-  touch-action: pan-x pan-y;
   color: hsl(0, 0%, 0%);
   color: var(--base-content);
   font-family:
@@ -4948,7 +4947,6 @@ body {
   background: var(--base-200);
 }
 body {
-  touch-action: pan-x pan-y;
   background-color: hsl(0, 0%, 98%);
   background-color: var(--base-100);
   color: hsl(0, 0%, 0%);
@@ -5351,6 +5349,7 @@ app-form-field.no-subscript .field-subscript {
 .field-box:focus-within {
   box-shadow: inset 0 1px 0 0 hsl(0, 0%, 80%), 0 0 0 2px hsl(237, 37%, 20%);
   box-shadow: inset 0 1px 0 0 var(--base-300), 0 0 0 2px var(--secondary);
+  outline: 2px solid transparent;
 }
 .field-box > input,
 .field-box > textarea,
@@ -5543,6 +5542,7 @@ app-option .option-text {
 [select-search] input:focus {
   box-shadow: inset 0 1px 0 0 hsl(0, 0%, 80%), 0 0 0 2px hsl(237, 37%, 20%);
   box-shadow: inset 0 1px 0 0 var(--base-300), 0 0 0 2px var(--secondary);
+  outline: 2px solid transparent;
 }
 .select-empty:not(:empty) {
   padding: 0.75rem 1rem;
@@ -5951,6 +5951,13 @@ input[type=checkbox][role=switch]:focus-visible {
   background-color: hsl(336, 57%, 48%);
   background-color: var(--primary);
   animation: progress-loop 1.5s ease-in-out infinite;
+}
+@media (forced-colors: active) {
+  .progress-fill,
+  .progress-loop {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
 }
 @keyframes progress-loop {
   from {

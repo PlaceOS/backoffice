@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### Bug Fixes
 
+#### A11y
+
+- Restore zoom, forced-colors focus and form control names
+
 #### Items
 
 - Know the section at once when the first page loads late
