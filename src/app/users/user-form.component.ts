@@ -43,19 +43,6 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                     class="flex flex-col"
                     (submit)="$event.preventDefault()"
                 >
-                    <!--  fake fields are a workaround for chrome/opera autofill getting the wrong fields -->
-                    <input
-                        id="email"
-                        style="display: none"
-                        type="text"
-                        name="fakeusernameremembered"
-                    />
-                    <input
-                        id="password"
-                        style="display: none"
-                        type="password"
-                        name="fakepasswordremembered"
-                    />
                     <div class="field">
                         <label for="user-domain" id="user-domain-label">{{
                             'DOMAINS.SINGULAR' | translate
@@ -149,8 +136,10 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                     [placeholder]="
                                         'COMMON.FIELD_EMAIL' | translate
                                     "
+                                    type="email"
+                                    spellcheck="false"
+                                    autocomplete="off"
                                     [formField]="form.email"
-                                    autocomplete="nope"
                                 />
                                 <div error>
                                     {{ 'USERS.EMAIL_REQUIRED' | translate }}
