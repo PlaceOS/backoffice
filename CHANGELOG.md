@@ -38,6 +38,11 @@ All notable changes to this project will be documented in this file.
 
 - Show the resource name as the link
 
+#### Ui
+
+- Fold, pin and align table columns
+- Fold and pin columns in more admin and system tables
+
 ### Refactor
 
 #### App
