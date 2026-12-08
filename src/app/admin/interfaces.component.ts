@@ -13,7 +13,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
     template: `
         <div class="px-4">
             <div class="my-4 flex items-center justify-between space-x-2">
-                <div class="text-2xl">PlaceOS Interfaces</div>
+                <h2 class="text-2xl">PlaceOS Interfaces</h2>
             </div>
             <app-progress-bar
                 mode="indeterminate"

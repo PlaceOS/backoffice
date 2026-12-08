@@ -36,7 +36,7 @@ export interface PlaceServiceDetails {
     selector: 'app-engine-details',
     template: `
         <div class="my-4 flex items-center justify-between space-x-2">
-            <div class="text-2xl">Backoffice & PlaceOS Details</div>
+            <h2 class="text-2xl">Backoffice & PlaceOS Details</h2>
         </div>
         <div
             class="bg-base-200 mb-4 flex items-center space-x-2 rounded-sm px-4 py-2"

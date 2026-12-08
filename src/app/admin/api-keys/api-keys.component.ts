@@ -22,7 +22,11 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <h2 #heading tabindex="-1" class="text-2xl outline-none">
+                <h2
+                    #heading
+                    tabindex="-1"
+                    class="text-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                >
                     {{ 'ADMIN.APP_KEYS_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">

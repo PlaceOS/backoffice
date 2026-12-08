@@ -89,9 +89,9 @@ const UPLOAD_RELOAD_MS = 1000;
             <div
                 class="mt-4 mb-4 flex flex-wrap items-center justify-between gap-2 px-4"
             >
-                <div class="text-2xl">
+                <h2 class="text-2xl">
                     {{ 'ADMIN.UPLOADS_LIB_HEADER' | translate }}
-                </div>
+                </h2>
                 <div class="flex min-w-0 items-center gap-2">
                     <app-form-field class="no-subscript w-[20rem] max-w-full">
                         <icon prefix class="relative -left-1 text-2xl">

@@ -107,7 +107,7 @@ async function queryAllZones(
     selector: 'app-database-details',
     template: `
         <div class="mb-4 flex items-center justify-between space-x-2 px-4">
-            <div class="text-2xl">PlaceOS Database</div>
+            <h2 class="text-2xl">PlaceOS Database</h2>
         </div>
         <div class="grid w-full grid-cols-1 gap-4 p-4 md:grid-cols-2">
             <div
