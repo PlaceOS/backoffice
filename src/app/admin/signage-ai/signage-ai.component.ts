@@ -214,6 +214,9 @@ import {
                     ripple
                     [disabled]="!!testing()"
                     [appTooltip]="'ADMIN.AI_PROVIDER_TEST' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.AI_PROVIDER_TEST' | translate) + ': ' + row.name
+                    "
                     (click)="test(row)"
                 >
                     <icon>bolt</icon>
@@ -223,6 +226,9 @@ import {
                     default
                     ripple
                     [appTooltip]="'ADMIN.AI_PROVIDER_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.AI_PROVIDER_EDIT' | translate) + ': ' + row.name
+                    "
                     (click)="edit(row)"
                 >
                     <icon>edit</icon>
@@ -233,6 +239,11 @@ import {
                     error
                     ripple
                     [appTooltip]="'ADMIN.AI_PROVIDER_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.AI_PROVIDER_REMOVE' | translate) +
+                        ': ' +
+                        row.name
+                    "
                     (click)="remove(row)"
                 >
                     <icon>delete</icon>

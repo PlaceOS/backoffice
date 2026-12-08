@@ -232,6 +232,9 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     default
                     ripple
                     [appTooltip]="'COMMON.EDIT' | translate"
+                    [attr.aria-label]="
+                        ('COMMON.EDIT' | translate) + ': ' + row.name
+                    "
                     (click)="editKey(row)"
                 >
                     <icon>edit</icon>
@@ -242,6 +245,9 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     error
                     ripple
                     [appTooltip]="'ADMIN.APP_KEYS_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.APP_KEYS_REMOVE' | translate) + ': ' + row.name
+                    "
                     (click)="deleteKey(row)"
                 >
                     <icon>delete</icon>

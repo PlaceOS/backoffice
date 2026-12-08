@@ -159,6 +159,11 @@ function jsonObject(
                             default
                             ripple
                             [appTooltip]="'ADMIN.EXTENSIONS_EDIT' | translate"
+                            [attr.aria-label]="
+                                ('ADMIN.EXTENSIONS_EDIT' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="editExtension(row)"
                         >
                             <icon>edit</icon>
@@ -169,6 +174,11 @@ function jsonObject(
                             error
                             ripple
                             [appTooltip]="'ADMIN.EXTENSIONS_REMOVE' | translate"
+                            [attr.aria-label]="
+                                ('ADMIN.EXTENSIONS_REMOVE' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="removeExtension(row)"
                         >
                             <icon>delete</icon>

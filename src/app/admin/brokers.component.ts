@@ -155,7 +155,9 @@ import { BrokerFormComponent } from './broker-form.component';
                     default
                     ripple
                     [appTooltip]="'ADMIN.BROKERS_EDIT' | translate"
-                    [attr.aria-label]="'ADMIN.BROKERS_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.BROKERS_EDIT' | translate) + ': ' + row.name
+                    "
                     (click)="editBroker(row)"
                 >
                     <icon>edit</icon>
@@ -166,6 +168,9 @@ import { BrokerFormComponent } from './broker-form.component';
                     error
                     ripple
                     [appTooltip]="'ADMIN.BROKERS_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.BROKERS_REMOVE' | translate) + ': ' + row.name
+                    "
                     (click)="deleteBroker(row)"
                 >
                     <icon>delete</icon>

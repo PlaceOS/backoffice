@@ -218,6 +218,11 @@ const UPLOAD_RELOAD_MS = 1000;
                     ripple
                     (click)="downloadUpload(upload)"
                     [appTooltip]="'ADMIN.UPLOADS_LIB_DOWNLOAD' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.UPLOADS_LIB_DOWNLOAD' | translate) +
+                        ': ' +
+                        upload.file_name
+                    "
                 >
                     <icon>download</icon>
                 </button>
@@ -227,6 +232,11 @@ const UPLOAD_RELOAD_MS = 1000;
                     ripple
                     (click)="copyLink(upload)"
                     [appTooltip]="'ADMIN.UPLOADS_LIB_COPY' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.UPLOADS_LIB_COPY' | translate) +
+                        ': ' +
+                        upload.file_name
+                    "
                 >
                     <icon>content_copy</icon>
                 </button>
@@ -240,6 +250,11 @@ const UPLOAD_RELOAD_MS = 1000;
                         !upload.mime_type.includes('video')
                     "
                     [appTooltip]="'ADMIN.UPLOADS_LIB_VIEW' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.UPLOADS_LIB_VIEW' | translate) +
+                        ': ' +
+                        upload.file_name
+                    "
                 >
                     <icon>visibility</icon>
                 </button>
@@ -250,6 +265,11 @@ const UPLOAD_RELOAD_MS = 1000;
                     ripple
                     (click)="removeUpload(upload)"
                     [appTooltip]="'ADMIN.UPLOADS_LIB_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.UPLOADS_LIB_REMOVE' | translate) +
+                        ': ' +
+                        upload.file_name
+                    "
                 >
                     <icon>delete</icon>
                 </button>

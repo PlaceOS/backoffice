@@ -164,6 +164,11 @@ const task_details = {};
                     error
                     ripple
                     [appTooltip]="'ADMIN.CLUSTER_PROCESS_KILL' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.CLUSTER_PROCESS_KILL' | translate) +
+                        ': ' +
+                        row.id
+                    "
                     (click)="confirmKillProcess(row)"
                 >
                     <icon>delete</icon>

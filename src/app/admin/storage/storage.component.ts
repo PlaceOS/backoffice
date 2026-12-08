@@ -144,6 +144,11 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     default
                     ripple
                     [appTooltip]="'ADMIN.STORAGE_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.STORAGE_EDIT' | translate) +
+                        ': ' +
+                        (row.domain?.name || row.authority_id)
+                    "
                     (click)="edit(row)"
                 >
                     <icon>edit</icon>
@@ -154,6 +159,11 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     error
                     ripple
                     [appTooltip]="'ADMIN.STORAGE_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.STORAGE_REMOVE' | translate) +
+                        ': ' +
+                        (row.domain?.name || row.authority_id)
+                    "
                     (click)="remove(row)"
                 >
                     <icon>delete</icon>

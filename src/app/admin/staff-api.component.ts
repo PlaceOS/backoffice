@@ -145,7 +145,9 @@ export interface PlaceTenant extends TenantResponder {
                         'ADMIN.TENANTS_EDIT_BOOKING_LIMITS' | translate
                     "
                     [attr.aria-label]="
-                        'ADMIN.TENANTS_EDIT_BOOKING_LIMITS' | translate
+                        ('ADMIN.TENANTS_EDIT_BOOKING_LIMITS' | translate) +
+                        ': ' +
+                        row.name
                     "
                     (click)="editLimits(row)"
                 >
@@ -156,7 +158,9 @@ export interface PlaceTenant extends TenantResponder {
                     default
                     ripple
                     [appTooltip]="'ADMIN.TENANTS_EDIT' | translate"
-                    [attr.aria-label]="'ADMIN.TENANTS_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.TENANTS_EDIT' | translate) + ': ' + row.name
+                    "
                     (click)="editTenant(row)"
                 >
                     <icon>edit</icon>
@@ -167,7 +171,9 @@ export interface PlaceTenant extends TenantResponder {
                     error
                     ripple
                     [appTooltip]="'ADMIN.TENANTS_REMOVE' | translate"
-                    [attr.aria-label]="'ADMIN.TENANTS_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.TENANTS_REMOVE' | translate) + ': ' + row.name
+                    "
                     (click)="removeTenant(row)"
                 >
                     <icon>delete</icon>

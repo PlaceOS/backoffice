@@ -164,6 +164,11 @@ export interface TriggerInstanceState {
                             default
                             ripple
                             [appTooltip]="'SYSTEMS.COPY_WEBHOOK' | translate"
+                            [attr.aria-label]="
+                                ('SYSTEMS.COPY_WEBHOOK' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="copyWebhookURL(row)"
                         >
                             <icon>link</icon>
@@ -173,6 +178,11 @@ export interface TriggerInstanceState {
                             default
                             ripple
                             [appTooltip]="'SYSTEMS.TRIGGER_EDIT' | translate"
+                            [attr.aria-label]="
+                                ('SYSTEMS.TRIGGER_EDIT' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="editTrigger(row)"
                         >
                             <icon>edit</icon>
@@ -183,6 +193,11 @@ export interface TriggerInstanceState {
                             error
                             ripple
                             [appTooltip]="'SYSTEMS.TRIGGER_REMOVE' | translate"
+                            [attr.aria-label]="
+                                ('SYSTEMS.TRIGGER_REMOVE' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="deleteTrigger(row)"
                         >
                             <icon>delete</icon>

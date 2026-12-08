@@ -163,6 +163,11 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                     default
                     ripple
                     [appTooltip]="'ADMIN.SIGNAGE_PLUGINS_TEST' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.SIGNAGE_PLUGINS_TEST' | translate) +
+                        ': ' +
+                        row.name
+                    "
                     (click)="testPlugin(row)"
                 >
                     <icon>play_circle</icon>
@@ -172,6 +177,11 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                     default
                     ripple
                     [appTooltip]="'ADMIN.SIGNAGE_PLUGINS_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.SIGNAGE_PLUGINS_EDIT' | translate) +
+                        ': ' +
+                        row.name
+                    "
                     (click)="editPlugin(row)"
                 >
                     <icon>edit</icon>
@@ -182,6 +192,11 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                     error
                     ripple
                     [appTooltip]="'ADMIN.SIGNAGE_PLUGINS_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.SIGNAGE_PLUGINS_REMOVE' | translate) +
+                        ': ' +
+                        row.name
+                    "
                     (click)="deletePlugin(row)"
                 >
                     <icon>delete</icon>

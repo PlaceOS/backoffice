@@ -145,6 +145,9 @@ import { EdgeModalComponent } from './edge-modal.component';
                     default
                     ripple
                     [appTooltip]="'ADMIN.EDGE_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.EDGE_EDIT' | translate) + ': ' + row.name
+                    "
                     (click)="edit(row)"
                 >
                     <icon>edit</icon>
@@ -155,6 +158,9 @@ import { EdgeModalComponent } from './edge-modal.component';
                     error
                     ripple
                     [appTooltip]="'ADMIN.EDGE_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.EDGE_REMOVE' | translate) + ': ' + row.name
+                    "
                     (click)="remove(row)"
                 >
                     <icon>delete</icon>

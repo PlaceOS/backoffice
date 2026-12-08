@@ -132,8 +132,10 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                             ripple
                                             type="button"
                                             [attr.aria-label]="
-                                                'SYSTEMS.PLAYLIST_REMOVE'
-                                                    | translate
+                                                ('SYSTEMS.PLAYLIST_REMOVE'
+                                                    | translate) +
+                                                ': ' +
+                                                (playlist_names()[id] || id)
                                             "
                                             (click)="removePlaylist(id)"
                                         >

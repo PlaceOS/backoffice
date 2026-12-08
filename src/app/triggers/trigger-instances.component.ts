@@ -85,6 +85,11 @@ import { TriggerStateService } from './trigger-state.service';
                         error
                         ripple
                         [appTooltip]="'TRIGGERS.DELETE_INSTANCE' | translate"
+                        [attr.aria-label]="
+                            ('TRIGGERS.DELETE_INSTANCE' | translate) +
+                            ': ' +
+                            (row.name || row.zone_id || row.control_system_id)
+                        "
                         (click)="deleteTrigger(row)"
                     >
                         <icon>delete</icon>
