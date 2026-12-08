@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "src/app/common/clipboard.ts"
+  ],
+  "sourcesContent": [
+    "import { i18n } from './locale.service';\nimport { notifyError, notifySuccess } from './notifications';\n\n/**\n * Copy `text` to the clipboard and show `message` in a toast. Shows an error\n * toast when the copy fails, e.g. when the browser denies clipboard access.\n * Resolves with whether the copy worked.\n */\nexport async function copyText(text: string, message: string) {\n    try {\n        await navigator.clipboard.writeText(text);\n        notifySuccess(message);\n        return true;\n    } catch {\n        notifyError(i18n('COMMON.COPY_ERROR'));\n        return false;\n    }\n}\n"
+  ],
+  "mappings": ";;;;;;;;;AAQA,eAAsB,SAAS,MAAc,SAAiB;AAC1D,MAAI;AACA,UAAM,UAAU,UAAU,UAAU,IAAI;AACxC,kBAAc,OAAO;AACrB,WAAO;AAAA,EACX,QAAQ;AACJ,gBAAY,KAAK,mBAAmB,CAAC;AACrC,WAAO;AAAA,EACX;AACJ;",
+  "names": [],
+  "debugId": "4d06d454-cc91-5747-b043-6de810974a82"
+}

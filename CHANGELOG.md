@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 #### A11y
 
 - Restore zoom, forced-colors focus and form control names
+- Focus the first invalid field and report failed copies
+- Set aria-invalid, name counter inputs and hide decorative icons
+- Keyboard toggles for held reveals, and row buttons that name their row
+- Name search and filter inputs without relying on their placeholder
+- Stop screen readers reading the required asterisk
+- Admin page titles are headings
+- Copy controls in admin details and driver about are named buttons
+
+#### Forms
+
+- No spellcheck or autocapitalise on URL and ID fields
 
 #### Items
 
