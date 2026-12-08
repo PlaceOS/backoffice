@@ -63,14 +63,25 @@ export interface PlaceServiceDetails {
                 {{ 'COMMON.VERSION' | translate }}
             </div>
             <div class="flex items-center space-x-2">
-                <button ripple (click)="copy('version', backoffice_version)">
+                <button
+                    ripple
+                    type="button"
+                    [attr.aria-label]="
+                        ('COMMON.COPY' | translate) + ' ' + backoffice_version
+                    "
+                    (click)="copy('version', backoffice_version)"
+                >
                     <code name="version">
                         {{ backoffice_version }}
                     </code>
                 </button>
                 <button
                     ripple
+                    type="button"
                     class="ml-2"
+                    [attr.aria-label]="
+                        ('COMMON.COPY' | translate) + ' ' + backoffice_tag
+                    "
                     (click)="copy('tag', backoffice_tag)"
                 >
                     <code name="tag">
@@ -82,28 +93,33 @@ export interface PlaceServiceDetails {
                 {{ 'COMMON.GIT_COMMIT' | translate }}
             </div>
             <div>
-                <code
-                    name="hash"
-                    tabindex="0"
-                    role="button"
+                <button
+                    ripple
+                    type="button"
+                    [attr.aria-label]="
+                        ('COMMON.COPY' | translate) + ' ' + backoffice_hash
+                    "
                     (click)="copy('hash', backoffice_hash)"
-                    (keyup.enter)="copy('hash', backoffice_hash)"
                 >
-                    {{ backoffice_hash }}
-                </code>
+                    <code name="hash">{{ backoffice_hash }}</code>
+                </button>
             </div>
             <div class="flex items-center text-sm font-medium" for="build-time">
                 {{ 'ADMIN.BUILD' | translate }}
             </div>
-            <div
-                name="build-time"
-                class="text-sm"
-                tabindex="0"
-                role="button"
-                (click)="copy('build time', backoffice_build)"
-                (keyup.enter)="copy('build time', backoffice_build)"
-            >
-                {{ backoffice_build }}
+            <div>
+                <button
+                    ripple
+                    type="button"
+                    name="build-time"
+                    class="text-left text-sm"
+                    [attr.aria-label]="
+                        ('COMMON.COPY' | translate) + ' ' + backoffice_build
+                    "
+                    (click)="copy('build time', backoffice_build)"
+                >
+                    {{ backoffice_build }}
+                </button>
             </div>
         </section>
         @if (tenancy_available()) {

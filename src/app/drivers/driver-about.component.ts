@@ -89,10 +89,20 @@ import { DriverStateService } from './driver-state.service';
                             {{ 'COMMON.GIT_COMMIT' | translate }}
                         </div>
                         <div class="flex items-center overflow-hidden">
-                            <button ripple (click)="copyCommit()">
+                            <button
+                                ripple
+                                type="button"
+                                class="max-w-full"
+                                [appTooltip]="item().commit"
+                                [attr.aria-label]="
+                                    ('COMMON.COPY' | translate) +
+                                    ' ' +
+                                    item().commit
+                                "
+                                (click)="copyCommit()"
+                            >
                                 <code
                                     class="inline-block max-w-full truncate text-xs select-all"
-                                    [appTooltip]="item().commit"
                                 >
                                     {{ item().commit }}
                                 </code>
