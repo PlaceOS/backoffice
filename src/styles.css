@@ -1530,7 +1530,8 @@ input[type='checkbox'][role='switch'] {
     display: flex;
     align-items: stretch;
     gap: 0.5rem;
-    min-width: 20rem;
+    /* Fits a 320px wide screen, also with large text */
+    min-width: min(20rem, calc(100vw - 1rem));
     max-width: min(42rem, calc(100vw - 1rem));
     min-height: 3rem;
     overflow: hidden;

@@ -7,6 +7,8 @@ import {
     notifyInfo,
     notifySuccess,
     notifyWarn,
+    pauseToast,
+    resumeToast,
     TOAST_DURATION_MS,
     toasts,
 } from '../../app/common/notifications';
@@ -36,6 +38,20 @@ describe('notifications.ts', () => {
     it('removes a toast after its duration', () => {
         notify('info', 'Saved');
         vi.advanceTimersByTime(TOAST_DURATION_MS);
+        expect(toasts()).toEqual([]);
+    });
+
+    it('keeps a paused toast until it resumes for its full duration', () => {
+        notify('info', 'Saved');
+        const [toast] = toasts();
+        pauseToast(toast.id);
+        vi.advanceTimersByTime(TOAST_DURATION_MS * 2);
+        expect(toasts()).toHaveLength(1);
+
+        resumeToast(toast.id);
+        vi.advanceTimersByTime(TOAST_DURATION_MS - 1);
+        expect(toasts()).toHaveLength(1);
+        vi.advanceTimersByTime(1);
         expect(toasts()).toEqual([]);
     });
 
