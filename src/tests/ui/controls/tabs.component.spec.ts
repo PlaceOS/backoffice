@@ -5,7 +5,12 @@ import { TabsComponent } from '../../../app/ui/controls/tabs.component';
 
 @Component({
     template: `
-        <app-tabs #tabs [labels]="['One', 'Two']" [selectedIndex]="1" />
+        <app-tabs
+            #tabs
+            label="Numbers"
+            [labels]="['One', 'Two']"
+            [selectedIndex]="1"
+        />
         <div
             role="tabpanel"
             [id]="tabs.panelId(1)"
@@ -31,5 +36,8 @@ describe('TabsComponent', () => {
         expect(selected.getAttribute('aria-controls')).toBe(panel.id);
         expect(panel.getAttribute('aria-labelledby')).toBe(selected.id);
         expect(first.hasAttribute('aria-controls')).toBe(false);
+        expect(
+            element.querySelector('[role=tablist]').getAttribute('aria-label'),
+        ).toBe('Numbers');
     });
 });

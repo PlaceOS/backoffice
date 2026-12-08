@@ -75,6 +75,7 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
                     'GROUPS.TAB_USERS' | translate,
                     'GROUPS.FIELD_PERMISSIONS' | translate,
                 ]"
+                [label]="title | translate"
                 [(selectedIndex)]="tab"
             />
         }

@@ -1,4 +1,11 @@
-import { Component, ElementRef, inject, input, model } from '@angular/core';
+import {
+    afterRenderEffect,
+    Component,
+    ElementRef,
+    inject,
+    input,
+    model,
+} from '@angular/core';
 
 let next_id = 0;
 
@@ -7,7 +14,8 @@ let next_id = 0;
  * element with `role="tabpanel"`, `[id]="tabs.panelId(index)"` and
  * `[attr.aria-labelledby]="tabs.tabId(index)"`, where `tabs` is a template
  * reference to this component.
- * Arrow keys, Home and End move between the tabs.
+ * Arrow keys, Home and End move between the tabs. The selected tab scrolls
+ * into view when the row is wider than its container.
  */
 @Component({
     selector: 'app-tabs',
@@ -32,6 +40,7 @@ let next_id = 0;
     `,
     host: {
         role: 'tablist',
+        '[attr.aria-label]': 'label()',
         class: 'tabs',
         '(keydown)': 'onKeydown($event)',
     },
@@ -44,6 +53,23 @@ export class TabsComponent {
     public readonly labels = input<string[]>([]);
     /** Index of the selected tab */
     public readonly selectedIndex = model(0);
+    /** Accessible name of the row of tabs */
+    public readonly label = input<string | null>(null);
+
+    constructor() {
+        // Scroll the row only. `scrollIntoView` would also scroll the page.
+        afterRenderEffect(() => {
+            const row = this._element.nativeElement;
+            const tab =
+                row.querySelectorAll('[role=tab]')[this.selectedIndex()];
+            if (!tab) return;
+            const row_box = row.getBoundingClientRect();
+            const tab_box = tab.getBoundingClientRect();
+            row.scrollLeft +=
+                Math.min(0, tab_box.left - row_box.left) +
+                Math.max(0, tab_box.right - row_box.right);
+        });
+    }
 
     /** `id` of the tab at `index` */
     public tabId(index: number) {

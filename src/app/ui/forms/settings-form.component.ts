@@ -98,6 +98,7 @@ function settingsBody(item: Settings, settings_string: string) {
                     #tabs
                     class="border-base-300 border-x border-t"
                     [labels]="level_labels()"
+                    [label]="'COMMON.SETTINGS' | translate"
                     [selectedIndex]="level_index()"
                     (selectedIndexChange)="
                         encryption_level.set(+levels()[$event].id)
