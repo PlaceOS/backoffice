@@ -23,11 +23,15 @@ import { PlaceStorage, saveStorage } from './storage.fn';
             [loading]="loading()"
             (save)="save()"
         >
-            <form class="w-full">
+            <form class="w-full" (submit)="$event.preventDefault()">
                 <div class="flex flex-col">
-                    <label for="storage-type">Storage Type</label>
+                    <label for="storage-type" id="storage-type-label"
+                        >Storage Type</label
+                    >
                     <app-form-field>
                         <app-select
+                            id="storage-type"
+                            aria-labelledby="storage-type-label"
                             [formField]="form.storage_type"
                             placeholder="None"
                         >
@@ -45,6 +49,7 @@ import { PlaceStorage, saveStorage } from './storage.fn';
                         }}</label>
                         <app-form-field>
                             <input
+                                id="bucket-name"
                                 [formField]="form.bucket_name"
                                 [placeholder]="
                                     'ADMIN.STORAGE_BUCKET_NAME_LABEL'
@@ -65,6 +70,7 @@ import { PlaceStorage, saveStorage } from './storage.fn';
                         }}</label>
                         <app-form-field>
                             <input
+                                id="region"
                                 [formField]="form.region"
                                 [placeholder]="
                                     'ADMIN.STORAGE_REGION_LABEL' | translate
@@ -85,6 +91,7 @@ import { PlaceStorage, saveStorage } from './storage.fn';
                         }}</label>
                         <app-form-field>
                             <input
+                                id="access-key"
                                 [formField]="form.access_key"
                                 [placeholder]="
                                     'ADMIN.STORAGE_ACCESS_KEY_LABEL' | translate
@@ -104,6 +111,7 @@ import { PlaceStorage, saveStorage } from './storage.fn';
                         }}</label>
                         <app-form-field>
                             <input
+                                id="access-secret"
                                 [formField]="form.access_secret"
                                 [placeholder]="
                                     'ADMIN.STORAGE_SECRET_LABEL' | translate
@@ -124,6 +132,7 @@ import { PlaceStorage, saveStorage } from './storage.fn';
                     }}</label>
                     <app-form-field>
                         <input
+                            id="endpoint"
                             [formField]="form.endpoint"
                             [placeholder]="
                                 'ADMIN.STORAGE_ENDPOINT_LABEL' | translate
@@ -132,11 +141,13 @@ import { PlaceStorage, saveStorage } from './storage.fn';
                     </app-form-field>
                 </div>
                 <div class="flex flex-col">
-                    <label for="extensions">{{
+                    <label for="extensions" id="extensions-label">{{
                         'ADMIN.STORAGE_ALLOWED_EXTENSIONS_LABEL' | translate
                     }}</label>
                     <app-form-field>
                         <app-select
+                            id="extensions"
+                            aria-labelledby="extensions-label"
                             [formField]="form.ext_filter"
                             [placeholder]="
                                 'ADMIN.STORAGE_ALLOW_ALL_EXTENSIONS' | translate
@@ -152,11 +163,13 @@ import { PlaceStorage, saveStorage } from './storage.fn';
                     </app-form-field>
                 </div>
                 <div class="flex flex-col">
-                    <label for="mime-types">{{
+                    <label for="mime-types" id="mime-types-label">{{
                         'ADMIN.STORAGE_ALLOWED_MIME_LABEL' | translate
                     }}</label>
                     <app-form-field>
                         <app-select
+                            id="mime-types"
+                            aria-labelledby="mime-types-label"
                             [formField]="form.mime_filter"
                             [placeholder]="
                                 'ADMIN.STORAGE_ALLOW_ALL_MIME' | translate

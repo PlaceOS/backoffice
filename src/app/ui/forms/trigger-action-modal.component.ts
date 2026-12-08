@@ -59,6 +59,7 @@ export interface TriggerActionModalData {
                 <form
                     trigger-action
                     class="flex w-full max-w-[calc(100vw-2rem)] flex-col"
+                    (submit)="$event.preventDefault()"
                 >
                     @if (form.action_type) {
                         <div class="field">

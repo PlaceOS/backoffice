@@ -11,7 +11,11 @@ import { TranslatePipe } from '../translate.pipe';
     selector: 'ldap-source-form',
     template: `
         @if (form()) {
-            <form ldap-source class="flex flex-col">
+            <form
+                ldap-source
+                class="flex flex-col"
+                (submit)="$event.preventDefault()"
+            >
                 @if (form().name) {
                     <div class="field">
                         <label

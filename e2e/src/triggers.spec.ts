@@ -7,6 +7,9 @@ import { FeaturePage } from './pages';
  * Tests for user stories in `user-stories/triggers.md` (US-TRG-*)
  */
 
+/** Window with a flag that a page reload clears */
+type MarkedWindow = Window & { __no_reload?: boolean };
+
 const TRIGGERS = [
     {
         id: 'trigger-occupancy',
@@ -84,6 +87,29 @@ test.describe('Triggers', () => {
             await expect(
                 triggers.dialog.locator('app-form-field [error]:visible'),
             ).toBeVisible();
+        });
+
+        // The form has one text field, so Enter submits it natively
+        test('Enter in the name field does not reload the app', async ({
+            page,
+        }) => {
+            await triggers.goto();
+            await triggers.openAddModal();
+            const name = triggers.dialog.getByRole('textbox', {
+                name: 'Name*',
+            });
+            await name.fill('Fire Alarm');
+            // A reload clears this flag
+            await page.evaluate(() => {
+                (window as MarkedWindow).__no_reload = true;
+            });
+
+            await name.press('Enter');
+
+            await expect(name).toHaveValue('Fire Alarm');
+            expect(
+                await page.evaluate(() => (window as MarkedWindow).__no_reload),
+            ).toBe(true);
         });
 
         test('AC-TRG-003-5: saves the trigger and opens it', async () => {

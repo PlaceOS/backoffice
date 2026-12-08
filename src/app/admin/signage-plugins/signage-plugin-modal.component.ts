@@ -59,7 +59,7 @@ export interface SignagePluginModalData {
             (save)="submit()"
         >
             @if (form) {
-                <form class="flex flex-col">
+                <form class="flex flex-col" (submit)="$event.preventDefault()">
                     <div class="field">
                         <label
                             for="plugin-name"
@@ -72,6 +72,7 @@ export interface SignagePluginModalData {
                         <app-form-field>
                             <input
                                 [placeholder]="'COMMON.FIELD_NAME' | translate"
+                                id="plugin-name"
                                 [formField]="form.name"
                             />
                             <div error>
@@ -83,7 +84,7 @@ export interface SignagePluginModalData {
                         </app-form-field>
                     </div>
                     <div class="field">
-                        <label for="description">
+                        <label for="plugin-description">
                             {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                         </label>
                         <app-form-field>
@@ -91,16 +92,17 @@ export interface SignagePluginModalData {
                                 [placeholder]="
                                     'COMMON.FIELD_DESCRIPTION' | translate
                                 "
+                                id="plugin-description"
                                 [formField]="form.description"
                             ></textarea>
                         </app-form-field>
                     </div>
                     <div class="field">
-                        <label for="plugin-type">
+                        <label for="plugin-type" id="plugin-type-label">
                             {{ 'ADMIN.SIGNAGE_PLUGINS_FIELD_TYPE' | translate }}
                         </label>
                         <app-form-field>
-                            <app-select [formField]="form.plugin_type">
+                            <app-select id="plugin-type" aria-labelledby="plugin-type-label" [formField]="form.plugin_type">
                                 <app-option value="plugin">
                                     {{
                                         'ADMIN.SIGNAGE_PLUGINS_TYPE_PLUGIN'
@@ -132,6 +134,7 @@ export interface SignagePluginModalData {
                                     'ADMIN.SIGNAGE_PLUGINS_FIELD_URI'
                                         | translate
                                 "
+                                id="plugin-uri"
                                 [formField]="form.uri"
                             />
                             <div error>

@@ -44,7 +44,7 @@ const SIGNAGE_AI_CREDENTIAL_FIELDS: Record<
             [loading]="loading()"
             (save)="save()"
         >
-            <form class="w-full">
+            <form class="w-full" (submit)="$event.preventDefault()">
                 <div class="flex flex-col">
                     <label for="ai-name">{{
                         'ADMIN.AI_PROVIDER_NAME' | translate

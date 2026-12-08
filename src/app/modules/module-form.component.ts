@@ -48,7 +48,11 @@ import {
             (save)="submit()"
         >
             @if (form) {
-                <form module class="flex flex-col">
+                <form
+                    module
+                    class="flex flex-col"
+                    (submit)="$event.preventDefault()"
+                >
                     @if (form.driver && !formModel().id) {
                         <div class="field">
                             <label

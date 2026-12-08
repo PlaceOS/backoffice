@@ -38,7 +38,11 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
             (save)="submit()"
         >
             @if (form) {
-                <form user class="flex flex-col">
+                <form
+                    user
+                    class="flex flex-col"
+                    (submit)="$event.preventDefault()"
+                >
                     <!--  fake fields are a workaround for chrome/opera autofill getting the wrong fields -->
                     <input
                         id="email"

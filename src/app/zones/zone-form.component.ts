@@ -47,7 +47,11 @@ const TIMEZONE_OPTION_LIMIT = 50;
             (save)="submit()"
         >
             @if (form) {
-                <form zone class="flex flex-col">
+                <form
+                    zone
+                    class="flex flex-col"
+                    (submit)="$event.preventDefault()"
+                >
                     @if (form.parent_zone) {
                         <div class="field">
                             <label for="parent-zone">

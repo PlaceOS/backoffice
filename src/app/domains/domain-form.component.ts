@@ -26,7 +26,11 @@ import {
             (save)="submit()"
         >
             @if (form) {
-                <form domain class="flex flex-col">
+                <form
+                    domain
+                    class="flex flex-col"
+                    (submit)="$event.preventDefault()"
+                >
                     <div class="fieldset">
                         @if (form.name) {
                             <div class="field">

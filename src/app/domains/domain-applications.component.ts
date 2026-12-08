@@ -118,10 +118,9 @@ import { DomainStateService } from './domain-state.service';
                     icon
                     default
                     ripple
-                    (mousedown)="setShowSecret(row.id, true)"
-                    (touchstart)="setShowSecret(row.id, true)"
-                    (window:mouseup)="setShowSecret(row.id, false)"
-                    (window:touchend)="setShowSecret(row.id, false)"
+                    type="button"
+                    [attr.aria-pressed]="!!show_secret()[row.id]"
+                    (click)="setShowSecret(row.id, !show_secret()[row.id])"
                     [appTooltip]="'DOMAINS.VIEW_SECRET' | translate"
                 >
                     <icon>visibility</icon>
@@ -233,7 +232,6 @@ export class DomainApplicationsComponent {
     }
 
     public setShowSecret(id: number, value: boolean): void {
-        // Every row listens for window mouseup, so skip rows with no change
         if (!!this.show_secret()[id] === value) return;
         this.show_secret.update((state) => ({ ...state, [id]: value }));
     }

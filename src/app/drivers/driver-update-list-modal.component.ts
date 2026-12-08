@@ -60,6 +60,9 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                 <input
                                     #all_box
                                     type="checkbox"
+                                    [attr.aria-label]="
+                                        'COMMON.SELECT_ALL_ROWS' | translate
+                                    "
                                     [checked]="all_selected()"
                                     [indeterminate]="some_selected()"
                                     (change)="toggleAll(all_box.checked)"
@@ -78,6 +81,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                         <td>
                                             <input
                                                 type="checkbox"
+                                                [attr.aria-label]="driver.name"
                                                 [ngModel]="
                                                     selected_drivers().includes(
                                                         driver.id

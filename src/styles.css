@@ -220,7 +220,6 @@ body {
 }
 
 body {
-    touch-action: pan-x pan-y;
     color: var(--base-content);
     font-family: var(--font);
 }
@@ -514,7 +513,6 @@ body {
 }
 
 body {
-    touch-action: pan-x pan-y;
     background-color: var(--base-100);
     color: var(--base-content);
     font-family: var(--font);
@@ -874,10 +872,15 @@ app-form-field {
         border-color var(--motion-snap),
         box-shadow var(--motion-snap);
 
+    /*
+     * The ring is a box shadow, which forced colors removes. The transparent
+     * outline shows in its place in forced colors only.
+     */
     &:focus-within {
         box-shadow:
             inset 0 1px 0 0 var(--base-300),
             0 0 0 2px var(--secondary);
+        outline: 2px solid transparent;
     }
 
     > :is(input, textarea, app-select, app-chip-list) {
@@ -1061,6 +1064,8 @@ app-option {
             box-shadow:
                 inset 0 1px 0 0 var(--base-300),
                 0 0 0 2px var(--secondary);
+            /* Shows in forced colors, which removes the box shadow */
+            outline: 2px solid transparent;
         }
     }
 }
@@ -1436,6 +1441,15 @@ input[type='checkbox'][role='switch'] {
     width: 40%;
     background-color: var(--primary);
     animation: progress-loop 1.5s ease-in-out infinite;
+}
+
+/* Forced colors removes background colours, so the fill uses a system colour */
+@media (forced-colors: active) {
+    .progress-fill,
+    .progress-loop {
+        forced-color-adjust: none;
+        background-color: Highlight;
+    }
 }
 
 @keyframes progress-loop {
