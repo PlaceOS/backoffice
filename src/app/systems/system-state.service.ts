@@ -16,7 +16,7 @@ import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { calculateModuleIndex } from '../common/api';
 import { AsyncHandler } from '../common/async-handler.class';
 import { PlaceDebugService } from '../common/debug.service';
-import { escapeHtml, moveItemInArray, unique } from '../common/general';
+import { escapeHtml, unique } from '../common/general';
 import { openedTabs } from '../common/opened-tabs';
 import { loadMetadataBlocks, newItem, toBody } from '../common/placeos';
 import {
@@ -565,17 +565,28 @@ export class SystemStateService extends AsyncHandler {
         this.triggersChanged();
     }
 
-    public async reorderModules(fst: number, snd: number) {
+    /**
+     * Save a new module order for the active system, after a confirm.
+     * `order` must hold the same module ids as the system.
+     * Returns false when the user cancels or the save fails
+     */
+    public async reorderModules(order: string[]) {
+        const saved = this.active_item.modules;
+        if (
+            order.length !== saved.length ||
+            !saved.every((id) => order.includes(id))
+        ) {
+            notifyError('The module list changed. Reload and try again.');
+            return false;
+        }
         const details = await this.confirm({
             title: 'Change order?',
             content: `Are you sure you want to change the module priority?<br>Settings will be updated immediately for the system.`,
             icon: { type: 'icon', content: 'layers' },
         });
-        if (details.reason !== 'done') return;
+        if (details.reason !== 'done') return false;
         details.loading('Updating module order...');
-        const list: string[] = [...this.active_item.modules];
-        moveItemInArray(list, fst, snd);
-        const resp = await this._saveSystem({ modules: list }).catch((err) => {
+        const resp = await this._saveSystem({ modules: order }).catch((err) => {
             notifyError(
                 `Failed to reorder system modules: ${describeError(err)}`,
             );
@@ -584,8 +595,9 @@ export class SystemStateService extends AsyncHandler {
         details.close();
         if (resp) {
             notifySuccess(`Successfully reordered system modules.`);
-            if (resp) this._state.replaceItem(resp as unknown as Identity);
+            this._state.replaceItem(resp as unknown as Identity);
         }
+        return !!resp;
     }
 
     public async sortModulesByType(alphabetical = false) {
@@ -671,8 +683,20 @@ export class SystemStateService extends AsyncHandler {
     }
 
     /** Save a new zone order. Resolves `true` only when the server saved it */
+    /**
+     * Save a new zone order for the active system, after a confirm.
+     * `order` must hold the same zone ids as the system.
+     * Returns false when the user cancels or the save fails
+     */
     public async reorderZones(order: string[]) {
-        if (order.length !== this.active_item.zones.length) return false;
+        const saved = this.active_item.zones;
+        if (
+            order.length !== saved.length ||
+            !saved.every((id) => order.includes(id))
+        ) {
+            notifyError('The zone list changed. Reload and try again.');
+            return false;
+        }
         const details = await this.confirm({
             title: 'Change order?',
             content: `Are you sure you want to change the zone priority?<br>Settings will be updated immediately for the system.`,

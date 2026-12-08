@@ -25,6 +25,7 @@ import {
     orThrow,
 } from '@placeos/ts-client/compat';
 
+import { mockEnabled, urlMockFlag } from './mock-flag';
 import type { AppComponentExtensions, HashMap } from './types';
 
 const LOADING_MESSAGE = signal('Loading...');
@@ -498,13 +499,10 @@ export async function setupPlace(settings: PlaceSettings): Promise<void> {
     // Hash routing keeps the page path at the app folder. A page of another
     // app, such as a 6.x backoffice, sends a frame message that 7.x refuses.
     const redirect_uri = new URL('oauth-resp.html', document.baseURI).href;
-    _mock =
-        settings.mock ||
-        location.href.includes('mock=true') ||
-        localStorage.getItem('BACKOFFICE.mock') === 'true';
+    _mock = settings.mock || mockEnabled();
     localStorage.setItem(
         'BACKOFFICE.mock',
-        `${_mock && !location.href.includes('mock=false')}`,
+        `${_mock && urlMockFlag() !== false}`,
     );
     if (_mock) return setupMock();
     _session?.stop();

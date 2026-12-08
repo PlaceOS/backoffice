@@ -86,6 +86,7 @@ export type PluginErrorPayload = {
                 #plugin_el
                 sandbox="allow-scripts"
                 referrerpolicy="no-referrer"
+                [title]="plugin()?.name"
                 [src]="plugin_url.href | safe: 'resource'"
             >
             </iframe>

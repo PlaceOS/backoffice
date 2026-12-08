@@ -24,7 +24,7 @@ import { FormFieldComponent } from '../ui/controls/form-field.component';
 import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
-import { DateFromPipe } from '../ui/pipes/date-from.pipe';
+import { RelativeTimeComponent } from '../ui/relative-time.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { AdminDataService } from './admin-data.service';
@@ -207,7 +207,7 @@ const UPLOAD_RELOAD_MS = 1000;
         </ng-template>
         <ng-template #date_template let-upload="row">
             <div class="px-4 py-3">
-                {{ +upload.created_at * 1000 | dateFrom }}
+                <app-relative-time [time]="+upload.created_at * 1000" />
             </div>
         </ng-template>
         <ng-template #actions_template let-upload="row">
@@ -277,6 +277,7 @@ const UPLOAD_RELOAD_MS = 1000;
         </ng-template>
     `,
     imports: [
+        RelativeTimeComponent,
         ProgressBarComponent,
         TooltipDirective,
         FormFieldComponent,
@@ -284,7 +285,6 @@ const UPLOAD_RELOAD_MS = 1000;
         SimpleTableComponent,
         TranslatePipe,
         FormsModule,
-        DateFromPipe,
     ],
 })
 export class UploadLibraryComponent extends AsyncHandler {

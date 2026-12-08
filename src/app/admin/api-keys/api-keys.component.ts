@@ -9,13 +9,13 @@ import {
 import { copyText } from '../../common/clipboard';
 import { i18n } from '../../common/locale.service';
 import { IconComponent } from '../../ui/icon.component';
-import { DateFromPipe } from '../../ui/pipes/date-from.pipe';
 import { SimpleTableComponent } from '../../ui/simple-table.component';
 import { TranslatePipe } from '../../ui/translate.pipe';
 import { APIKeyService } from './api-keys.service';
 
 import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
+import { RelativeTimeComponent } from '../../ui/relative-time.component';
 import { AdminDomainSelectComponent } from '../admin-domain-select.component';
 @Component({
     selector: 'admin-api-keys',
@@ -209,7 +209,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
         </ng-template>
         <ng-template #data_from_template let-data="data">
             <div class="px-4 py-3">
-                {{ +data * 1000 | dateFrom }}
+                <app-relative-time [time]="+data * 1000" />
             </div>
         </ng-template>
         <ng-template #expires_template let-data="data">
@@ -220,7 +220,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
             } @else {
                 <div class="px-4 py-3">
                     @if (data) {
-                        {{ +data * 1000 | dateFrom }}
+                        <app-relative-time [time]="+data * 1000" />
                     } @else {
                         <span class="opacity-60">{{
                             'ADMIN.APP_KEYS_TTL_NONE' | translate
@@ -261,12 +261,12 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     `,
     styles: [``],
     imports: [
+        RelativeTimeComponent,
         ProgressBarComponent,
         TooltipDirective,
         AdminDomainSelectComponent,
         TranslatePipe,
         IconComponent,
-        DateFromPipe,
         SimpleTableComponent,
     ],
 })

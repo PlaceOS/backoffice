@@ -10,7 +10,7 @@ import { confirmAndRun } from '../overlays/confirm-modal.component';
 import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
-import { DateFromPipe } from '../ui/pipes/date-from.pipe';
+import { RelativeTimeComponent } from '../ui/relative-time.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { EdgeModalComponent } from './edge-modal.component';
@@ -115,7 +115,7 @@ import { EdgeModalComponent } from './edge-modal.component';
             <div class="flex flex-col px-4 py-3">
                 <!-- The time is in seconds. A new edge has no time -->
                 @if (data) {
-                    <div>{{ +data * 1000 | dateFrom }}</div>
+                    <app-relative-time [time]="+data * 1000" />
                 } @else {
                     <div class="opacity-60">
                         {{ 'COMMON.NEVER' | translate }}
@@ -178,11 +178,11 @@ import { EdgeModalComponent } from './edge-modal.component';
         `,
     ],
     imports: [
+        RelativeTimeComponent,
         ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,
-        DateFromPipe,
         SimpleTableComponent,
     ],
 })

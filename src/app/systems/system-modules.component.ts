@@ -5,6 +5,7 @@ import {
     computed,
     effect,
     inject,
+    linkedSignal,
     signal,
     untracked,
 } from '@angular/core';
@@ -17,6 +18,7 @@ import {
     PlaceDriverRole,
 } from '@placeos/ts-client/compat';
 import { describeError } from '../common/errors';
+import { moveItemInArray } from '../common/general';
 import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
 import { AppLink } from '../common/types';
@@ -100,6 +102,24 @@ import { SystemStateService } from './system-state.service';
                     class="sticky left-0 w-full"
                     [class.invisible]="!loading().modules"
                 />
+                @if (module_order()) {
+                    <div
+                        module-order
+                        class="sticky left-0 mb-2 flex items-center gap-2"
+                    >
+                        <button
+                            btn
+                            ripple
+                            class="inverse flex-1"
+                            (click)="module_order.set(null)"
+                        >
+                            {{ 'COMMON.CLEAR' | translate }}
+                        </button>
+                        <button btn ripple class="flex-1" (click)="saveOrder()">
+                            {{ 'SYSTEMS.MODULE_ORDER_SAVE' | translate }}
+                        </button>
+                    </div>
+                }
                 <ng-template #context_menu>
                     <div cdkMenu>
                         @if (menu_item()) {
@@ -142,7 +162,7 @@ import { SystemStateService } from './system-state.service';
                 >
                     <simple-table
                         class="block min-w-312 shrink-0 grow text-sm"
-                        [data]="modules"
+                        [data]="shown_modules"
                         (enter_row)="setActive($event)"
                         [columns]="[
                             {
@@ -206,7 +226,7 @@ import { SystemStateService } from './system-state.service';
                     <button
                         binding
                         [sys]="item.id"
-                        [mod]="bindings()[index]"
+                        [mod]="binding_of()[row.id]"
                         bind="connected"
                         [(model)]="row.connected"
                         class="ml-4"
@@ -260,6 +280,17 @@ import { SystemStateService } from './system-state.service';
                                     {{ 'COMMON.EDGE' | translate }}
                                 </a>
                             }
+                            <!-- The row tint alone does not show the error -->
+                            @if (row.has_runtime_error) {
+                                <button
+                                    tag="error"
+                                    type="button"
+                                    class="font-medium"
+                                    (click)="viewRuntimeError(row)"
+                                >
+                                    {{ 'MODULES.RUNTIME_ERROR' | translate }}
+                                </button>
+                            }
                         </div>
                     </div>
                 </ng-template>
@@ -272,7 +303,7 @@ import { SystemStateService } from './system-state.service';
                 </ng-template>
                 <ng-template #class_template let-row="row" let-index="index">
                     <div class="px-4 py-2 font-mono text-xs">
-                        {{ bindings()[index] }}
+                        {{ binding_of()[row.id] }}
                     </div>
                 </ng-template>
                 <ng-template #url_template let-row="row">
@@ -446,9 +477,34 @@ export class SystemModulesComponent {
     public readonly debugging = this._service.debug_state;
     public readonly bindings = this._service.module_bindings;
 
+    /**
+     * Module ids in the order the user set, not saved yet. Null when the
+     * order did not change. A new module list drops the draft
+     */
+    public readonly module_order = linkedSignal<Module[], string[] | null>({
+        source: this.modules,
+        computation: () => null,
+    });
+    /** Modules in the order the table shows */
+    public readonly shown_modules = computed(() => {
+        const modules = this.modules();
+        const order = this.module_order();
+        if (!order) return modules;
+        return order
+            .map((id) => modules.find((mod) => mod.id === id))
+            .filter((mod) => !!mod);
+    });
+    /** Binding name of each module id. It follows the saved order */
+    public readonly binding_of = computed(() => {
+        const bindings = this.bindings();
+        return Object.fromEntries(
+            this.modules().map((mod, index) => [mod.id, bindings[index]]),
+        );
+    });
+
     public readonly colors = computed(() => {
         const colors: Record<number, string> = {};
-        const list = this.modules();
+        const list = this.shown_modules();
         for (const i in list) {
             if (list[i].has_runtime_error) {
                 colors[i] = 'var(--error-light)';
@@ -638,7 +694,7 @@ export class SystemModulesComponent {
     }
 
     public async setActive(idx: number) {
-        const modules = this.modules();
+        const modules = this.shown_modules();
         if (modules.length <= idx) this.active_item.set(null);
         else this.active_item.set(modules[idx]);
     }
@@ -659,13 +715,21 @@ export class SystemModulesComponent {
             );
     }
 
-    /**
-     * Handle drop event for reordering the devices
-     * @param event Drag drop details
-     */
+    /** Move a module in the draft order. `saveOrder` saves the draft */
     public drop([previous, current]: [number, number]) {
         if (previous === current) return;
-        this._service.reorderModules(previous, current);
+        const ids = this.shown_modules().map((mod) => mod.id);
+        moveItemInArray(ids, previous, current);
+        this.module_order.set(ids);
+    }
+
+    /** Save the draft module order. Keep the draft if it is not saved */
+    public async saveOrder() {
+        const order = this.module_order();
+        if (!order) return;
+        if (await this._service.reorderModules(order)) {
+            this.module_order.set(null);
+        }
     }
 
     public addModule() {

@@ -130,8 +130,16 @@ import { SystemStateService } from './system-state.service';
                         >
                             {{ row.name }}
                         </a>
-                        <div class="font-mono text-xs opacity-60">
-                            {{ row.id }}
+                        <div class="flex max-w-full items-center gap-2">
+                            <span class="truncate font-mono text-xs opacity-60">
+                                {{ row.id }}
+                            </span>
+                            <!-- The row tint alone does not show the state -->
+                            @if (!viewing_original() && isUnsaved(row)) {
+                                <span tag="warning">
+                                    {{ 'SYSTEMS.ZONE_UNSAVED' | translate }}
+                                </span>
+                            }
                         </div>
                     </div>
                 </ng-template>
@@ -214,31 +222,37 @@ export class SystemZonesComponent {
     public readonly zone_order = signal<string[]>([]);
     /** Whether zones for active item are loading */
     public readonly loading = this._service.loading;
-    /** List of zones assoicated with the active item */
-    public readonly zones = computed(() =>
-        [
+    /**
+     * Zones of the active item in the new order. Zones that are not in
+     * `zone_order`, such as a zone added after a move, go last
+     */
+    public readonly zones = computed(() => {
+        const order = this.zone_order();
+        const rank = (id: string) => {
+            const index = order.indexOf(id);
+            return index < 0 ? order.length : index;
+        };
+        return [
             ...this.original_zones(),
             ...this.pending_zones().map((_) => ({ ..._, pending: true })),
-        ].sort(
-            (a, b) =>
-                this.zone_order().indexOf(a.id) -
-                this.zone_order().indexOf(b.id),
-        ),
-    );
+        ].sort((a, b) => rank(a.id) - rank(b.id));
+    });
 
     public readonly changed_colours = computed(() => {
-        const pending = this.pending_zones();
-        const colours = {};
+        const colours: Record<number, string> = {};
         this.zones().forEach((item, index) => {
-            if (
-                this.changed[item.id] ||
-                pending.find((_) => _.id === item.id)
-            ) {
-                colours[index] = 'var(--warn-light)';
-            }
+            if (this.isUnsaved(item)) colours[index] = 'var(--warn-light)';
         });
         return colours;
     });
+
+    /** Whether the zone is new or moved, and not saved yet */
+    public isUnsaved(zone: Zone) {
+        return (
+            !!this.changed[zone.id] ||
+            this.pending_zones().some((_) => _.id === zone.id)
+        );
+    }
 
     public readonly zone_issues = computed(() => {
         const item = this.item_signal();
@@ -284,26 +298,32 @@ export class SystemZonesComponent {
     public readonly addPendingZone = (z) =>
         this.pending_zones.update((pending) => [...pending, z]);
 
+    /** Adds the pending zones to the system. False when the save fails */
     public readonly savePendingZones = async () => {
-        if (!this.pending_zones().length) return;
-        if (await this._service.addZones(this.pending_zones())) {
-            this.pending_zones.set([]);
-        }
+        if (!this.pending_zones().length) return true;
+        if (!(await this._service.addZones(this.pending_zones()))) return false;
+        this.pending_zones.set([]);
+        return true;
     };
 
+    /**
+     * Saves the new zone order. Saved zones that are not in `zone_order`
+     * keep their place at the end, as the table shows them
+     */
     public readonly saveZoneOrder = async () => {
-        const zones = this.original_zones();
-        const zone_order = this.zone_order();
-        if (zones.every(({ id }, idx) => zone_order[idx] === id)) return;
+        const saved: readonly string[] = this._service.active_item?.zones ?? [];
+        const order = this.zone_order().filter((id) => saved.includes(id));
+        order.push(...saved.filter((id) => !order.includes(id)));
+        const unchanged = saved.every((id, index) => order[index] === id);
         // Keep the draft when the user cancels or the save fails
-        if (!(await this._service.reorderZones(zone_order))) return;
+        if (!unchanged && !(await this._service.reorderZones(order))) return;
         this.order_changed.set(false);
         this.changed = {};
         this.zone_order.set([]);
     };
 
     public async saveChanges() {
-        await this.savePendingZones();
+        if (!(await this.savePendingZones())) return;
         await this.saveZoneOrder();
     }
 

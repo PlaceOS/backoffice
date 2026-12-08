@@ -114,6 +114,7 @@ export class MyComponent extends AsyncHandler {
 - For full-height views use `h-dvh` or `100dvh`, not `h-screen` or `100vh`. On mobile, `100vh` is taller than the visible area
 - Put `customTooltip` on the button that opens it, not on a wrapper. It sets `aria-expanded` on its host
 - Give each `app-tabs` a `label`. It is the name of the tab row
+- For a date and time use the `dateTime` pipe or `formatDateTime` from `common/dates.ts`. They follow the app language. For a relative time, such as "3 days ago", use `<app-relative-time [time]="ms" />`. Its tooltip gives the date
 - The dark theme is the `theme-dark` class on `body`. `color-scheme` follows it, so native controls and scrollbars match
 - Use **IconComponent** for icons. The default icon font is a subset of the icons in the source. After you add icons, run `bun config/icon-subset.ts` (needs `pip install fonttools brotli`). An icon that is not in the subset still shows, but it loads the full 420 KB font
 - `src/index.html` has a splash that shows until the app loads. Lighthouse measures its title as the largest contentful paint, so keep the title larger than the content of the first page

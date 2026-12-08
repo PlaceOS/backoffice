@@ -11,11 +11,12 @@ import {
 } from '../overlays/changelog-modal.component';
 
 import { Dialog } from '@angular/cdk/dialog';
-import { DatePipe, SlicePipe } from '@angular/common';
-import { format } from 'date-fns';
+import { SlicePipe } from '@angular/common';
+import { formatDateTime } from '../common/dates';
 import { describeError } from '../common/errors';
 import { i18n } from '../common/locale.service';
 import { tenancyAvailable } from '../common/organisation-access';
+import { DateTimePipe } from '../ui/pipes/date-time.pipe';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { TenancyStatusComponent } from './tenancy-status.component';
 
@@ -191,7 +192,7 @@ export interface PlaceServiceDetails {
                                 {{ 'ADMIN.BUILT_AT' | translate }}
                             </div>
                             <div class="text-sm">
-                                {{ api.build_time | date: 'MMM d, y, h:mm a' }}
+                                {{ api.build_time | dateTime }}
                             </div>
                         </div>
                     </div>
@@ -222,7 +223,7 @@ export interface PlaceServiceDetails {
             }
         `,
     ],
-    imports: [TranslatePipe, DatePipe, SlicePipe, TenancyStatusComponent],
+    imports: [DateTimePipe, TranslatePipe, SlicePipe, TenancyStatusComponent],
 })
 export class PlaceDetailsComponent implements OnInit {
     public readonly tenancy_available = tenancyAvailable;
@@ -247,10 +248,7 @@ export class PlaceDetailsComponent implements OnInit {
     }
 
     public get backoffice_build() {
-        return `${format(VERSION.time, 'dd MMM yyyy')} at ${format(
-            VERSION.time,
-            ' h:mma',
-        )}`;
+        return formatDateTime(VERSION.time);
     }
 
     public ngOnInit(): void {

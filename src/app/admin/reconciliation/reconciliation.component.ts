@@ -118,6 +118,7 @@ function findingKey(item: ReconciliationFinding) {
                 <!-- Findings -->
                 <section class="border-base-200 rounded-sm border">
                     <h3
+                        id="findings-heading"
                         class="bg-base-200 flex items-center justify-between px-4 py-2 text-lg font-medium"
                     >
                         {{
@@ -227,11 +228,24 @@ function findingKey(item: ReconciliationFinding) {
                         class="w-full"
                         [class.invisible]="!findings_loading()"
                     />
-                    <div class="max-h-[50vh] overflow-auto">
-                        <table findings-table class="w-full text-left text-sm">
+                    <!-- Keyboard users can focus the area to scroll it -->
+                    <div
+                        role="region"
+                        aria-labelledby="findings-heading"
+                        tabindex="0"
+                        class="max-h-[50vh] overflow-auto"
+                    >
+                        <table
+                            findings-table
+                            aria-labelledby="findings-heading"
+                            class="w-full text-left text-sm"
+                        >
                             <thead class="sticky top-0">
                                 <tr>
-                                    <th class="w-10 py-2.5 pr-0 pl-4">
+                                    <th
+                                        scope="col"
+                                        class="w-10 py-2.5 pr-0 pl-4"
+                                    >
                                         <input
                                             type="checkbox"
                                             [attr.aria-label]="
@@ -244,6 +258,7 @@ function findingKey(item: ReconciliationFinding) {
                                         />
                                     </th>
                                     <th
+                                        scope="col"
                                         class="px-4 py-2.5 text-xs font-medium tracking-wider whitespace-nowrap uppercase"
                                     >
                                         {{
@@ -252,6 +267,7 @@ function findingKey(item: ReconciliationFinding) {
                                         }}
                                     </th>
                                     <th
+                                        scope="col"
                                         class="px-4 py-2.5 text-xs font-medium tracking-wider whitespace-nowrap uppercase"
                                     >
                                         {{
@@ -259,11 +275,13 @@ function findingKey(item: ReconciliationFinding) {
                                         }}
                                     </th>
                                     <th
+                                        scope="col"
                                         class="px-4 py-2.5 text-xs font-medium tracking-wider whitespace-nowrap uppercase"
                                     >
                                         {{ 'RECONCILIATION.OWNER' | translate }}
                                     </th>
                                     <th
+                                        scope="col"
                                         class="px-4 py-2.5 text-xs font-medium tracking-wider whitespace-nowrap uppercase"
                                     >
                                         {{
