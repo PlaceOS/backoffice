@@ -183,6 +183,7 @@ import { SystemStateService } from './system-state.service';
                             },
                             {
                                 key: 'actions',
+                                sticky: 'end',
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 size: '6.5rem',

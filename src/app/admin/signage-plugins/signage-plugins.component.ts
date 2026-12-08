@@ -69,20 +69,23 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                     [class.invisible]="!loading()"
                 />
                 <simple-table
-                    class="block min-w-6xl text-sm"
+                    class="block text-sm"
                     [data]="plugins()"
                     [columns]="[
                         {
                             key: 'name',
+                            sticky: 'start',
                             name: 'COMMON.FIELD_NAME' | translate,
                         },
                         {
                             key: 'description',
+                            priority: 3,
                             name: 'COMMON.FIELD_DESCRIPTION' | translate,
                             content: description_template,
                         },
                         {
                             key: 'plugin_type',
+                            priority: 2,
                             name:
                                 'ADMIN.SIGNAGE_PLUGINS_FIELD_TYPE' | translate,
                             content: type_template,
@@ -90,11 +93,13 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                         },
                         {
                             key: 'uri',
+                            priority: 4,
                             name: 'ADMIN.SIGNAGE_PLUGINS_FIELD_URI' | translate,
                             content: mono_template,
                         },
                         {
                             key: 'playback_type',
+                            priority: 5,
                             name:
                                 'ADMIN.SIGNAGE_PLUGINS_FIELD_PLAYBACK_TYPE'
                                 | translate,
@@ -111,6 +116,7 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             size: '8.5rem',

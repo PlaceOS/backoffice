@@ -32,39 +32,50 @@ import { DomainStateService } from './domain-state.service';
                     [class.invisible]="loading() !== true"
                 />
                 <simple-table
-                    class="block min-w-360 text-sm"
+                    class="block text-sm"
                     [data]="applications"
                     [columns]="[
-                        { key: 'name', name: 'Name', content: name_template },
+                        {
+                            key: 'name',
+                            sticky: 'start',
+                            name: 'Name',
+                            content: name_template,
+                        },
                         {
                             key: 'redirect_uri',
+                            priority: 3,
                             name: 'DOMAINS.FIELD_REDIRECT_URI' | translate,
                             content: redirect_template,
                             size: '20rem',
                         },
                         {
                             key: 'uid',
+                            priority: 2,
                             name: 'DOMAINS.FIELD_CLIENT_ID' | translate,
                             content: client_id_template,
                             size: '17rem',
                         },
                         {
                             key: 'secret',
+                            priority: 5,
                             name: 'DOMAINS.FIELD_CLIENT_SECRET' | translate,
                             content: secret_template,
                         },
                         {
                             key: 'scopes',
+                            priority: 4,
                             name: 'Scopes',
                             content: scopes_template,
                         },
                         {
                             key: 'subsystems',
+                            priority: 6,
                             name: 'DOMAINS.APP_SUBSYSTEMS' | translate,
                             content: subsystems_template,
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             size: '6rem',

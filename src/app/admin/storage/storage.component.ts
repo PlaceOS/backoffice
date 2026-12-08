@@ -50,11 +50,12 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     [class.invisible]="!loading()"
                 />
                 <simple-table
-                    class="block min-w-176 text-sm"
+                    class="block text-sm"
                     [data]="storage_list()"
                     [columns]="[
                         {
                             key: 'name',
+                            sticky: 'start',
                             name: 'DOMAINS.SINGULAR' | translate,
                             content: name_template,
                         },
@@ -66,23 +67,27 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                         },
                         {
                             key: 'region',
+                            priority: 2,
                             name: 'ADMIN.STORAGE_FIELD_REGION' | translate,
                             content: code_template,
                         },
                         {
                             key: 'updated_at',
+                            priority: 3,
                             name: 'COMMON.UPDATED_AT' | translate,
                             content: date_from_template,
                             size: '10rem',
                         },
                         {
                             key: 'is_default',
+                            priority: 1,
                             name: 'ADMIN.STORAGE_FIELD_DEFAULT' | translate,
                             content: bool_template,
                             size: '5.5rem',
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,

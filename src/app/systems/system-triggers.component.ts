@@ -52,7 +52,7 @@ export interface TriggerInstanceState {
                     [class.invisible]="!loading().triggers"
                 />
                 <simple-table
-                    class="block min-w-2xl text-sm"
+                    class="block text-sm"
                     [data]="triggers()"
                     [columns]="[
                         {
@@ -69,21 +69,27 @@ export interface TriggerInstanceState {
                         },
                         {
                             key: 'count',
+                            priority: 2,
+                            align: 'end',
                             name: 'SYSTEMS.TRIGGER_FIELD_COUNT' | translate,
                             content: count_template,
                         },
                         {
                             key: 'errors',
+                            priority: 1,
+                            align: 'end',
                             name: 'SYSTEMS.TRIGGER_FIELD_ERRORS' | translate,
                             content: errors_template,
                         },
                         {
                             key: 'added',
+                            priority: 3,
                             name: 'SYSTEMS.TRIGGER_FIELD_ADDED' | translate,
                             content: added_template,
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,

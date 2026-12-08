@@ -80,22 +80,25 @@ const task_details = {};
             </div>
             <div class="mb-4 w-full overflow-auto px-4">
                 <simple-table
-                    class="block min-w-184 text-sm"
+                    class="block text-sm"
                     [data]="filtered_list()"
                     [columns]="[
                         {
                             key: 'id',
+                            sticky: 'start',
                             name: 'COMMON.FIELD_NAME' | translate,
                             content: name_template,
                         },
                         {
                             key: 'cpu_usage',
+                            align: 'end',
                             name: 'ADMIN.CLUSTERS_FIELD_CPU_USAGE' | translate,
                             content: cpu_template,
                             size: '6rem',
                         },
                         {
                             key: 'used_memory',
+                            align: 'end',
                             name:
                                 'ADMIN.CLUSTERS_FIELD_MEMORY_USAGE' | translate,
                             size: '7rem',
@@ -103,11 +106,14 @@ const task_details = {};
                         },
                         {
                             key: 'module_instances',
+                            priority: 1,
+                            align: 'end',
                             name: 'ADMIN.CLUSTERS_FIELD_INSTANCES' | translate,
                             size: '6rem',
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,

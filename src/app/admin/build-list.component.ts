@@ -226,7 +226,8 @@ function cancelBuildJob(job: string) {
                     />
                 </app-form-field>
                 <button
-                    icon default
+                    icon
+                    default
                     ripple
                     class="text-xl"
                     [appTooltip]="'ADMIN.BUILD_LIST_REFRESH' | translate"
@@ -268,7 +269,7 @@ function cancelBuildJob(job: string) {
                     </p>
                 }
                 <simple-table
-                    class="mb-4 block min-w-3xl text-sm"
+                    class="mb-4 block text-sm"
                     [data]="shown_jobs()"
                     [columns]="[
                         {
@@ -281,10 +282,11 @@ function cancelBuildJob(job: string) {
                             key: 'driver',
                             name: 'DRIVERS.SINGULAR' | translate,
                             content: driver_template,
-                            size: 'minmax(14rem, 1fr)',
+                            size: 'minmax(10rem, 1fr)',
                         },
                         {
                             key: 'timestamp',
+                            priority: 1,
                             name: 'COMMON.UPDATED_AT' | translate,
                             content: time_template,
                             size: '9rem',
@@ -293,10 +295,11 @@ function cancelBuildJob(job: string) {
                             key: 'message',
                             name: 'ADMIN.BUILD_LIST_FIELD_OUTPUT' | translate,
                             content: output_template,
-                            size: 'minmax(16rem, 2fr)',
+                            size: 'minmax(12rem, 2fr)',
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,

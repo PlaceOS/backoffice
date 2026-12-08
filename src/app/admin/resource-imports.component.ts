@@ -134,27 +134,31 @@ export interface ExternalResource {
                     </div>
                 }
                 <simple-table
-                    class="mb-4 block min-w-5xl text-sm"
+                    class="mb-4 block text-sm"
                     [data]="resource_list()"
                     [columns]="[
                         {
                             key: 'display_name',
+                            sticky: 'start',
                             name: 'COMMON.FIELD_NAME' | translate,
                             content: name_template,
                         },
                         {
                             key: 'email',
+                            priority: 1,
                             name: 'COMMON.FIELD_EMAIL' | translate,
                             content: email_template,
                         },
                         {
                             key: 'imported',
+                            priority: 2,
                             name: 'ADMIN.RESOURCE_IMPORTS_IMPORTED' | translate,
                             content: bool_template,
                             size: '7.5rem',
                         },
                         {
                             key: 'actions',
+                            sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,

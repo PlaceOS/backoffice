@@ -150,6 +150,7 @@ const UPLOAD_RELOAD_MS = 1000;
                             },
                             {
                                 key: 'file_size',
+                                align: 'end',
                                 name:
                                     'ADMIN.UPLOADS_LIB_FIELD_SIZE' | translate,
                                 content: size_template,
