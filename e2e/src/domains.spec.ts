@@ -93,7 +93,7 @@ test.describe('Domains', () => {
 
             await domains.createWith(async () => {
                 await domains.dialog
-                    .getByRole('textbox', { name: 'Name*' })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill('Globex');
                 await domains.dialog
                     .getByRole('textbox', { name: 'Domain Name' })

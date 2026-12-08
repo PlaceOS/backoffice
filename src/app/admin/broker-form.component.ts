@@ -51,7 +51,7 @@ import {
                                 "
                             >
                                 {{ 'COMMON.FIELD_NAME' | translate
-                                }}<span>*</span>
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <input
@@ -96,7 +96,7 @@ import {
                                 "
                             >
                                 {{ 'ADMIN.BROKERS_FIELD_HOST' | translate
-                                }}<span>*</span>
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <input
@@ -126,7 +126,7 @@ import {
                                     "
                                 >
                                     {{ 'ADMIN.BROKERS_FIELD_PORT' | translate }}
-                                    <span>*</span>
+                                    <span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -195,7 +195,7 @@ import {
                                         {{
                                             'ADMIN.BROKERS_USERNAME' | translate
                                         }}
-                                        <span>*</span>
+                                        <span aria-hidden="true">*</span>
                                     </label>
                                     <app-form-field>
                                         <input

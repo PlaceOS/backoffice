@@ -242,7 +242,7 @@ test.describe('Systems', () => {
                 .getByRole('textbox', { name: /IP Address/ })
                 .fill('10.0.0.5');
             await systems.dialog
-                .getByRole('spinbutton', { name: 'Port Number *' })
+                .getByRole('spinbutton', { name: 'Port Number' })
                 .fill('12004');
             await systems.dialog
                 .getByRole('textbox', { name: 'Custom Name' })

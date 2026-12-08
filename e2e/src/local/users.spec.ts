@@ -152,9 +152,9 @@ test.describe('Users on the local backend', () => {
                     .getByRole('combobox', { name: 'Domain' })
                     .click();
                 await page.getByRole('option', { name: domain.name }).click();
-                await users.field('First Name*').fill('Grace');
-                await users.field('Last Name*').fill(last_name);
-                await users.field('Email*').fill(email);
+                await users.field('First Name').fill('Grace');
+                await users.field('Last Name').fill(last_name);
+                await users.field('Email').fill(email);
                 await users.field('Password').fill(USER_PASSWORD);
                 await users.field('Confirm Password').fill(USER_PASSWORD);
                 await users.dialog
@@ -194,9 +194,9 @@ test.describe('Users on the local backend', () => {
             await page
                 .getByRole('option', { name: authority.name, exact: true })
                 .click();
-            await users.field('First Name*').fill('Copy');
-            await users.field('Last Name*').fill('User');
-            await users.field('Email*').fill(existing.email);
+            await users.field('First Name').fill('Copy');
+            await users.field('Last Name').fill('User');
+            await users.field('Email').fill(existing.email);
             await users.field('Password').fill(USER_PASSWORD);
             await users.field('Confirm Password').fill(USER_PASSWORD);
 
@@ -224,10 +224,10 @@ test.describe('Users on the local backend', () => {
             const last_name = uniqueName('Changed').split(' ').pop() ?? '';
             await users.gotoItem(user.id);
             await users.openEditModal();
-            await expect(users.field('Email*')).toHaveValue(user.email);
+            await expect(users.field('Email')).toHaveValue(user.email);
 
-            await users.field('First Name*').fill('Changed');
-            await users.field('Last Name*').fill(last_name);
+            await users.field('First Name').fill('Changed');
+            await users.field('Last Name').fill(last_name);
             await users.saveButton.click();
             await expect(users.dialog).toBeHidden();
 
@@ -250,7 +250,7 @@ test.describe('Users on the local backend', () => {
             await users.gotoItem(user.id);
             await users.openEditModal();
 
-            await expect(users.field('Email*')).toBeDisabled();
+            await expect(users.field('Email')).toBeDisabled();
         });
     });
 

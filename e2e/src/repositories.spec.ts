@@ -150,17 +150,17 @@ test.describe('Repositories', () => {
 
             const id = await repositories.createWith(async () => {
                 await dialog
-                    .getByRole('textbox', { name: 'Name*', exact: true })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill('Lighting Interface');
                 await dialog
                     .getByRole('combobox', { name: 'Repository Type' })
                     .click();
                 await page.getByRole('option', { name: 'Interface' }).click();
                 await dialog
-                    .getByRole('textbox', { name: 'Folder name*' })
+                    .getByRole('textbox', { name: 'Folder name' })
                     .fill('lighting');
                 await dialog
-                    .getByRole('textbox', { name: 'Repository URI*' })
+                    .getByRole('textbox', { name: 'Repository URI' })
                     .fill(uri);
                 // The URI loads the remote branches and selects the default
                 const branch = dialog.getByRole('combobox', {
@@ -196,7 +196,8 @@ test.describe('Repositories', () => {
             await repositories.openEditModal();
 
             const name = repositories.dialog.getByRole('textbox', {
-                name: 'Name*',
+                name: 'Name',
+                exact: true,
             });
             await expect(name).toHaveValue('PlaceOS Drivers');
             await name.fill('Core Drivers');
@@ -275,12 +276,10 @@ test.describe('Repositories', () => {
                 dialog.getByRole('heading', { name: 'New driver' }),
             ).toBeVisible();
             await expect(
-                dialog.getByRole('combobox', {
-                    name: 'Search for repositories...',
-                }),
+                dialog.getByRole('combobox', { name: 'Repository' }),
             ).toHaveValue('PlaceOS Drivers');
             await expect(
-                dialog.getByRole('combobox', { name: 'Search for drivers...' }),
+                dialog.getByRole('combobox', { name: 'Base Driver' }),
             ).toHaveValue(DRIVER_FILE);
 
             await dialog
@@ -290,10 +289,10 @@ test.describe('Repositories', () => {
             // The mock driver details have no `descriptive_name` or
             // `generic_name`, so both fields start empty
             await dialog
-                .getByRole('textbox', { name: 'Name *', exact: true })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill('Lobby Device Probe');
             await dialog
-                .getByRole('textbox', { name: 'Module Name *' })
+                .getByRole('textbox', { name: 'Module Name' })
                 .fill('Probe');
             await repositories.saveButton.click();
             await expect(dialog).toBeHidden();

@@ -113,7 +113,8 @@ test.describe('Repositories on the local backend', () => {
         await repositories.gotoItem(repo.id);
         await repositories.openEditModal();
         const name_field = repositories.dialog.getByRole('textbox', {
-            name: 'Name*',
+            name: 'Name',
+            exact: true,
         });
         await expect(name_field).toHaveValue(repo.name);
         await name_field.fill(name);

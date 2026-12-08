@@ -150,7 +150,7 @@ test.describe('Zones on the local backend', () => {
 
             const id = await zones.createWith(async () => {
                 await zones.dialog
-                    .getByRole('textbox', { name: 'Name*', exact: true })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill(name);
             });
             cleanup.add(enginePath('zones', id));
@@ -177,7 +177,7 @@ test.describe('Zones on the local backend', () => {
             const id = await zones.createWith(async () => {
                 await selectParent(zones, parent.name);
                 await zones.dialog
-                    .getByRole('textbox', { name: 'Name*', exact: true })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill(name);
             });
             cleanup.add(enginePath('zones', id));
@@ -199,7 +199,7 @@ test.describe('Zones on the local backend', () => {
 
             await zones.openEditModal();
             await zones.dialog
-                .getByRole('textbox', { name: 'Name*', exact: true })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill(name);
             await zones.saveButton.click();
             await expect(zones.dialog).toBeHidden();

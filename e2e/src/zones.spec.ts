@@ -100,7 +100,7 @@ test.describe('Zones', () => {
 
             await zones.createWith(async () => {
                 await zones.dialog
-                    .getByRole('textbox', { name: 'Name*', exact: true })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill('Atrium');
             });
 
@@ -116,7 +116,7 @@ test.describe('Zones', () => {
 
             await expect(
                 zones.dialog.getByRole('textbox', {
-                    name: 'Name*',
+                    name: 'Name',
                     exact: true,
                 }),
             ).toHaveValue('Innovation Hub');
@@ -128,7 +128,7 @@ test.describe('Zones', () => {
             await zones.gotoItem(PARKING);
             await zones.openEditModal();
             await zones.dialog
-                .getByRole('textbox', { name: 'Name*', exact: true })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill('Basement');
             await zones.saveButton.click();
             await expect(zones.dialog).toBeHidden();
@@ -140,7 +140,7 @@ test.describe('Zones', () => {
             await zones.openEditModal();
             await expect(
                 zones.dialog.getByRole('textbox', {
-                    name: 'Name*',
+                    name: 'Name',
                     exact: true,
                 }),
             ).toHaveValue('Basement');
@@ -150,7 +150,7 @@ test.describe('Zones', () => {
             await zones.gotoItem(BUILDING);
             await zones.openEditModal();
             await zones.dialog
-                .getByRole('textbox', { name: 'Name*', exact: true })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill('Not Saved');
             await zones.discardChanges();
 

@@ -1,4 +1,3 @@
-import { reportInvalidForm } from '../common/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,6 +8,7 @@ import {
     submit,
     validate,
 } from '@angular/forms/signals';
+import { reportInvalidForm } from '../common/forms';
 import { ChipListComponent } from '../ui/controls/chip-list.component';
 import { DialogCloseDirective } from '../ui/controls/dialog';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
@@ -49,7 +49,7 @@ export interface MetadataDetailsModalData {
                     [class.error]="
                         form.name().invalid() && form.name().touched()
                     "
-                    >Name<span required>*</span>:</label
+                    >Name<span required aria-hidden="true">*</span>:</label
                 >
                 <app-form-field>
                     <input

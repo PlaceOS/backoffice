@@ -136,7 +136,8 @@ export interface StaffTenantModalData {
                 <div class="flex flex-wrap items-center space-x-0 sm:space-x-2">
                     <div class="flex flex-1 flex-col">
                         <label for="tenant-name">
-                            {{ 'COMMON.FIELD_NAME' | translate }}<span>*</span>
+                            {{ 'COMMON.FIELD_NAME' | translate
+                            }}<span aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <input
@@ -154,12 +155,13 @@ export interface StaffTenantModalData {
                     <div class="flex flex-1 flex-col">
                         <label id="tenant-platform-label" for="tenant-platform">
                             {{ 'ADMIN.TENANTS_PLATFORM' | translate }}
-                            <span>*</span>
+                            <span aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <app-select
                                 id="tenant-platform"
                                 aria-labelledby="tenant-platform-label"
+                                aria-required="true"
                                 [formField]="form.platform"
                             >
                                 <app-option value="google">Google</app-option>
@@ -309,7 +311,7 @@ export interface StaffTenantModalData {
                         >
                             {{ name_map[item.key] || item.key }}
                             @if (item.required) {
-                                <span>*</span>
+                                <span aria-hidden="true">*</span>
                             }
                         </label>
                         <app-form-field>
@@ -317,6 +319,9 @@ export interface StaffTenantModalData {
                                 @default {
                                     <input
                                         [id]="'credential-' + item.key"
+                                        [attr.aria-required]="
+                                            item.required || null
+                                        "
                                         [ngModel]="
                                             formModel().credentials[item.key] ||
                                             ''
@@ -379,12 +384,15 @@ export interface StaffTenantModalData {
                                 <label [for]="'outlook-' + item">
                                     {{ outlookName(item) | translate }}
                                     @if (item === 'app_id') {
-                                        <span>*</span>
+                                        <span aria-hidden="true">*</span>
                                     }
                                 </label>
                                 <app-form-field>
                                     <input
                                         [id]="'outlook-' + item"
+                                        [attr.aria-required]="
+                                            item === 'app_id' || null
+                                        "
                                         [ngModel]="
                                             formModel().outlook_config[item] ||
                                             ''

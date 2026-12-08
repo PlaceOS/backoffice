@@ -56,7 +56,8 @@ import {
                             form.name().invalid() && form.name().touched()
                         "
                     >
-                        {{ 'COMMON.FIELD_NAME' | translate }}<span>*</span>
+                        {{ 'COMMON.FIELD_NAME' | translate
+                        }}<span aria-hidden="true">*</span>
                     </label>
                     <app-form-field>
                         <input

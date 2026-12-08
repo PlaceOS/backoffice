@@ -147,7 +147,7 @@ test.describe('Groups', () => {
 
             const id = await groups.createWith(async () => {
                 await groups.dialog
-                    .getByRole('textbox', { name: 'Name*' })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill('Security');
                 await groups.dialog
                     .getByRole('textbox', { name: 'Description' })
@@ -173,7 +173,7 @@ test.describe('Groups', () => {
 
             await groups.createWith(async () => {
                 await groups.dialog
-                    .getByRole('textbox', { name: 'Name*' })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill('Cleaners');
                 await searchAndPick(
                     page,
@@ -204,7 +204,7 @@ test.describe('Groups', () => {
             await groups.gotoItem('group-reception');
             await groups.openEditModal();
 
-            const name = groups.dialog.getByRole('textbox', { name: 'Name*' });
+            const name = groups.dialog.getByRole('textbox', { name: 'Name', exact: true });
             await expect(name).toHaveValue('Reception');
             await name.fill('Front Desk');
             await groups.saveButton.click();

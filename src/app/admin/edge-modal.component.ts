@@ -28,7 +28,7 @@ export interface EdgeModalData {
             <form (submit)="$event.preventDefault()">
                 <div class="flex flex-1 flex-col">
                     <label for="edge-name">
-                        {{ 'COMMON.FIELD_NAME' | translate }}<span>*</span>
+                        {{ 'COMMON.FIELD_NAME' | translate }}<span aria-hidden="true">*</span>
                     </label>
                     <app-form-field>
                         <input

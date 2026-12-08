@@ -171,13 +171,13 @@ test.describe('Admin', () => {
 
             await page.getByRole('button', { name: 'Add MQTT Broker' }).click();
             await admin.dialog
-                .getByRole('textbox', { name: 'Name*' })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill('Building Broker');
             await admin.dialog
-                .getByRole('textbox', { name: 'Host*' })
+                .getByRole('textbox', { name: 'Host' })
                 .fill('mqtt.place.tech');
             await admin.dialog
-                .getByRole('textbox', { name: 'Username *' })
+                .getByRole('textbox', { name: 'Username' })
                 .fill('placeos');
             await admin.dialog
                 .getByRole('textbox', { name: 'Password' })
@@ -201,10 +201,10 @@ test.describe('Admin', () => {
 
             await page.getByRole('button', { name: 'Add Extension' }).click();
             await admin.dialog
-                .getByRole('textbox', { name: 'Name *' })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill('Floor Plans');
             await admin.dialog
-                .getByRole('textbox', { name: 'URL *' })
+                .getByRole('textbox', { name: 'URL' })
                 .fill('https://maps.place.tech');
             await admin.saveButton.click();
             await expect(admin.dialog).toBeHidden();

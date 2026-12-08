@@ -67,7 +67,8 @@ export interface SignagePluginModalData {
                                 form.name().invalid() && form.name().touched()
                             "
                         >
-                            {{ 'COMMON.FIELD_NAME' | translate }}<span>*</span>
+                            {{ 'COMMON.FIELD_NAME' | translate
+                            }}<span aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <input
@@ -102,7 +103,11 @@ export interface SignagePluginModalData {
                             {{ 'ADMIN.SIGNAGE_PLUGINS_FIELD_TYPE' | translate }}
                         </label>
                         <app-form-field>
-                            <app-select id="plugin-type" aria-labelledby="plugin-type-label" [formField]="form.plugin_type">
+                            <app-select
+                                id="plugin-type"
+                                aria-labelledby="plugin-type-label"
+                                [formField]="form.plugin_type"
+                            >
                                 <app-option value="plugin">
                                     {{
                                         'ADMIN.SIGNAGE_PLUGINS_TYPE_PLUGIN'
@@ -126,7 +131,7 @@ export interface SignagePluginModalData {
                             "
                         >
                             {{ 'ADMIN.SIGNAGE_PLUGINS_FIELD_URI' | translate
-                            }}<span>*</span>
+                            }}<span aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <input

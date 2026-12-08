@@ -237,7 +237,7 @@ test.describe('Domains on the local backend', () => {
             await domains.openAddModal();
 
             await domains.dialog
-                .getByRole('textbox', { name: 'Name*' })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill(uniqueName('E2E Domain'));
             await domains.dialog
                 .getByRole('textbox', { name: 'Domain Name' })
@@ -261,7 +261,7 @@ test.describe('Domains on the local backend', () => {
 
             const id = await domains.createWith(async () => {
                 await domains.dialog
-                    .getByRole('textbox', { name: 'Name*' })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill(name);
                 await domains.dialog
                     .getByRole('textbox', { name: 'Domain Name' })

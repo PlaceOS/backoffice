@@ -95,7 +95,7 @@ test.describe('Users', () => {
             await users.openUser('Chris Anderson');
             await users.openEditModal();
 
-            await expect(users.field('Email*')).toHaveValue(
+            await expect(users.field('Email')).toHaveValue(
                 'chris.anderson@place.tech',
             );
         });
@@ -105,7 +105,7 @@ test.describe('Users', () => {
             await users.openUser('Chris Anderson');
             await users.openEditModal();
 
-            await expect(users.field('Email*')).toBeDisabled();
+            await expect(users.field('Email')).toBeDisabled();
         });
     });
 

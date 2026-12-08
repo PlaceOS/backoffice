@@ -50,7 +50,7 @@ import {
                                     "
                                 >
                                     {{ 'COMMON.FIELD_NAME' | translate
-                                    }}<span>*</span>:
+                                    }}<span aria-hidden="true">*</span>:
                                 </label>
                                 <app-form-field>
                                     <input

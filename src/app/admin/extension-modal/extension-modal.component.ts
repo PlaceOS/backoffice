@@ -41,12 +41,13 @@ import { BackofficeExtension } from '../extensions.component';
                     <div class="field">
                         <label for="extension-type" id="extension-type-label">
                             {{ 'ADMIN.EXTENSIONS_FIELD_TYPE' | translate }}
-                            <span>*</span>
+                            <span aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <app-select
                                 id="extension-type"
                                 aria-labelledby="extension-type-label"
+                                aria-required="true"
                                 [formField]="form.type"
                             >
                                 @for (type of available_types; track type) {
@@ -62,7 +63,7 @@ import { BackofficeExtension } from '../extensions.component';
                     <div class="field">
                         <label for="extension-name">
                             {{ 'COMMON.FIELD_NAME' | translate }}
-                            <span>*</span>
+                            <span aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <input
@@ -83,7 +84,7 @@ import { BackofficeExtension } from '../extensions.component';
                 <div class="field">
                     <label for="extension-url">
                         {{ 'ADMIN.EXTENSIONS_FIELD_URL' | translate }}
-                        <span>*</span>
+                        <span aria-hidden="true">*</span>
                     </label>
                     <app-form-field>
                         <input

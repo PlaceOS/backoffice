@@ -103,7 +103,7 @@ test.describe('Modules', () => {
                     .getByRole('textbox', { name: /IP Address/ })
                     .fill('10.0.0.5');
                 await modules.dialog
-                    .getByRole('spinbutton', { name: 'Port Number *' })
+                    .getByRole('spinbutton', { name: 'Port Number' })
                     .fill('12004');
                 await modules.dialog
                     .getByRole('textbox', { name: 'Custom Name' })

@@ -282,7 +282,7 @@ test.describe('Triggers on the local backend', () => {
 
             const id = await triggers.createWith(async () => {
                 await triggers.dialog
-                    .getByRole('textbox', { name: 'Name*' })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill(name);
                 await triggers.dialog
                     .getByRole('textbox', { name: 'Description' })
@@ -308,7 +308,7 @@ test.describe('Triggers on the local backend', () => {
             await triggers.gotoItem(trigger.id);
             await triggers.openEditModal();
             await triggers.dialog
-                .getByRole('textbox', { name: 'Name*' })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill(name);
             await triggers.dialog
                 .getByRole('textbox', { name: 'Description' })

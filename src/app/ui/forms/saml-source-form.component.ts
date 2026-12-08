@@ -31,7 +31,7 @@ import { TranslatePipe } from '../translate.pipe';
                                 "
                             >
                                 {{ 'COMMON.FIELD_NAME' | translate
-                                }}<span>*</span>:
+                                }}<span aria-hidden="true">*</span>:
                             </label>
                             <app-form-field>
                                 <input
@@ -61,7 +61,7 @@ import { TranslatePipe } from '../translate.pipe';
                                 "
                             >
                                 {{ 'DOMAINS.SAML_ISSUER' | translate
-                                }}<span>*</span>:
+                                }}<span aria-hidden="true">*</span>:
                             </label>
                             <app-form-field>
                                 <input
@@ -93,7 +93,7 @@ import { TranslatePipe } from '../translate.pipe';
                                 "
                             >
                                 {{ 'DOMAINS.SAML_IDP_TARGET_URL' | translate
-                                }}<span>*</span>:
+                                }}<span aria-hidden="true">*</span>:
                             </label>
                             <app-form-field>
                                 <input
@@ -190,7 +190,7 @@ import { TranslatePipe } from '../translate.pipe';
                                 "
                             >
                                 {{ 'DOMAINS.SAML_ASSERTION_URL' | translate
-                                }}<span>*</span>:
+                                }}<span aria-hidden="true">*</span>:
                             </label>
                             <app-form-field>
                                 <input

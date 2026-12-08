@@ -141,7 +141,7 @@ import {
                                     "
                                 >
                                     {{ 'MODULES.URI' | translate
-                                    }}<span>*</span>
+                                    }}<span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -171,7 +171,7 @@ import {
                                         "
                                     >
                                         {{ 'MODULES.FIELD_IP' | translate }}
-                                        <span> * </span>
+                                        <span aria-hidden="true"> * </span>
                                     </label>
                                     <app-form-field>
                                         <input
@@ -203,7 +203,7 @@ import {
                                         "
                                     >
                                         {{ 'MODULES.PORT_NUMBER' | translate }}
-                                        <span> * </span>
+                                        <span aria-hidden="true"> * </span>
                                     </label>
                                     <app-form-field>
                                         <input

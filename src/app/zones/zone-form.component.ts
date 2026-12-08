@@ -77,7 +77,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     "
                                 >
                                     {{ 'COMMON.FIELD_NAME' | translate
-                                    }}<span>*</span>
+                                    }}<span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input

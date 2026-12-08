@@ -134,7 +134,7 @@ import {
                             [class.error]="fieldInvalid('name')"
                         >
                             {{ 'COMMON.FIELD_NAME' | translate }}
-                            <span required>*</span>
+                            <span required aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <input
@@ -176,7 +176,7 @@ import {
                                     [class.error]="fieldInvalid('module_name')"
                                 >
                                     {{ 'DRIVERS.MODULE_NAME' | translate }}
-                                    <span required>*</span>
+                                    <span required aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input

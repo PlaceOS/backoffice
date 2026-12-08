@@ -59,7 +59,7 @@ export interface APIKeyModalData {
                 <div class="flex flex-col">
                     <label for="key-name"
                         >{{ 'COMMON.FIELD_NAME' | translate
-                        }}<span>*</span></label
+                        }}<span aria-hidden="true">*</span></label
                     >
                     <app-form-field>
                         <input
