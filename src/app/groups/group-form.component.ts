@@ -89,7 +89,7 @@ import {
                             'GROUPS.PARENT_ID' | translate
                         }}</label>
                         <item-search-field
-                            id="group-parent"
+                            inputId="group-parent"
                             role="group"
                             aria-labelledby="group-parent-label"
                             [placeholder]="'GROUPS.PARENT_SEARCH' | translate"

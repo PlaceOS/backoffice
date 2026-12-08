@@ -58,6 +58,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                 {{ 'ZONES.PARENT' | translate }}
                             </label>
                             <item-search-field
+                                inputId="parent-zone"
                                 [placeholder]="'ZONES.SEARCH' | translate"
                                 [query_fn]="query_fn"
                                 [exclude]="exclude"

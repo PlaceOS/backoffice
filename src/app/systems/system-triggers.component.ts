@@ -37,6 +37,7 @@ export interface TriggerInstanceState {
                     </div>
                     <input
                         [(ngModel)]="filter"
+                        [attr.aria-label]="'SYSTEMS.TRIGGER_SEARCH' | translate"
                         [placeholder]="'SYSTEMS.TRIGGER_SEARCH' | translate"
                         class="rounded-none"
                     />

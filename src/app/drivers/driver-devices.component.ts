@@ -36,6 +36,7 @@ import { DriverStateService } from './driver-state.service';
                     </div>
                     <input
                         [(ngModel)]="filter"
+                        [attr.aria-label]="'MODULES.SEARCH' | translate"
                         [placeholder]="'MODULES.SEARCH' | translate"
                         class="rounded-none"
                     />

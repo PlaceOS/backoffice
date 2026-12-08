@@ -96,6 +96,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             }}</label>
                             <item-search-field
                                 name="playlists"
+                                inputId="playlists"
                                 [placeholder]="
                                     'SYSTEMS.PLAYLISTS_SEARCH' | translate
                                 "

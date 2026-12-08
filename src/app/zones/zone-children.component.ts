@@ -23,6 +23,7 @@ import { ZonesStateService } from './zones-state.service';
                     <input
                         [(ngModel)]="filter"
                         name="search-filter"
+                        [attr.aria-label]="'ZONES.SEARCH' | translate"
                         [placeholder]="'ZONES.SEARCH' | translate"
                     />
                 </app-form-field>

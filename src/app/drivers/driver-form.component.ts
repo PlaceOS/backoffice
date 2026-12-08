@@ -75,7 +75,7 @@ import {
                         'REPOS.SINGULAR' | translate
                     }}</label>
                     <item-search-field
-                        id="repos"
+                        inputId="repos"
                         role="group"
                         aria-labelledby="repos-label"
                         [placeholder]="'REPOS.SEARCH' | translate"
@@ -89,7 +89,7 @@ import {
                             'DRIVERS.BASE' | translate
                         }}</label>
                         <item-search-field
-                            id="driver"
+                            inputId="driver"
                             role="group"
                             aria-labelledby="driver-label"
                             [placeholder]="'DRIVERS.SEARCH' | translate"

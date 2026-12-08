@@ -330,7 +330,7 @@ import {
                                         'COMMON.EDGE_SEARCH' | translate
                                     "
                                     [query_fn]="edge_query_fn"
-                                    id="edge"
+                                    inputId="edge"
                                     role="group"
                                     aria-labelledby="edge-label"
                                     [formField]="form.edge"

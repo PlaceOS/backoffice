@@ -89,6 +89,7 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
                     <input
                         name="group-bulk-add-search"
                         [placeholder]="placeholder | translate"
+                        [attr.aria-label]="placeholder | translate"
                         [ngModel]="search()"
                         (ngModelChange)="search.set($event)"
                     />
