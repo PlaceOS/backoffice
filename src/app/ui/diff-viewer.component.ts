@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { AsyncHandler } from '../common/async-handler.class';
 import { loadMonaco } from '../common/monaco';
-import { BackofficeUsersService } from '../users/users.service';
+import { SettingsService } from '../common/settings.service';
 import { TranslatePipe } from './translate.pipe';
 
 @Component({
@@ -39,7 +39,7 @@ export class DiffViewerComponent
     extends AsyncHandler
     implements AfterViewInit, OnChanges
 {
-    private _users = inject(BackofficeUsersService);
+    private _settings = inject(SettingsService);
     private _destroy_ref = inject(DestroyRef);
     private _load_id = 0;
     public readonly load_error = signal(false);
@@ -89,7 +89,8 @@ export class DiffViewerComponent
             this._editor_el().nativeElement,
             {
                 fontFamily: `"Fira Code Variable", monospace`,
-                theme: !this._users.dark_mode ? 'vs' : 'vs-dark',
+                theme:
+                    this._settings.get('theme') === 'dark' ? 'vs-dark' : 'vs',
                 readOnly: true,
                 // Monaco watches the container size, so resizes need no rebuild
                 automaticLayout: true,

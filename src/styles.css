@@ -191,157 +191,6 @@
     --backdrop: rgb(16 8 32 / 0.5);
 }
 
-@media screen {
-    .print-only {
-        display: none !important;
-    }
-}
-
-@media print {
-    .screen-only {
-        display: none !important;
-    }
-    html,
-    body {
-        position: relative;
-        width: 21cm;
-        min-height: 29.7cm;
-    }
-}
-
-html,
-body {
-    height: 100%;
-    width: 100%;
-    padding: 0;
-    margin: 0;
-    font-size: var(--font-size);
-    background-image: linear-gradient(to right, #c62828 0%, #ef5350 100%);
-}
-
-body {
-    color: var(--base-content);
-    font-family: var(--font);
-}
-
-* {
-    user-select: none;
-    box-sizing: border-box;
-}
-
-.material-symbols,
-.material-symbols-outlined {
-    font-size: 1em;
-}
-
-span.highlight {
-    color: var(--primary);
-}
-
-.mono {
-    font-family: 'Fira Code Variable', monospace;
-}
-
-#placeos .markdown {
-    ol {
-        list-style-type: decimal;
-        margin-left: 1.5rem;
-    }
-    ul {
-        list-style-type: disc;
-        margin-bottom: 0.5rem;
-        margin-left: 2rem;
-        padding-right: 0.5rem;
-    }
-
-    li {
-        margin-bottom: 0.25rem;
-    }
-
-    p:not(:last-child) {
-        margin-bottom: 0.75rem;
-    }
-    p {
-        font-size: 0.875rem;
-    }
-    h1 {
-        font-size: 1.5rem;
-        margin-bottom: 1rem;
-        margin-top: 0.5rem;
-        font-weight: 600;
-        border-bottom: 1px solid var(--base-300);
-        padding-bottom: 0.5rem;
-    }
-    h2 {
-        font-size: 1.125rem;
-        margin-bottom: 0.5rem;
-        margin-top: 1rem;
-        font-weight: 600;
-        border-bottom: 1px solid var(--base-300);
-        padding-bottom: 0.25rem;
-    }
-    &.changelog h2 {
-        margin: 0 -0.5rem;
-        font-family: monospace;
-        padding: 0.5rem 1rem;
-        border-radius: 0.25rem;
-        background-color: var(--base-200);
-        font-weight: 400;
-    }
-    h3 {
-        font-size: 1.125rem;
-        margin-bottom: 0.5rem;
-        margin-top: 1rem;
-        font-weight: 500;
-        width: 100%;
-        border-bottom: 1px solid var(--base-300);
-    }
-
-    a {
-        color: var(--info);
-        text-decoration: underline;
-    }
-
-    pre {
-        white-space: pre;
-        overflow-x: auto;
-        padding: 0.75rem;
-        background: var(--base-200);
-        color: var(--base-content);
-        border-radius: 4px;
-        margin-bottom: 1rem;
-        font-size: 0.8em;
-    }
-
-    code {
-        font-family: 'Fira Code Variable', monospace;
-        white-space: inherit; /* ensures consistency */
-        font-size: 0.8em;
-    }
-}
-
-#placeos .selectable {
-    user-select: auto;
-    p,
-    li,
-    code,
-    pre,
-    div {
-        user-select: text;
-    }
-}
-
-.text-mono {
-    font-family: monospace;
-}
-
-.cdk-drag-preview {
-    background-color: var(--base-100);
-    border: none;
-    border-radius: 4px;
-    @apply shadow-sm;
-}
-
 html,
 body {
     height: 100%;
@@ -519,8 +368,24 @@ body {
 }
 
 * {
-    user-select: none;
     box-sizing: border-box;
+}
+
+/* Text in controls is not selected by a click or drag. Other text can be copied */
+:is(
+    button,
+    [btn],
+    [ripple],
+    [role='button'],
+    [role='tab'],
+    [role='option'],
+    [role='menuitem'],
+    app-option,
+    .chip,
+    icon,
+    app-icon
+) {
+    user-select: none;
 }
 
 .material-symbols,
@@ -604,11 +469,13 @@ span.highlight {
         color: var(--base-content);
         border-radius: 4px;
         margin-bottom: 1rem;
+        font-size: 0.8em;
     }
 
     code {
         font-family: 'Fira Code Variable', monospace;
         white-space: inherit; /* ensures consistency */
+        font-size: 0.8em;
     }
 }
 
@@ -665,8 +532,14 @@ hr {
     color: var(--base-300);
 }
 
-.theme-dark {
-    input {
+/*
+ * Scrollbars, native controls and the page canvas follow the theme. The
+ * theme is a class that the settings service puts on the body.
+ */
+:root {
+    color-scheme: light;
+
+    &:has(> body.theme-dark) {
         color-scheme: dark;
     }
 }
