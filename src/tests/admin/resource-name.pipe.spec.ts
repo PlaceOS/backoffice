@@ -16,24 +16,22 @@ it('gets the name in the owner organisation, and gives nothing when the lookup f
     );
     vi.mocked(zones.show).mockRejectedValue(new Error('Not found'));
 
-    const mod = {
-        resource_type: 'mod',
-        resource_id: 'mod-1',
-        organisation_id: 'org-1',
-    };
-    expect(await pipe.transform(mod)).toBe('Lobby display');
+    expect(await pipe.transform('mod-1', 'mod', 'org-1')).toBe('Lobby display');
     expect(modules.show).toHaveBeenCalledWith({
         id: 'mod-1',
         organisation_id: 'org-1',
     });
     // The request is shared
-    await pipe.transform(mod);
+    await pipe.transform('mod-1', 'mod', 'org-1');
     expect(modules.show).toHaveBeenCalledTimes(1);
 
-    const zone = {
-        resource_type: 'zone',
-        resource_id: 'zone-1',
-        organisation_id: null,
-    };
-    expect(await pipe.transform(zone)).toBe('');
+    expect(await pipe.transform('zone-1', 'zone', null)).toBe('');
+});
+
+it('gives the same empty name for a finding with no related resource', () => {
+    const pipe = new ResourceNamePipe();
+    // `async` subscribes again when it gets a new promise
+    expect(pipe.transform(null, null, null)).toBe(
+        pipe.transform(null, null, null),
+    );
 });

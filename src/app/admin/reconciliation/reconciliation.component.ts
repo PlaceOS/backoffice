@@ -293,8 +293,17 @@ function findingKey(item: ReconciliationFinding) {
                             <tbody data-testid="findings">
                                 @for (item of findings(); track key(item)) {
                                     @let name =
-                                        (item | resourceName | async) ||
-                                        item.resource_id;
+                                        (item.resource_id
+                                            | resourceName
+                                                : item.resource_type
+                                                : item.organisation_id
+                                            | async) || item.resource_id;
+                                    @let related_name =
+                                        (item.related_id
+                                            | resourceName
+                                                : item.related_type
+                                                : item.related_organisation_id
+                                            | async) || item.related_id;
                                     <tr class="border-base-200 border-t">
                                         <td class="py-2 pr-0 pl-4">
                                             <input
@@ -304,8 +313,8 @@ function findingKey(item: ReconciliationFinding) {
                                                     ', ' +
                                                     (reason_key(item.reason)
                                                         | translate) +
-                                                    (item.related_id
-                                                        ? ', ' + item.related_id
+                                                    (related_name
+                                                        ? ', ' + related_name
                                                         : '')
                                                 "
                                                 [disabled]="!can_plan(item)"
@@ -372,7 +381,21 @@ function findingKey(item: ReconciliationFinding) {
                                                                 | translate)
                                                     }}</span
                                                 >
-                                                {{ item.related_id }}
+                                                @if (
+                                                    route(
+                                                        item.related_type,
+                                                        item.related_id
+                                                    );
+                                                    as link
+                                                ) {
+                                                    <a
+                                                        class="underline"
+                                                        [routerLink]="link"
+                                                        >{{ related_name }}</a
+                                                    >
+                                                } @else {
+                                                    {{ related_name }}
+                                                }
                                             }
                                         </td>
                                     </tr>
