@@ -86,6 +86,10 @@ All notable changes to this project will be documented in this file.
 
 - Show the resource name as the link
 
+#### Systems
+
+- Edit named camera feeds in place of snapshot URLs
+
 #### Ui
 
 - Fold, pin and align table columns
