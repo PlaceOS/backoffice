@@ -216,7 +216,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     {{ 'SYSTEMS.PANEL_COUNT' | translate }}
                                 </label>
                                 <a-counter
-                                    id="ui-devices"
+                                    inputId="ui-devices"
                                     role="group"
                                     aria-labelledby="ui-devices-label"
                                     [formField]="form.installed_ui_devices"
@@ -238,7 +238,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     {{ 'SYSTEMS.CAPACITY' | translate }}
                                 </label>
                                 <a-counter
-                                    id="capacity"
+                                    inputId="capacity"
                                     role="group"
                                     aria-labelledby="capacity-label"
                                     [formField]="form.capacity"

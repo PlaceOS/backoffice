@@ -13,6 +13,9 @@ import { TooltipDirective } from './controls/tooltip.directive';
 import { ICON_SUBSET } from './icon-subset';
 import { SafePipe } from './pipes/safe.pipe';
 
+/** Controls whose name can come from an icon inside them */
+const CONTROL = 'button, a, [role="button"], [role="tab"], [role="option"]';
+
 /** Text of an element, leaving out the names of any icons inside it */
 function textWithoutIcons(element: HTMLElement) {
     const copy = element.cloneNode(true) as HTMLElement;
@@ -34,7 +37,7 @@ function textWithoutIcons(element: HTMLElement) {
                 <img
                     class="h-[1em] w-[1em]"
                     [src]="icon().src | safe: 'resource'"
-                    alt="icon"
+                    alt=""
                 />
             }
         </div>
@@ -83,13 +86,16 @@ export class IconComponent {
      * own text or label. For icon-only controls with a tooltip, use the
      * tooltip as the control's label. Outside a control, an icon with its
      * own tooltip (e.g. an info icon) becomes an image named by the tooltip.
+     * Other icons outside a control are decorative, so they are hidden.
      */
     private _labelControl() {
         const host = this._element.nativeElement;
-        const control = host.parentElement?.closest<HTMLElement>('button, a');
+        const control = host.parentElement?.closest<HTMLElement>(CONTROL);
         if (!control) {
             if (host.classList.contains('tooltip-trigger')) {
                 this._labelFromTooltip(host);
+            } else {
+                host.setAttribute('aria-hidden', 'true');
             }
             return;
         }

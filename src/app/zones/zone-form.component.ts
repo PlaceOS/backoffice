@@ -243,10 +243,13 @@ const TIMEZONE_OPTION_LIMIT = 50;
                     <div class="fieldset mb-4">
                         @if (form.count) {
                             <div class="field">
-                                <label for="count">{{
+                                <label for="count" id="count-label">{{
                                     'ZONES.COUNT' | translate
                                 }}</label>
                                 <a-counter
+                                    inputId="count"
+                                    role="group"
+                                    aria-labelledby="count-label"
                                     [formField]="form.count"
                                     [min]="0"
                                     [max]="999"
@@ -255,10 +258,13 @@ const TIMEZONE_OPTION_LIMIT = 50;
                         }
                         @if (form.capacity) {
                             <div class="field">
-                                <label for="capacity">
+                                <label for="capacity" id="capacity-label">
                                     {{ 'ZONES.CAPACITY' | translate }}
                                 </label>
                                 <a-counter
+                                    inputId="capacity"
+                                    role="group"
+                                    aria-labelledby="capacity-label"
                                     [formField]="form.capacity"
                                     [min]="0"
                                     [max]="999"

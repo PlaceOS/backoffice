@@ -44,6 +44,7 @@ import { TranslatePipe } from './translate.pipe';
                 }
                 <input
                     type="text"
+                    [id]="inputId()"
                     class="absolute inset-0 bg-transparent text-center opacity-0 outline-none focus:opacity-100"
                     [disabled]="disabled()"
                     [(ngModel)]="value"
@@ -84,6 +85,8 @@ export class CounterComponent implements ControlValueAccessor {
     public readonly max = input(999);
     /** Minimum amount for the counter */
     public readonly min = input(0);
+    /** `id` of the text input, for a `label[for]` */
+    public readonly inputId = input<string | null>(null);
     /** Custom function for rendering the counter value */
     public readonly render_fn = input<(v: number) => string>(undefined);
     public readonly disabled = signal(false);

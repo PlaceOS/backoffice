@@ -103,7 +103,7 @@ import {
                                     {{ 'TRIGGERS.DEBOUNCE_PERIOD' | translate }}
                                 </label>
                                 <a-counter
-                                    id="debounce-period"
+                                    inputId="debounce-period"
                                     role="group"
                                     aria-labelledby="debounce-period-label"
                                     [formField]="form.debounce_period"
