@@ -116,22 +116,30 @@ import { ModuleStateService } from './module-state.service';
                                 {{ edge_value.name }}
                             </a>
                             <div class="w-px flex-1"></div>
-                            <button
-                                icon
-                                customTooltip
-                                [hover]="true"
-                                [backdrop]="false"
-                                [content]="edge_desc_template"
-                                yPosition="top"
-                                xPosition="center"
-                            >
-                                @if (edge_value.description) {
+                            <!-- The hover panel is not read aloud, so the name holds the text -->
+                            @if (edge_value.description) {
+                                <button
+                                    icon
+                                    type="button"
+                                    customTooltip
+                                    [hover]="true"
+                                    [backdrop]="false"
+                                    [content]="edge_desc_template"
+                                    yPosition="top"
+                                    xPosition="center"
+                                    [attr.aria-label]="
+                                        ('COMMON.FIELD_DESCRIPTION'
+                                            | translate) +
+                                        ': ' +
+                                        edge_value.description
+                                    "
+                                >
                                     <icon
                                         class="border-base-200 rounded-full border"
                                         >info</icon
                                     >
-                                }
-                            </button>
+                                </button>
+                            }
                         </div>
                         <ng-template #edge_desc_template>
                             <div
