@@ -29,6 +29,7 @@ export interface System {
     zones: string[];
     modules: string[];
     version: number;
+    camera_feeds?: { name: string; url: string }[];
 }
 
 export interface Module {
