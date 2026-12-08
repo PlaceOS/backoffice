@@ -16,7 +16,7 @@ import {
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { AsyncHandler } from '../../common/async-handler.class';
 import { readError } from '../../common/errors';
-import { getInvalidSignalFields } from '../../common/forms';
+import { reportInvalidForm } from '../../common/forms';
 import { HotkeysService } from '../../common/hotkeys.service';
 import { i18n } from '../../common/locale.service';
 import { notifyError, notifySuccess } from '../../common/notifications';
@@ -67,7 +67,8 @@ export interface SignagePluginModalData {
                                 form.name().invalid() && form.name().touched()
                             "
                         >
-                            {{ 'COMMON.FIELD_NAME' | translate }}<span>*</span>
+                            {{ 'COMMON.FIELD_NAME' | translate
+                            }}<span aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <input
@@ -102,7 +103,11 @@ export interface SignagePluginModalData {
                             {{ 'ADMIN.SIGNAGE_PLUGINS_FIELD_TYPE' | translate }}
                         </label>
                         <app-form-field>
-                            <app-select id="plugin-type" aria-labelledby="plugin-type-label" [formField]="form.plugin_type">
+                            <app-select
+                                id="plugin-type"
+                                aria-labelledby="plugin-type-label"
+                                [formField]="form.plugin_type"
+                            >
                                 <app-option value="plugin">
                                     {{
                                         'ADMIN.SIGNAGE_PLUGINS_TYPE_PLUGIN'
@@ -126,7 +131,7 @@ export interface SignagePluginModalData {
                             "
                         >
                             {{ 'ADMIN.SIGNAGE_PLUGINS_FIELD_URI' | translate
-                            }}<span>*</span>
+                            }}<span aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <input
@@ -394,11 +399,7 @@ export class SignagePluginModalComponent
             }
         });
         if (this.form().invalid()) {
-            return notifyError(
-                i18n('COMMON.INVALID_FIELDS', {
-                    field_list: getInvalidSignalFields(this.form).join(', '),
-                }),
-            );
+            return reportInvalidForm(this.form);
         }
     }
 

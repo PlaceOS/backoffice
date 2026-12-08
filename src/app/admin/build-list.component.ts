@@ -209,9 +209,9 @@ function cancelBuildJob(job: string) {
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex flex-wrap items-center gap-2 px-4">
-                <div class="flex-1 text-2xl">
+                <h2 class="flex-1 text-2xl">
                     {{ 'ADMIN.BUILD_LIST_HEADER' | translate }}
-                </div>
+                </h2>
                 <app-form-field class="no-subscript w-80 max-w-full">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">search</icon>

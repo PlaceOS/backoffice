@@ -50,7 +50,7 @@ import {
                                     "
                                 >
                                     {{ 'COMMON.FIELD_NAME' | translate
-                                    }}<span>*</span>:
+                                    }}<span aria-hidden="true">*</span>:
                                 </label>
                                 <app-form-field>
                                     <input
@@ -115,6 +115,8 @@ import {
                                 <input
                                     id="redirect-uri"
                                     placeholder="Redirect URI e.g. http://localhost:4200/oauth-resp.html"
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.redirect_uri"
                                 />
                                 <div error>

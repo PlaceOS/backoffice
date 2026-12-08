@@ -52,6 +52,9 @@ import {
                         <input
                             name="ad-group-id"
                             [placeholder]="'GROUPS.AD_GROUP_ID' | translate"
+                            [attr.aria-label]="'GROUPS.AD_GROUP_ID' | translate"
+                            spellcheck="false"
+                            autocapitalize="none"
                             [(ngModel)]="new_id"
                             (keydown.enter)="addManual()"
                         />
@@ -60,6 +63,9 @@ import {
                         <input
                             name="ad-group-name"
                             [placeholder]="'GROUPS.AD_GROUP_NAME' | translate"
+                            [attr.aria-label]="
+                                'GROUPS.AD_GROUP_NAME' | translate
+                            "
                             [(ngModel)]="new_name"
                             (keydown.enter)="addManual()"
                         />

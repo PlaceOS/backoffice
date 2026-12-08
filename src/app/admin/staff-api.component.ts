@@ -41,9 +41,9 @@ export interface PlaceTenant extends TenantResponder {
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <div class="text-2xl">
+                <h2 class="text-2xl">
                     {{ 'ADMIN.TENANTS_HEADER' | translate }}
-                </div>
+                </h2>
                 <div class="flex items-center space-x-2">
                     <admin-domain-select
                         key="staff-api"
@@ -145,7 +145,9 @@ export interface PlaceTenant extends TenantResponder {
                         'ADMIN.TENANTS_EDIT_BOOKING_LIMITS' | translate
                     "
                     [attr.aria-label]="
-                        'ADMIN.TENANTS_EDIT_BOOKING_LIMITS' | translate
+                        ('ADMIN.TENANTS_EDIT_BOOKING_LIMITS' | translate) +
+                        ': ' +
+                        row.name
                     "
                     (click)="editLimits(row)"
                 >
@@ -156,7 +158,9 @@ export interface PlaceTenant extends TenantResponder {
                     default
                     ripple
                     [appTooltip]="'ADMIN.TENANTS_EDIT' | translate"
-                    [attr.aria-label]="'ADMIN.TENANTS_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.TENANTS_EDIT' | translate) + ': ' + row.name
+                    "
                     (click)="editTenant(row)"
                 >
                     <icon>edit</icon>
@@ -167,7 +171,9 @@ export interface PlaceTenant extends TenantResponder {
                     error
                     ripple
                     [appTooltip]="'ADMIN.TENANTS_REMOVE' | translate"
-                    [attr.aria-label]="'ADMIN.TENANTS_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.TENANTS_REMOVE' | translate) + ': ' + row.name
+                    "
                     (click)="removeTenant(row)"
                 >
                     <icon>delete</icon>

@@ -67,15 +67,11 @@ function isModule(item: unknown): item is Module {
                 <input
                     name="item-search"
                     #input
+                    [id]="inputId()"
                     [(ngModel)]="search_str"
                     [disabled]="is_disabled()"
-                    [placeholder]="
-                        placeholder()
-                            ? placeholder()
-                            : 'Search' +
-                              (label() ? ' for ' + label() : '') +
-                              '...'
-                    "
+                    [placeholder]="placeholder_text()"
+                    [attr.aria-label]="inputId() ? null : placeholder_text()"
                     [appAutocomplete]="display_list() ? undefined : auto"
                     (focus)="search_str.set(''); opened.set(true)"
                     (blur)="markTouched(); resetSearchString()"
@@ -216,6 +212,13 @@ export class ItemSearchFieldComponent<T extends SearchItem>
     public readonly label = input<string>(undefined);
     /** Placeholder to display on the form input */
     public readonly placeholder = input<string>(undefined);
+    /** `id` of the text input, for a `label[for]`. Without it the placeholder names the input */
+    public readonly inputId = input<string | null>(null);
+    public readonly placeholder_text = computed(
+        () =>
+            this.placeholder() ||
+            `Search${this.label() ? ` for ${this.label()}` : ''}...`,
+    );
     /** Limit available options to these */
     public readonly options = input<readonly T[]>(undefined);
     /** Whether the form field should be disabled */

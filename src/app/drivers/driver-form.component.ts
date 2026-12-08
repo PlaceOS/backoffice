@@ -75,7 +75,7 @@ import {
                         'REPOS.SINGULAR' | translate
                     }}</label>
                     <item-search-field
-                        id="repos"
+                        inputId="repos"
                         role="group"
                         aria-labelledby="repos-label"
                         [placeholder]="'REPOS.SEARCH' | translate"
@@ -89,7 +89,7 @@ import {
                             'DRIVERS.BASE' | translate
                         }}</label>
                         <item-search-field
-                            id="driver"
+                            inputId="driver"
                             role="group"
                             aria-labelledby="driver-label"
                             [placeholder]="'DRIVERS.SEARCH' | translate"
@@ -134,7 +134,7 @@ import {
                             [class.error]="fieldInvalid('name')"
                         >
                             {{ 'COMMON.FIELD_NAME' | translate }}
-                            <span required>*</span>
+                            <span required aria-hidden="true">*</span>
                         </label>
                         <app-form-field>
                             <input
@@ -176,7 +176,7 @@ import {
                                     [class.error]="fieldInvalid('module_name')"
                                 >
                                     {{ 'DRIVERS.MODULE_NAME' | translate }}
-                                    <span required>*</span>
+                                    <span required aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -184,6 +184,8 @@ import {
                                             'DRIVERS.MODULE_NAME' | translate
                                         "
                                         id="module-name"
+                                        spellcheck="false"
+                                        autocapitalize="none"
                                         [formField]="form.module_name"
                                     />
                                     <div error>
@@ -219,6 +221,8 @@ import {
                                     'DRIVERS.DEFAULT_URI' | translate
                                 "
                                 id="default-uri"
+                                spellcheck="false"
+                                autocapitalize="none"
                                 [formField]="form.default_uri"
                             />
                             <div error>

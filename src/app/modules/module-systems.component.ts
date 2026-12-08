@@ -23,6 +23,7 @@ import { ModuleStateService } from './module-state.service';
                     </div>
                     <input
                         [(ngModel)]="filter"
+                        [attr.aria-label]="'SYSTEMS.SEARCH' | translate"
                         [placeholder]="'SYSTEMS.SEARCH' | translate"
                         class="rounded-none"
                     />

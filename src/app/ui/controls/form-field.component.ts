@@ -23,7 +23,8 @@ const CONTROL = 'input:not(.chip-edit), textarea, app-select';
  *
  * The error state comes from a `[formField]` control, or from the
  * `ng-touched` and `ng-invalid` classes that `ngModel` adds.
- * The control is described by the error or hint that shows.
+ * The control is described by the error or hint that shows, and has
+ * `aria-invalid` while the error shows.
  * Add the `no-subscript` class to remove the space for errors and hints.
  * The styles are in `styles.css` so that utility classes can change them.
  */
@@ -65,13 +66,21 @@ export class FormFieldComponent {
     /**
      * Add the error and hint area to the control's `aria-describedby`. Screen
      * readers skip the error or hint that is hidden, so only the one that
-     * shows is read. Other ids on the control are kept.
+     * shows is read. Other ids on the control are kept. Also set
+     * `aria-invalid` on the control while the error shows.
      */
     private _describeControl() {
-        const control = this._element.nativeElement
+        const host = this._element.nativeElement;
+        const control = host
             .querySelector('.field-box')
             ?.querySelector(CONTROL);
         if (!control) return;
+        // The same check as the error styles in `styles.css`
+        const invalid = host.matches(
+            '.field-invalid, :has(.ng-invalid.ng-touched)',
+        );
+        if (invalid) control.setAttribute('aria-invalid', 'true');
+        else control.removeAttribute('aria-invalid');
         const ids = (control.getAttribute('aria-describedby') || '')
             .split(/\s+/)
             .filter(Boolean);

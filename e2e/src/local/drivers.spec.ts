@@ -189,7 +189,7 @@ test.describe('Drivers on the local backend', () => {
         await drivers.gotoItem(driver.id);
         await drivers.openEditModal();
         const name_field = drivers.dialog.getByRole('textbox', {
-            name: 'Name *',
+            name: 'Name',
             exact: true,
         });
         await expect(name_field).toHaveValue(driver.name);

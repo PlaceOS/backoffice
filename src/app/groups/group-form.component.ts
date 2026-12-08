@@ -56,7 +56,8 @@ import {
                             form.name().invalid() && form.name().touched()
                         "
                     >
-                        {{ 'COMMON.FIELD_NAME' | translate }}<span>*</span>
+                        {{ 'COMMON.FIELD_NAME' | translate
+                        }}<span aria-hidden="true">*</span>
                     </label>
                     <app-form-field>
                         <input
@@ -89,7 +90,7 @@ import {
                             'GROUPS.PARENT_ID' | translate
                         }}</label>
                         <item-search-field
-                            id="group-parent"
+                            inputId="group-parent"
                             role="group"
                             aria-labelledby="group-parent-label"
                             [placeholder]="'GROUPS.PARENT_SEARCH' | translate"

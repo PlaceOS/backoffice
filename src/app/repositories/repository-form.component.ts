@@ -72,7 +72,7 @@ interface RepositoryCommit extends Partial<GitRepositoryCommit> {
                                 "
                             >
                                 {{ 'COMMON.FIELD_NAME' | translate
-                                }}<span>*</span>
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <input
@@ -124,7 +124,7 @@ interface RepositoryCommit extends Partial<GitRepositoryCommit> {
                                     "
                                 >
                                     {{ 'REPOS.FOLDER_NAME' | translate
-                                    }}<span>*</span>
+                                    }}<span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -132,6 +132,8 @@ interface RepositoryCommit extends Partial<GitRepositoryCommit> {
                                             'REPOS.FOLDER_NAME' | translate
                                         "
                                         id="folder-name"
+                                        spellcheck="false"
+                                        autocapitalize="none"
                                         [formField]="form.folder_name"
                                     />
                                     <div error>
@@ -152,12 +154,15 @@ interface RepositoryCommit extends Partial<GitRepositoryCommit> {
                                     form.uri().invalid() && form.uri().touched()
                                 "
                             >
-                                {{ 'REPOS.URI' | translate }}<span>*</span>
+                                {{ 'REPOS.URI' | translate
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <input
                                     [placeholder]="'REPOS.URI' | translate"
                                     id="uri"
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.uri"
                                     (blur)="markCredentialsBlur()"
                                 />
@@ -231,12 +236,14 @@ interface RepositoryCommit extends Partial<GitRepositoryCommit> {
                                     form.branch().touched()
                                 "
                             >
-                                {{ 'REPOS.BRANCH' | translate }}<span>*</span>
+                                {{ 'REPOS.BRANCH' | translate
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <app-select
                                     id="branch"
                                     aria-labelledby="branch-label"
+                                    aria-required="true"
                                     [formField]="form.branch"
                                     [placeholder]="'Select Branch'"
                                     (openedChange)="setBranchOpen($event)"

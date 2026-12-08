@@ -1,9 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { type Application } from '@placeos/ts-client';
 
-import { copyToClipboard } from '../common/general';
+import { copyText } from '../common/clipboard';
 import { i18n } from '../common/locale.service';
-import { notifySuccess } from '../common/notifications';
 import { HashMap } from '../common/types';
 import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
@@ -227,8 +226,7 @@ export class DomainApplicationsComponent {
 
     public copySecret(item: Application) {
         this.setShowSecret(item.id, false);
-        copyToClipboard(item.secret);
-        notifySuccess(i18n('DOMAINS.COPIED_SECRET'));
+        void copyText(item.secret, i18n('DOMAINS.COPIED_SECRET'));
     }
 
     public setShowSecret(id: number, value: boolean): void {

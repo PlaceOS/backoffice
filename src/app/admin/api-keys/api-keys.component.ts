@@ -1,5 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
-
 import {
     Component,
     ElementRef,
@@ -8,8 +6,8 @@ import {
     inject,
     viewChild,
 } from '@angular/core';
+import { copyText } from '../../common/clipboard';
 import { i18n } from '../../common/locale.service';
-import { notifySuccess } from '../../common/notifications';
 import { IconComponent } from '../../ui/icon.component';
 import { DateFromPipe } from '../../ui/pipes/date-from.pipe';
 import { SimpleTableComponent } from '../../ui/simple-table.component';
@@ -24,7 +22,11 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <h2 #heading tabindex="-1" class="text-2xl outline-none">
+                <h2
+                    #heading
+                    tabindex="-1"
+                    class="text-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                >
                     {{ 'ADMIN.APP_KEYS_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">
@@ -234,6 +236,9 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     default
                     ripple
                     [appTooltip]="'COMMON.EDIT' | translate"
+                    [attr.aria-label]="
+                        ('COMMON.EDIT' | translate) + ': ' + row.name
+                    "
                     (click)="editKey(row)"
                 >
                     <icon>edit</icon>
@@ -244,6 +249,9 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     error
                     ripple
                     [appTooltip]="'ADMIN.APP_KEYS_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.APP_KEYS_REMOVE' | translate) + ': ' + row.name
+                    "
                     (click)="deleteKey(row)"
                 >
                     <icon>delete</icon>
@@ -264,7 +272,6 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
 })
 export class AdminAPIKeysComponent implements OnInit {
     private _service = inject(APIKeyService);
-    private _clipboard = inject(Clipboard);
 
     public readonly domain = this._service.active_domain;
     public readonly key_list = this._service.available_keys;
@@ -310,7 +317,6 @@ export class AdminAPIKeysComponent implements OnInit {
     public async copyKey() {
         const key = this.last_key();
         if (!key?.x_api_key) return;
-        this._clipboard.copy(key.x_api_key);
-        notifySuccess(i18n('ADMIN.APP_KEYS_COPIED'));
+        await copyText(key.x_api_key, i18n('ADMIN.APP_KEYS_COPIED'));
     }
 }

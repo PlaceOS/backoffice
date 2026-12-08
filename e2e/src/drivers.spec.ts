@@ -156,7 +156,7 @@ test.describe('Drivers', () => {
             await drivers.openEditModal();
 
             const name = drivers.dialog.getByRole('textbox', {
-                name: 'Name *',
+                name: 'Name',
                 exact: true,
             });
             await expect(name).toHaveValue('ACA Device Probe');

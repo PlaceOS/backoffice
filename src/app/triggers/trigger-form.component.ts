@@ -49,7 +49,7 @@ import {
                                 "
                             >
                                 {{ 'COMMON.FIELD_NAME' | translate
-                                }}<span>*</span>
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <input
@@ -103,7 +103,7 @@ import {
                                     {{ 'TRIGGERS.DEBOUNCE_PERIOD' | translate }}
                                 </label>
                                 <a-counter
-                                    id="debounce-period"
+                                    inputId="debounce-period"
                                     role="group"
                                     aria-labelledby="debounce-period-label"
                                     [formField]="form.debounce_period"

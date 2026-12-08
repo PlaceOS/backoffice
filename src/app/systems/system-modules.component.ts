@@ -340,7 +340,11 @@ import { SystemStateService } from './system-state.service';
                             default
                             ripple
                             (click)="editModule(row)"
-                            [attr.aria-label]="'COMMON.EDIT' | translate"
+                            [attr.aria-label]="
+                                ('COMMON.EDIT' | translate) +
+                                ': ' +
+                                (row.driver?.name || row.name)
+                            "
                         >
                             <icon>edit</icon>
                         </button>
@@ -353,7 +357,9 @@ import { SystemStateService } from './system-state.service';
                             (cdkMenuOpened)="menu_item.set(row)"
                             [cdkMenuPosition]="menu_positions"
                             [attr.aria-label]="
-                                'COMMON.MORE_ACTIONS' | translate
+                                ('COMMON.MORE_ACTIONS' | translate) +
+                                ': ' +
+                                (row.driver?.name || row.name)
                             "
                         >
                             <icon>more_vert</icon>

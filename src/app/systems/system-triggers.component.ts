@@ -1,6 +1,6 @@
 import { Component, computed, inject, model } from '@angular/core';
-import { copyToClipboard, unique } from '../common/general';
-import { notifySuccess } from '../common/notifications';
+import { copyText } from '../common/clipboard';
+import { unique } from '../common/general';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -37,6 +37,7 @@ export interface TriggerInstanceState {
                     </div>
                     <input
                         [(ngModel)]="filter"
+                        [attr.aria-label]="'SYSTEMS.TRIGGER_SEARCH' | translate"
                         [placeholder]="'SYSTEMS.TRIGGER_SEARCH' | translate"
                         class="rounded-none"
                     />
@@ -164,6 +165,11 @@ export interface TriggerInstanceState {
                             default
                             ripple
                             [appTooltip]="'SYSTEMS.COPY_WEBHOOK' | translate"
+                            [attr.aria-label]="
+                                ('SYSTEMS.COPY_WEBHOOK' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="copyWebhookURL(row)"
                         >
                             <icon>link</icon>
@@ -173,6 +179,11 @@ export interface TriggerInstanceState {
                             default
                             ripple
                             [appTooltip]="'SYSTEMS.TRIGGER_EDIT' | translate"
+                            [attr.aria-label]="
+                                ('SYSTEMS.TRIGGER_EDIT' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="editTrigger(row)"
                         >
                             <icon>edit</icon>
@@ -183,6 +194,11 @@ export interface TriggerInstanceState {
                             error
                             ripple
                             [appTooltip]="'SYSTEMS.TRIGGER_REMOVE' | translate"
+                            [attr.aria-label]="
+                                ('SYSTEMS.TRIGGER_REMOVE' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="deleteTrigger(row)"
                         >
                             <icon>delete</icon>
@@ -244,10 +260,10 @@ export class SystemTriggersComponent {
     });
 
     public readonly copyWebhookURL = (t) => {
-        copyToClipboard(
+        void copyText(
             `${location.origin}/api/engine/v2/webhook/${t.id}/notify?secret=${t.webhook_secret}`,
+            i18n('SYSTEMS.COPIED_WEBHOOK'),
         );
-        notifySuccess(i18n('SYSTEMS.COPIED_WEBHOOK'));
     };
     // The service reloads the trigger list after each change
     public readonly editTrigger = (t) => this._service.editTrigger(t);

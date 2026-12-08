@@ -51,7 +51,7 @@ import {
                                 "
                             >
                                 {{ 'COMMON.FIELD_NAME' | translate
-                                }}<span>*</span>
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <input
@@ -96,7 +96,7 @@ import {
                                 "
                             >
                                 {{ 'ADMIN.BROKERS_FIELD_HOST' | translate
-                                }}<span>*</span>
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <input
@@ -126,7 +126,7 @@ import {
                                     "
                                 >
                                     {{ 'ADMIN.BROKERS_FIELD_PORT' | translate }}
-                                    <span>*</span>
+                                    <span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -195,7 +195,7 @@ import {
                                         {{
                                             'ADMIN.BROKERS_USERNAME' | translate
                                         }}
-                                        <span>*</span>
+                                        <span aria-hidden="true">*</span>
                                     </label>
                                     <app-form-field>
                                         <input
@@ -243,23 +243,26 @@ import {
                                             "
                                             [formField]="form.password"
                                         />
-                                        <icon
+                                        <button
+                                            icon
                                             suffix
-                                            (mousedown)="
-                                                show_password.set(true)
+                                            type="button"
+                                            [attr.aria-label]="
+                                                'COMMON.PASSWORD_TOGGLE'
+                                                    | translate
                                             "
-                                            (window:mouseup)="
-                                                show_password.set(false)
+                                            [attr.aria-pressed]="
+                                                show_password()
                                             "
-                                            (touchstart)="
-                                                show_password.set(true)
-                                            "
-                                            (window:touchend)="
-                                                show_password.set(false)
+                                            (click)="
+                                                show_password.set(
+                                                    !show_password()
+                                                );
+                                                $event.stopPropagation()
                                             "
                                         >
-                                            visibility
-                                        </icon>
+                                            <icon>visibility</icon>
+                                        </button>
                                         <div error>
                                             {{
                                                 'ADMIN.BROKERS_PASSWORD_REQUIRED'

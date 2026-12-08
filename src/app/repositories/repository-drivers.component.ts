@@ -72,6 +72,9 @@ import { RepositoriesStateService } from './repositories-state.service';
                         default
                         ripple
                         [appTooltip]="'DRIVERS.NEW' | translate"
+                        [attr.aria-label]="
+                            ('DRIVERS.NEW' | translate) + ': ' + row
+                        "
                         appTooltipPosition="left"
                         (click)="newDriver(row)"
                     >

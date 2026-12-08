@@ -50,11 +50,10 @@ import { SystemStateService } from './system-state.service';
                     btn
                     ripple
                     class="inverse flex-1"
+                    type="button"
                     [disabled]="!has_changes()"
-                    (mousedown)="show_original = true"
-                    (touchstart)="show_original = true"
-                    (window:mouseup)="show_original = false"
-                    (window:touchend)="show_original = false"
+                    [attr.aria-pressed]="viewing_original()"
+                    (click)="show_original.set(!show_original())"
                 >
                     {{ 'SYSTEMS.VIEW_ORIGINAL' | translate }}
                 </button>
@@ -90,7 +89,7 @@ import { SystemStateService } from './system-state.service';
                 />
                 <simple-table
                     class="block text-sm"
-                    [data]="show_original ? original_zones() : zones()"
+                    [data]="viewing_original() ? original_zones() : zones()"
                     [columns]="[
                         {
                             key: 'name',
@@ -115,8 +114,8 @@ import { SystemStateService } from './system-state.service';
                             show: zones().length > 1,
                         },
                     ]"
-                    [color]="show_original ? {} : changed_colours()"
-                    [can_reorder]="true"
+                    [color]="viewing_original() ? {} : changed_colours()"
+                    [can_reorder]="!viewing_original()"
                     (ondrop)="reorder($event)"
                     empty_message="No zones for selected system"
                 />
@@ -158,6 +157,11 @@ import { SystemStateService } from './system-state.service';
                             error
                             ripple
                             [appTooltip]="'SYSTEMS.ZONE_REMOVE' | translate"
+                            [attr.aria-label]="
+                                ('SYSTEMS.ZONE_REMOVE' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="removeZone(row)"
                         >
                             <icon>delete</icon>
@@ -195,7 +199,8 @@ export class SystemZonesComponent {
 
     public readonly order_changed = signal(false);
 
-    public show_original = false;
+    /** Whether the user chose to see the saved zones, not the changes */
+    public readonly show_original = signal(false);
 
     public readonly original_zones = this._service.zones;
 
@@ -257,6 +262,11 @@ export class SystemZonesComponent {
         () => this.pending_zones().length > 0 || this.order_changed(),
     );
 
+    /** Whether the table shows the saved zones. Ends when no changes are left */
+    public readonly viewing_original = computed(
+        () => this.show_original() && this.has_changes(),
+    );
+
     /** Query function for zones */
     public readonly query_fn = (_: string, signal?: AbortSignal) =>
         queryZones({ q: _ }, { signal }).then((resp) => resp.data);
@@ -298,6 +308,7 @@ export class SystemZonesComponent {
     }
 
     public clearChanges() {
+        this.show_original.set(false);
         this.order_changed.set(false);
         this.changed = {};
         this.zone_order.set([]);

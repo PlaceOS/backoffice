@@ -36,6 +36,7 @@ import { DriverStateService } from './driver-state.service';
                     </div>
                     <input
                         [(ngModel)]="filter"
+                        [attr.aria-label]="'MODULES.SEARCH' | translate"
                         [placeholder]="'MODULES.SEARCH' | translate"
                         class="rounded-none"
                     />
@@ -121,6 +122,11 @@ import { DriverStateService } from './driver-state.service';
                             default
                             ripple
                             [appTooltip]="'DRIVERS.VIEW_SYSTEMS' | translate"
+                            [attr.aria-label]="
+                                ('DRIVERS.VIEW_SYSTEMS' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             customTooltip
                             [content]="content"
                             (click)="loadSystems(row)"
@@ -133,6 +139,9 @@ import { DriverStateService } from './driver-state.service';
                             error
                             ripple
                             [appTooltip]="'MODULES.DELETE' | translate"
+                            [attr.aria-label]="
+                                ('MODULES.DELETE' | translate) + ': ' + row.name
+                            "
                             (click)="removeModule(row)"
                         >
                             <icon>delete</icon>

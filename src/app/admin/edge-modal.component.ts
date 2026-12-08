@@ -1,3 +1,4 @@
+import { reportInvalidForm } from '../common/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
@@ -27,7 +28,7 @@ export interface EdgeModalData {
             <form (submit)="$event.preventDefault()">
                 <div class="flex flex-1 flex-col">
                     <label for="edge-name">
-                        {{ 'COMMON.FIELD_NAME' | translate }}<span>*</span>
+                        {{ 'COMMON.FIELD_NAME' | translate }}<span aria-hidden="true">*</span>
                     </label>
                     <app-form-field>
                         <input
@@ -104,7 +105,7 @@ export class EdgeModalComponent implements OnInit {
 
     public async save() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return;
+        if (this.form().invalid()) return reportInvalidForm(this.form);
         this.loading.set('Saving edge node...');
         const edge = { ...this.edge, ...this.formModel() };
         const method = edge.id

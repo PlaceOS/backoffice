@@ -312,13 +312,13 @@ test.describe('Admin on the local backend', () => {
             await page.getByRole('button', { name: 'Add MQTT Broker' }).click();
             await waitForModal(admin.dialog);
             await admin.dialog
-                .getByRole('textbox', { name: 'Name*' })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill(name);
             await admin.dialog
-                .getByRole('textbox', { name: 'Host*' })
+                .getByRole('textbox', { name: 'Host' })
                 .fill('mqtt.e2e.example');
             await admin.dialog
-                .getByRole('textbox', { name: 'Username *' })
+                .getByRole('textbox', { name: 'Username' })
                 .fill('placeos');
             await admin.dialog
                 .getByRole('textbox', { name: 'Password' })
@@ -366,7 +366,7 @@ test.describe('Admin on the local backend', () => {
             await row.getByRole('button', { name: 'Edit MQTT Broker' }).click();
             await waitForModal(admin.dialog);
             await admin.dialog
-                .getByRole('textbox', { name: 'Host*' })
+                .getByRole('textbox', { name: 'Host' })
                 .fill('new.e2e.example');
             await admin.saveButton.click();
             await expect(admin.dialog).toBeHidden();

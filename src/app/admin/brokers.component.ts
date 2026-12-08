@@ -22,9 +22,9 @@ import { BrokerFormComponent } from './broker-form.component';
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <div class="text-2xl">
+                <h2 class="text-2xl">
                     {{ 'ADMIN.BROKERS_HEADER' | translate }}
-                </div>
+                </h2>
                 <div class="flex items-center space-x-2">
                     <button
                         icon
@@ -155,7 +155,9 @@ import { BrokerFormComponent } from './broker-form.component';
                     default
                     ripple
                     [appTooltip]="'ADMIN.BROKERS_EDIT' | translate"
-                    [attr.aria-label]="'ADMIN.BROKERS_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.BROKERS_EDIT' | translate) + ': ' + row.name
+                    "
                     (click)="editBroker(row)"
                 >
                     <icon>edit</icon>
@@ -166,6 +168,9 @@ import { BrokerFormComponent } from './broker-form.component';
                     error
                     ripple
                     [appTooltip]="'ADMIN.BROKERS_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.BROKERS_REMOVE' | translate) + ': ' + row.name
+                    "
                     (click)="deleteBroker(row)"
                 >
                     <icon>delete</icon>

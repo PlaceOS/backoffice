@@ -28,9 +28,9 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <div class="text-2xl">
+                <h2 class="text-2xl">
                     {{ 'ADMIN.SIGNAGE_PLUGINS_HEADER' | translate }}
-                </div>
+                </h2>
                 <div class="flex items-center space-x-2">
                     <button
                         icon
@@ -163,6 +163,11 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                     default
                     ripple
                     [appTooltip]="'ADMIN.SIGNAGE_PLUGINS_TEST' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.SIGNAGE_PLUGINS_TEST' | translate) +
+                        ': ' +
+                        row.name
+                    "
                     (click)="testPlugin(row)"
                 >
                     <icon>play_circle</icon>
@@ -172,6 +177,11 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                     default
                     ripple
                     [appTooltip]="'ADMIN.SIGNAGE_PLUGINS_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.SIGNAGE_PLUGINS_EDIT' | translate) +
+                        ': ' +
+                        row.name
+                    "
                     (click)="editPlugin(row)"
                 >
                     <icon>edit</icon>
@@ -182,6 +192,11 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                     error
                     ripple
                     [appTooltip]="'ADMIN.SIGNAGE_PLUGINS_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.SIGNAGE_PLUGINS_REMOVE' | translate) +
+                        ': ' +
+                        row.name
+                    "
                     (click)="deletePlugin(row)"
                 >
                     <icon>delete</icon>

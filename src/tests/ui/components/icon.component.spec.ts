@@ -150,6 +150,28 @@ describe('IconComponent', () => {
         });
     });
 
+    describe('outside controls', () => {
+        @Component({
+            imports: [IconComponent, TooltipDirective],
+            template: `
+                <p><icon>done</icon> Saved</p>
+                <icon appTooltip="Details">info</icon>
+            `,
+        })
+        class TestOutsideComponent {}
+
+        it('hides decorative icons and names icons with a tooltip', async () => {
+            const host = TestBed.createComponent(TestOutsideComponent);
+            await host.whenStable();
+            const [decorative, info] =
+                host.nativeElement.querySelectorAll('icon');
+            expect(decorative.getAttribute('aria-hidden')).toBe('true');
+            expect(info.hasAttribute('aria-hidden')).toBe(false);
+            expect(info.getAttribute('role')).toBe('img');
+            expect(info.getAttribute('aria-label')).toBe('Details');
+        });
+    });
+
     describe('subset font', () => {
         @Component({
             imports: [IconComponent],

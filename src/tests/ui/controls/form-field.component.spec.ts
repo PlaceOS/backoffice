@@ -72,15 +72,18 @@ describe('FormFieldComponent', () => {
             fixture.nativeElement.querySelector('app-form-field');
         const input: HTMLInputElement = field.querySelector('input');
         expect(field.classList).not.toContain('field-invalid');
+        expect(input.hasAttribute('aria-invalid')).toBe(false);
 
         input.dispatchEvent(new Event('blur'));
         await fixture.whenStable();
         expect(field.classList).toContain('field-invalid');
+        expect(input.getAttribute('aria-invalid')).toBe('true');
 
         input.value = 'Ada';
         input.dispatchEvent(new Event('input'));
         await fixture.whenStable();
         expect(field.classList).not.toContain('field-invalid');
+        expect(input.hasAttribute('aria-invalid')).toBe(false);
     });
 
     it('describes the chip text input, not an inline chip editor', async () => {

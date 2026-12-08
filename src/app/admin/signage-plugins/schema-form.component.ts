@@ -115,7 +115,7 @@ export function buildFormFromFields(
                                 >
                                     {{ field.label }}
                                     @if (field.required && enforce_required()) {
-                                        <span>*</span>
+                                        <span aria-hidden="true">*</span>
                                     }
                                 </label>
                                 @if (field.description) {
@@ -129,6 +129,11 @@ export function buildFormFromFields(
                                 <app-form-field class="no-subscript w-full">
                                     <app-select
                                         [id]="fieldId($index)"
+                                        [attr.aria-required]="
+                                            (field.required &&
+                                                enforce_required()) ||
+                                            null
+                                        "
                                         [attr.aria-labelledby]="
                                             fieldId($index, 'label')
                                         "
@@ -166,7 +171,7 @@ export function buildFormFromFields(
                                 >
                                     {{ field.label }}
                                     @if (field.required && enforce_required()) {
-                                        <span>*</span>
+                                        <span aria-hidden="true">*</span>
                                     }
                                 </label>
                                 @if (field.description) {
@@ -181,6 +186,11 @@ export function buildFormFromFields(
                                     <input
                                         type="number"
                                         [id]="fieldId($index)"
+                                        [attr.aria-required]="
+                                            (field.required &&
+                                                enforce_required()) ||
+                                            null
+                                        "
                                         [attr.aria-describedby]="
                                             field.description
                                                 ? fieldId($index, 'hint')
@@ -207,7 +217,7 @@ export function buildFormFromFields(
                                 >
                                     {{ field.label }}
                                     @if (field.required && enforce_required()) {
-                                        <span>*</span>
+                                        <span aria-hidden="true">*</span>
                                     }
                                 </label>
                                 @if (field.description) {
@@ -221,6 +231,11 @@ export function buildFormFromFields(
                                 <app-form-field class="no-subscript w-full">
                                     <input
                                         [id]="fieldId($index)"
+                                        [attr.aria-required]="
+                                            (field.required &&
+                                                enforce_required()) ||
+                                            null
+                                        "
                                         [attr.aria-describedby]="
                                             field.description
                                                 ? fieldId($index, 'hint')

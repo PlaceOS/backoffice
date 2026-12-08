@@ -93,7 +93,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     "
                                 >
                                     {{ 'COMMON.FIELD_NAME' | translate
-                                    }}<span>*</span>
+                                    }}<span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -129,6 +129,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                         [placeholder]="
                                             'COMMON.FIELD_EMAIL' | translate
                                         "
+                                        type="email"
+                                        spellcheck="false"
                                         [formField]="form.email"
                                     />
                                     @if (form.email().invalid()) {
@@ -194,6 +196,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     [placeholder]="
                                         'SYSTEMS.SUPPORT_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.support_url"
                                 />
                                 <div error>
@@ -216,7 +220,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     {{ 'SYSTEMS.PANEL_COUNT' | translate }}
                                 </label>
                                 <a-counter
-                                    id="ui-devices"
+                                    inputId="ui-devices"
                                     role="group"
                                     aria-labelledby="ui-devices-label"
                                     [formField]="form.installed_ui_devices"
@@ -238,7 +242,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     {{ 'SYSTEMS.CAPACITY' | translate }}
                                 </label>
                                 <a-counter
-                                    id="capacity"
+                                    inputId="capacity"
                                     role="group"
                                     aria-labelledby="capacity-label"
                                     [formField]="form.capacity"
@@ -405,6 +409,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     [placeholder]="
                                         'SYSTEMS.TIMETABLE_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.timetable_url"
                                 />
                                 <div error>
@@ -430,6 +436,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     [placeholder]="
                                         'SYSTEMS.CAMERA_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.camera_url"
                                 />
                                 <div error>
@@ -486,6 +494,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     [placeholder]="
                                         'SYSTEMS.ROOM_BOOKING_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.room_booking_url"
                                 />
                                 <div error>

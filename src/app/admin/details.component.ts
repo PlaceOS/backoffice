@@ -3,7 +3,8 @@ import { root } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 
 import { VERSION } from '../../env/version';
-import { notifyError, notifySuccess } from '../common/notifications';
+import { copyText } from '../common/clipboard';
+import { notifyError } from '../common/notifications';
 import {
     ChangelogModalComponent,
     ChangelogModalData,
@@ -13,7 +14,6 @@ import { Dialog } from '@angular/cdk/dialog';
 import { DatePipe, SlicePipe } from '@angular/common';
 import { format } from 'date-fns';
 import { describeError } from '../common/errors';
-import { copyToClipboard } from '../common/general';
 import { i18n } from '../common/locale.service';
 import { tenancyAvailable } from '../common/organisation-access';
 import { TranslatePipe } from '../ui/translate.pipe';
@@ -36,7 +36,7 @@ export interface PlaceServiceDetails {
     selector: 'app-engine-details',
     template: `
         <div class="my-4 flex items-center justify-between space-x-2">
-            <div class="text-2xl">Backoffice & PlaceOS Details</div>
+            <h2 class="text-2xl">Backoffice & PlaceOS Details</h2>
         </div>
         <div
             class="bg-base-200 mb-4 flex items-center space-x-2 rounded-sm px-4 py-2"
@@ -63,14 +63,25 @@ export interface PlaceServiceDetails {
                 {{ 'COMMON.VERSION' | translate }}
             </div>
             <div class="flex items-center space-x-2">
-                <button ripple (click)="copy('version', backoffice_version)">
+                <button
+                    ripple
+                    type="button"
+                    [attr.aria-label]="
+                        ('COMMON.COPY' | translate) + ' ' + backoffice_version
+                    "
+                    (click)="copy('version', backoffice_version)"
+                >
                     <code name="version">
                         {{ backoffice_version }}
                     </code>
                 </button>
                 <button
                     ripple
+                    type="button"
                     class="ml-2"
+                    [attr.aria-label]="
+                        ('COMMON.COPY' | translate) + ' ' + backoffice_tag
+                    "
                     (click)="copy('tag', backoffice_tag)"
                 >
                     <code name="tag">
@@ -82,28 +93,33 @@ export interface PlaceServiceDetails {
                 {{ 'COMMON.GIT_COMMIT' | translate }}
             </div>
             <div>
-                <code
-                    name="hash"
-                    tabindex="0"
-                    role="button"
+                <button
+                    ripple
+                    type="button"
+                    [attr.aria-label]="
+                        ('COMMON.COPY' | translate) + ' ' + backoffice_hash
+                    "
                     (click)="copy('hash', backoffice_hash)"
-                    (keyup.enter)="copy('hash', backoffice_hash)"
                 >
-                    {{ backoffice_hash }}
-                </code>
+                    <code name="hash">{{ backoffice_hash }}</code>
+                </button>
             </div>
             <div class="flex items-center text-sm font-medium" for="build-time">
                 {{ 'ADMIN.BUILD' | translate }}
             </div>
-            <div
-                name="build-time"
-                class="text-sm"
-                tabindex="0"
-                role="button"
-                (click)="copy('build time', backoffice_build)"
-                (keyup.enter)="copy('build time', backoffice_build)"
-            >
-                {{ backoffice_build }}
+            <div>
+                <button
+                    ripple
+                    type="button"
+                    name="build-time"
+                    class="text-left text-sm"
+                    [attr.aria-label]="
+                        ('COMMON.COPY' | translate) + ' ' + backoffice_build
+                    "
+                    (click)="copy('build time', backoffice_build)"
+                >
+                    {{ backoffice_build }}
+                </button>
             </div>
         </section>
         @if (tenancy_available()) {
@@ -252,8 +268,7 @@ export class PlaceDetailsComponent implements OnInit {
     }
 
     public copy(name: string, content: string) {
-        copyToClipboard(content);
-        notifySuccess(i18n('ADMIN.COPIED', { name }));
+        void copyText(content, i18n('ADMIN.COPIED', { name }));
     }
 
     public async loadApiDetails() {

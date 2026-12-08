@@ -87,6 +87,13 @@ test.describe('Triggers', () => {
             await expect(
                 triggers.dialog.locator('app-form-field [error]:visible'),
             ).toBeVisible();
+            // Keyboard and screen reader users land on the error
+            await expect(
+                triggers.dialog.getByRole('textbox', {
+                    name: 'Name',
+                    exact: true,
+                }),
+            ).toBeFocused();
         });
 
         // The form has one text field, so Enter submits it natively
@@ -96,7 +103,8 @@ test.describe('Triggers', () => {
             await triggers.goto();
             await triggers.openAddModal();
             const name = triggers.dialog.getByRole('textbox', {
-                name: 'Name*',
+                name: 'Name',
+                exact: true,
             });
             await name.fill('Fire Alarm');
             // A reload clears this flag
@@ -117,7 +125,7 @@ test.describe('Triggers', () => {
 
             await triggers.createWith(async () => {
                 await triggers.dialog
-                    .getByRole('textbox', { name: 'Name*' })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill('Fire Alarm');
                 await triggers.dialog
                     .getByRole('textbox', { name: 'Description' })
@@ -140,7 +148,8 @@ test.describe('Triggers', () => {
             await triggers.openEditModal();
 
             const name = triggers.dialog.getByRole('textbox', {
-                name: 'Name*',
+                name: 'Name',
+                exact: true,
             });
             await expect(name).toHaveValue('Occupancy Alert');
             await name.fill('Occupancy Lighting');
@@ -158,7 +167,7 @@ test.describe('Triggers', () => {
             await triggers.openEditModal();
 
             await triggers.dialog
-                .getByRole('textbox', { name: 'Name*' })
+                .getByRole('textbox', { name: 'Name', exact: true })
                 .fill('Not Saved');
             await triggers.discardChanges();
 

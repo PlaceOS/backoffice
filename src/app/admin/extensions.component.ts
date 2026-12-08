@@ -55,9 +55,9 @@ function jsonObject(
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <div class="text-2xl">
+                <h2 class="text-2xl">
                     {{ 'ADMIN.EXTENSIONS_HEADER' | translate }}
-                </div>
+                </h2>
                 <div class="flex items-center space-x-2">
                     <admin-domain-select key="extensions" field_class="h-12" />
                     <button
@@ -159,6 +159,11 @@ function jsonObject(
                             default
                             ripple
                             [appTooltip]="'ADMIN.EXTENSIONS_EDIT' | translate"
+                            [attr.aria-label]="
+                                ('ADMIN.EXTENSIONS_EDIT' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="editExtension(row)"
                         >
                             <icon>edit</icon>
@@ -169,6 +174,11 @@ function jsonObject(
                             error
                             ripple
                             [appTooltip]="'ADMIN.EXTENSIONS_REMOVE' | translate"
+                            [attr.aria-label]="
+                                ('ADMIN.EXTENSIONS_REMOVE' | translate) +
+                                ': ' +
+                                row.name
+                            "
                             (click)="removeExtension(row)"
                         >
                             <icon>delete</icon>

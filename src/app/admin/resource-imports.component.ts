@@ -210,6 +210,11 @@ export interface ExternalResource {
                             [appTooltip]="
                                 'ADMIN.RESOURCE_IMPORTS_IMPORT' | translate
                             "
+                            [attr.aria-label]="
+                                ('ADMIN.RESOURCE_IMPORTS_IMPORT' | translate) +
+                                ': ' +
+                                row.display_name
+                            "
                         >
                             <icon>publish</icon>
                         </button>

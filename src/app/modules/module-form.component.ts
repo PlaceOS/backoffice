@@ -141,7 +141,7 @@ import {
                                     "
                                 >
                                     {{ 'MODULES.URI' | translate
-                                    }}<span>*</span>
+                                    }}<span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -149,6 +149,8 @@ import {
                                             'MODULES.URI' | translate
                                         "
                                         id="uri"
+                                        spellcheck="false"
+                                        autocapitalize="none"
                                         [formField]="form.uri"
                                     />
                                     <div error>
@@ -171,7 +173,7 @@ import {
                                         "
                                     >
                                         {{ 'MODULES.FIELD_IP' | translate }}
-                                        <span> * </span>
+                                        <span aria-hidden="true"> * </span>
                                     </label>
                                     <app-form-field>
                                         <input
@@ -203,7 +205,7 @@ import {
                                         "
                                     >
                                         {{ 'MODULES.PORT_NUMBER' | translate }}
-                                        <span> * </span>
+                                        <span aria-hidden="true"> * </span>
                                     </label>
                                     <app-form-field>
                                         <input
@@ -330,7 +332,7 @@ import {
                                         'COMMON.EDGE_SEARCH' | translate
                                     "
                                     [query_fn]="edge_query_fn"
-                                    id="edge"
+                                    inputId="edge"
                                     role="group"
                                     aria-labelledby="edge-label"
                                     [formField]="form.edge"

@@ -8,6 +8,7 @@ import {
     submit,
     validate,
 } from '@angular/forms/signals';
+import { reportInvalidForm } from '../common/forms';
 import { ChipListComponent } from '../ui/controls/chip-list.component';
 import { DialogCloseDirective } from '../ui/controls/dialog';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
@@ -48,7 +49,7 @@ export interface MetadataDetailsModalData {
                     [class.error]="
                         form.name().invalid() && form.name().touched()
                     "
-                    >Name<span required>*</span>:</label
+                    >Name<span required aria-hidden="true">*</span>:</label
                 >
                 <app-form-field>
                     <input
@@ -148,7 +149,7 @@ export class MetadataDetailsModalComponent implements OnInit {
 
     public async updateDetails() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return;
+        if (this.form().invalid()) return reportInvalidForm(this.form);
         this._data.update({ ...this._data.value, ...this.formModel() });
         this._dialog_ref.close();
     }

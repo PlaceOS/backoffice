@@ -25,7 +25,8 @@ import { TranslatePipe } from '../translate.pipe';
                                 form().name().touched()
                             "
                         >
-                            {{ 'COMMON.FIELD_NAME' | translate }}<span>*</span>:
+                            {{ 'COMMON.FIELD_NAME' | translate
+                            }}<span aria-hidden="true">*</span>:
                         </label>
                         <app-form-field>
                             <input
@@ -54,7 +55,7 @@ import { TranslatePipe } from '../translate.pipe';
                                 "
                             >
                                 {{ 'DOMAINS.LDAP_HOST' | translate
-                                }}<span>*</span>:
+                                }}<span aria-hidden="true">*</span>:
                             </label>
                             <app-form-field>
                                 <input
@@ -137,7 +138,7 @@ import { TranslatePipe } from '../translate.pipe';
                                 "
                             >
                                 {{ 'DOMAINS.LDAP_BASE' | translate
-                                }}<span>*</span>:
+                                }}<span aria-hidden="true">*</span>:
                             </label>
                             <app-form-field>
                                 <input

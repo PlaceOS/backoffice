@@ -166,7 +166,7 @@ test.describe('Groups on the local backend', () => {
 
             const id = await groups.createWith(async () => {
                 await groups.dialog
-                    .getByRole('textbox', { name: 'Name*' })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill(name);
                 await groups.dialog
                     .getByRole('textbox', { name: 'Description' })
@@ -202,7 +202,7 @@ test.describe('Groups on the local backend', () => {
 
             const id = await groups.createWith(async () => {
                 await groups.dialog
-                    .getByRole('textbox', { name: 'Name*' })
+                    .getByRole('textbox', { name: 'Name', exact: true })
                     .fill(name);
                 await groups.dialog
                     .getByRole('group', { name: 'Parent Group' })
@@ -235,7 +235,7 @@ test.describe('Groups on the local backend', () => {
             await groups.gotoItem(group.id);
             await groups.openEditModal();
 
-            const field = groups.dialog.getByRole('textbox', { name: 'Name*' });
+            const field = groups.dialog.getByRole('textbox', { name: 'Name', exact: true });
             await expect(field).toHaveValue(group.name);
             await field.fill(name);
             await groups.saveButton.click();

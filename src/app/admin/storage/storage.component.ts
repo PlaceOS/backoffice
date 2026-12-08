@@ -20,9 +20,9 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <div class="text-2xl">
+                <h2 class="text-2xl">
                     {{ 'ADMIN.STORAGE_HEADER' | translate }}
-                </div>
+                </h2>
                 <div class="flex items-center space-x-2">
                     <admin-domain-select
                         key="storage"
@@ -144,6 +144,11 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     default
                     ripple
                     [appTooltip]="'ADMIN.STORAGE_EDIT' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.STORAGE_EDIT' | translate) +
+                        ': ' +
+                        (row.domain?.name || row.authority_id)
+                    "
                     (click)="edit(row)"
                 >
                     <icon>edit</icon>
@@ -154,6 +159,11 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     error
                     ripple
                     [appTooltip]="'ADMIN.STORAGE_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.STORAGE_REMOVE' | translate) +
+                        ': ' +
+                        (row.domain?.name || row.authority_id)
+                    "
                     (click)="remove(row)"
                 >
                     <icon>delete</icon>

@@ -11,6 +11,7 @@ import {
 import { TriggerTimeConditionType } from '@placeos/ts-client/compat';
 import { ACTIONS } from '../../common/actions';
 import { describeError } from '../../common/errors';
+import { reportInvalidForm } from '../../common/forms';
 import { i18n } from '../../common/locale.service';
 import { notifyError, notifySuccess } from '../../common/notifications';
 import { DialogEvent, Identity } from '../../common/types';
@@ -147,7 +148,7 @@ export class TriggerConditionModalComponent {
 
     public async save() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return;
+        if (this.form().invalid()) return reportInvalidForm(this.form);
         this.loading.set('Saving trigger condition...');
         void (this.formModel().condition_type === 'compare'
             ? this.updateComparisons()

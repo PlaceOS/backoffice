@@ -20,7 +20,7 @@ import {
     selector: 'engine-cluster-details',
     template: `
         <div class="my-4 flex items-center justify-between space-x-2 px-4">
-            <div class="text-2xl">{{ 'ADMIN.CLUSTERS' | translate }}</div>
+            <h2 class="text-2xl">{{ 'ADMIN.CLUSTERS' | translate }}</h2>
         </div>
         <!-- One alert for a failed first load and a failed refresh -->
         @if (refresh_error()) {

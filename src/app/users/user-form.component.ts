@@ -88,7 +88,7 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                     "
                                 >
                                     {{ 'USERS.FIRST_NAME' | translate
-                                    }}<span>*</span>
+                                    }}<span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -111,7 +111,7 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                             <div class="field">
                                 <label for="last-name"
                                     >{{ 'USERS.LAST_NAME' | translate
-                                    }}<span>*</span>
+                                    }}<span aria-hidden="true">*</span>
                                 </label>
                                 <app-form-field>
                                     <input
@@ -141,7 +141,7 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                 "
                             >
                                 {{ 'COMMON.FIELD_EMAIL' | translate
-                                }}<span>*</span>
+                                }}<span aria-hidden="true">*</span>
                             </label>
                             <app-form-field>
                                 <input
@@ -344,6 +344,8 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                 <input
                                     id="image"
                                     [placeholder]="'USERS.IMAGE' | translate"
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.image"
                                 />
                                 <div error>

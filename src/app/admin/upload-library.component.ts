@@ -1,5 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
-
 import { Dialog } from '@angular/cdk/dialog';
 import {
     Component,
@@ -14,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { type Upload, uploads } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { AsyncHandler } from '../common/async-handler.class';
+import { copyText } from '../common/clipboard';
 import { readError } from '../common/errors';
 import { escapeHtml } from '../common/general';
 import { i18n } from '../common/locale.service';
@@ -90,9 +89,9 @@ const UPLOAD_RELOAD_MS = 1000;
             <div
                 class="mt-4 mb-4 flex flex-wrap items-center justify-between gap-2 px-4"
             >
-                <div class="text-2xl">
+                <h2 class="text-2xl">
                     {{ 'ADMIN.UPLOADS_LIB_HEADER' | translate }}
-                </div>
+                </h2>
                 <div class="flex min-w-0 items-center gap-2">
                     <app-form-field class="no-subscript w-[20rem] max-w-full">
                         <icon prefix class="relative -left-1 text-2xl">
@@ -219,6 +218,11 @@ const UPLOAD_RELOAD_MS = 1000;
                     ripple
                     (click)="downloadUpload(upload)"
                     [appTooltip]="'ADMIN.UPLOADS_LIB_DOWNLOAD' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.UPLOADS_LIB_DOWNLOAD' | translate) +
+                        ': ' +
+                        upload.file_name
+                    "
                 >
                     <icon>download</icon>
                 </button>
@@ -228,6 +232,11 @@ const UPLOAD_RELOAD_MS = 1000;
                     ripple
                     (click)="copyLink(upload)"
                     [appTooltip]="'ADMIN.UPLOADS_LIB_COPY' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.UPLOADS_LIB_COPY' | translate) +
+                        ': ' +
+                        upload.file_name
+                    "
                 >
                     <icon>content_copy</icon>
                 </button>
@@ -241,6 +250,11 @@ const UPLOAD_RELOAD_MS = 1000;
                         !upload.mime_type.includes('video')
                     "
                     [appTooltip]="'ADMIN.UPLOADS_LIB_VIEW' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.UPLOADS_LIB_VIEW' | translate) +
+                        ': ' +
+                        upload.file_name
+                    "
                 >
                     <icon>visibility</icon>
                 </button>
@@ -251,6 +265,11 @@ const UPLOAD_RELOAD_MS = 1000;
                     ripple
                     (click)="removeUpload(upload)"
                     [appTooltip]="'ADMIN.UPLOADS_LIB_REMOVE' | translate"
+                    [attr.aria-label]="
+                        ('ADMIN.UPLOADS_LIB_REMOVE' | translate) +
+                        ': ' +
+                        upload.file_name
+                    "
                 >
                     <icon>delete</icon>
                 </button>
@@ -270,7 +289,6 @@ const UPLOAD_RELOAD_MS = 1000;
 })
 export class UploadLibraryComponent extends AsyncHandler {
     private _dialog = inject(Dialog);
-    private _clipboard = inject(Clipboard);
     private _uploads = inject(UploadsService);
     private _admin_data = inject(AdminDataService);
 
@@ -355,10 +373,10 @@ export class UploadLibraryComponent extends AsyncHandler {
     }
 
     public copyLink(upload: UploadInfo) {
-        this._clipboard.copy(
-            `${location.protocol}//${location.host}/api/engine/v2/uploads/${upload.id}/url`,
+        void copyText(
+            `${location.origin}/api/engine/v2/uploads/${upload.id}/url`,
+            'Copied upload URL to clipboard.',
         );
-        notifySuccess(`Copied upload URL to clipboard.`);
     }
 
     /** Upload the image to the cloud */
