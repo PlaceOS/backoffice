@@ -97,13 +97,7 @@ import {
                     </div>
                     @if (form.login_url) {
                         <div class="field">
-                            <label
-                                for="login-url"
-                                [class.error]="
-                                    form.login_url().invalid() &&
-                                    form.login_url().touched()
-                                "
-                            >
+                            <label for="login-url">
                                 {{ 'DOMAINS.LOGIN_URL' | translate }}
                             </label>
                             <app-form-field>
@@ -116,26 +110,12 @@ import {
                                     autocapitalize="none"
                                     [formField]="form.login_url"
                                 />
-                                @if (form.login_url().invalid()) {
-                                    <div error>
-                                        {{
-                                            'DOMAINS.LOGIN_URL_REQUIRED'
-                                                | translate
-                                        }}
-                                    </div>
-                                }
                             </app-form-field>
                         </div>
                     }
                     @if (form.logout_url) {
                         <div class="field">
-                            <label
-                                for="logout-url"
-                                [class.error]="
-                                    form.logout_url().invalid() &&
-                                    form.logout_url().touched()
-                                "
-                            >
+                            <label for="logout-url">
                                 {{ 'DOMAINS.LOGOUT_URL' | translate }}
                             </label>
                             <app-form-field>
@@ -148,14 +128,6 @@ import {
                                     autocapitalize="none"
                                     [formField]="form.logout_url"
                                 />
-                                @if (form.logout_url().invalid()) {
-                                    <div error>
-                                        {{
-                                            'DOMAINS.LOGOUT_URL_REQUIRED'
-                                                | translate
-                                        }}
-                                    </div>
-                                }
                             </app-form-field>
                         </div>
                     }
