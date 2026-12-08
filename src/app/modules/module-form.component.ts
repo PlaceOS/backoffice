@@ -149,6 +149,8 @@ import {
                                             'MODULES.URI' | translate
                                         "
                                         id="uri"
+                                        spellcheck="false"
+                                        autocapitalize="none"
                                         [formField]="form.uri"
                                     />
                                     <div error>

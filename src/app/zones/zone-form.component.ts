@@ -282,6 +282,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                 <input
                                     id="map"
                                     [placeholder]="'ZONES.MAP_URL' | translate"
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.map_id"
                                 />
                             </app-form-field>

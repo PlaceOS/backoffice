@@ -129,6 +129,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                         [placeholder]="
                                             'COMMON.FIELD_EMAIL' | translate
                                         "
+                                        type="email"
+                                        spellcheck="false"
                                         [formField]="form.email"
                                     />
                                     @if (form.email().invalid()) {
@@ -194,6 +196,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     [placeholder]="
                                         'SYSTEMS.SUPPORT_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.support_url"
                                 />
                                 <div error>
@@ -405,6 +409,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     [placeholder]="
                                         'SYSTEMS.TIMETABLE_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.timetable_url"
                                 />
                                 <div error>
@@ -430,6 +436,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     [placeholder]="
                                         'SYSTEMS.CAMERA_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.camera_url"
                                 />
                                 <div error>
@@ -486,6 +494,8 @@ const TIMEZONE_OPTION_LIMIT = 50;
                                     [placeholder]="
                                         'SYSTEMS.ROOM_BOOKING_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.room_booking_url"
                                 />
                                 <div error>

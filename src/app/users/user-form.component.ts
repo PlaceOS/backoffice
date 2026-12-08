@@ -344,6 +344,8 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                 <input
                                     id="image"
                                     [placeholder]="'USERS.IMAGE' | translate"
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.image"
                                 />
                                 <div error>

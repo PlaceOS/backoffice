@@ -184,6 +184,8 @@ import {
                                             'DRIVERS.MODULE_NAME' | translate
                                         "
                                         id="module-name"
+                                        spellcheck="false"
+                                        autocapitalize="none"
                                         [formField]="form.module_name"
                                     />
                                     <div error>
@@ -219,6 +221,8 @@ import {
                                     'DRIVERS.DEFAULT_URI' | translate
                                 "
                                 id="default-uri"
+                                spellcheck="false"
+                                autocapitalize="none"
                                 [formField]="form.default_uri"
                             />
                             <div error>

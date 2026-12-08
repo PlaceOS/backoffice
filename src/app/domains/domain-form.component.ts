@@ -81,6 +81,8 @@ import {
                                             'DOMAINS.NAME_PLACEHOLDER'
                                                 | translate
                                         "
+                                        spellcheck="false"
+                                        autocapitalize="none"
                                         [formField]="form.domain"
                                     />
                                     <div error>
@@ -110,6 +112,8 @@ import {
                                     [placeholder]="
                                         'DOMAINS.LOGIN_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.login_url"
                                 />
                                 @if (form.login_url().invalid()) {
@@ -140,6 +144,8 @@ import {
                                     [placeholder]="
                                         'DOMAINS.LOGOUT_URL' | translate
                                     "
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.logout_url"
                                 />
                                 @if (form.logout_url().invalid()) {

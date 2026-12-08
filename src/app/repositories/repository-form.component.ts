@@ -132,6 +132,8 @@ interface RepositoryCommit extends Partial<GitRepositoryCommit> {
                                             'REPOS.FOLDER_NAME' | translate
                                         "
                                         id="folder-name"
+                                        spellcheck="false"
+                                        autocapitalize="none"
                                         [formField]="form.folder_name"
                                     />
                                     <div error>
@@ -159,6 +161,8 @@ interface RepositoryCommit extends Partial<GitRepositoryCommit> {
                                 <input
                                     [placeholder]="'REPOS.URI' | translate"
                                     id="uri"
+                                    spellcheck="false"
+                                    autocapitalize="none"
                                     [formField]="form.uri"
                                     (blur)="markCredentialsBlur()"
                                 />
