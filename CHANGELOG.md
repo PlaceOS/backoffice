@@ -85,6 +85,7 @@ All notable changes to this project will be documented in this file.
 #### Reconciliation
 
 - Show the resource name as the link
+- Show the referenced resource name as the link
 
 #### Systems
 
