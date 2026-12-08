@@ -44,7 +44,7 @@ describe('system form validation', () => {
         expect(fields().valid()).toBe(true);
     });
 
-    it('rejects a snapshot list containing an invalid URL', () => {
+    it('rejects a camera feed without a valid URL', () => {
         const { fields } = createTestForm(
             {
                 ...generateSystemFormModel(),
@@ -53,16 +53,15 @@ describe('system form validation', () => {
             },
             applySystemFormSchema,
         );
+        fields.camera_feeds().value.set([{}]);
+        expect(fields().valid()).toBe(true);
+        fields.camera_feeds().value.set([{ name: 'Front' }]);
+        expect(fields.camera_feeds().invalid()).toBe(true);
+        fields.camera_feeds().value.set([{ name: 'Front', url: 'invalid' }]);
+        expect(fields.camera_feeds().invalid()).toBe(true);
         fields
-            .camera_snapshot_urls()
-            .value.set(['https://example.com/one.jpg', 'invalid']);
-        expect(fields.camera_snapshot_urls().invalid()).toBe(true);
-        fields
-            .camera_snapshot_urls()
-            .value.set([
-                'https://example.com/one.jpg',
-                'https://example.com/two.jpg',
-            ]);
+            .camera_feeds()
+            .value.set([{ name: 'Front', url: 'https://example.com/one.jpg' }]);
         expect(fields().valid()).toBe(true);
     });
 });

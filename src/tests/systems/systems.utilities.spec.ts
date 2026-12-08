@@ -2,6 +2,7 @@ import { System } from '@placeos/ts-client';
 import { describe, expect, it } from 'vitest';
 import { newItem } from '../../app/common/placeos';
 import {
+    cleanCameraFeeds,
     generateSystemFormModel,
     validateYAML,
 } from '../../app/systems/systems.utilities';
@@ -30,7 +31,7 @@ describe('systems.utilities', () => {
                 support_url: '',
                 timetable_url: '',
                 camera_url: '',
-                camera_snapshot_urls: [],
+                camera_feeds: [],
                 room_booking_url: '',
                 installed_ui_devices: 0,
                 features: [],
@@ -57,9 +58,9 @@ describe('systems.utilities', () => {
                     features: ['vc', 'whiteboard'],
                     security_groups: ['support'],
                     images: ['room.png'],
-                    camera_snapshot_urls: [
-                        '',
-                        'https://example.com/snapshot.jpg',
+                    camera_feeds: [
+                        { name: 'Blank', url: '' },
+                        { name: 'Front', url: 'https://example.com/front.jpg' },
                     ],
                     zones: ['zone-1'],
                 }),
@@ -72,9 +73,27 @@ describe('systems.utilities', () => {
                 features: ['vc', 'whiteboard'],
                 security_groups: ['support'],
                 images: ['room.png'],
-                camera_snapshot_urls: ['https://example.com/snapshot.jpg'],
+                camera_feeds: [
+                    { name: 'Front', url: 'https://example.com/front.jpg' },
+                ],
                 zones: ['zone-1'],
             });
+        });
+    });
+
+    describe('cleanCameraFeeds', () => {
+        it('trims each feed and removes feeds without a URL', () => {
+            expect(
+                cleanCameraFeeds([
+                    {},
+                    { name: 'No URL' },
+                    { url: ' https://example.com/a.jpg ' },
+                    { name: ' Front ', url: 'https://example.com/b.jpg' },
+                ]),
+            ).toEqual([
+                { name: '', url: 'https://example.com/a.jpg' },
+                { name: 'Front', url: 'https://example.com/b.jpg' },
+            ]);
         });
     });
 });

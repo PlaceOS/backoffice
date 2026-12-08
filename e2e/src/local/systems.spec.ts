@@ -180,6 +180,40 @@ test.describe('Systems on the local backend', () => {
             expect(saved.name).toBe(system.name);
             expect(saved.version).toBe(system.version);
         });
+        test('AC-SYS-003-5: camera feeds are saved', async ({
+            api,
+            cleanup,
+        }) => {
+            const zone = await createZone(api, cleanup);
+            const system = await createSystem(api, cleanup, [zone.id], {
+                camera_feeds: [
+                    { name: 'Front', url: 'https://cam.example.com/old.jpg' },
+                ],
+            });
+            await systems.gotoItem(system.id);
+
+            await systems.openEditModal();
+            const feeds = systems.dialog.getByRole('group', {
+                name: 'Camera feeds',
+            });
+            await expect(feeds.getByLabel('Name 1')).toHaveValue('Front');
+            await feeds
+                .getByLabel('Snapshot URL 1')
+                .fill('https://cam.example.com/front.jpg');
+            await feeds.getByRole('button', { name: 'New item' }).click();
+            await feeds.getByLabel('Name 2').fill('Rear');
+            await feeds
+                .getByLabel('Snapshot URL 2')
+                .fill('https://cam.example.com/rear.jpg');
+            await systems.saveButton.click();
+            await expect(systems.dialog).toBeHidden();
+
+            const saved = await getItem<System>(api, 'systems', system.id);
+            expect(saved.camera_feeds).toEqual([
+                { name: 'Front', url: 'https://cam.example.com/front.jpg' },
+                { name: 'Rear', url: 'https://cam.example.com/rear.jpg' },
+            ]);
+        });
     });
 
     test.describe('US-SYS-004: Delete System', () => {

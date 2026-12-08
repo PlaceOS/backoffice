@@ -1,5 +1,9 @@
 import { AbstractControl } from '@angular/forms';
-import { type System, type Zone } from '@placeos/ts-client';
+import {
+    type ControlSystemCameraFeed,
+    type System,
+    type Zone,
+} from '@placeos/ts-client';
 
 import { email, required, SchemaFn, validate } from '@angular/forms/signals';
 import * as yaml from 'js-yaml';
@@ -17,15 +21,29 @@ export function validateYAML(control: AbstractControl) {
     return message ? { yaml: message } : null;
 }
 
-function hasInvalidURLArray(value: readonly string[]) {
-    if (!value || !Array.isArray(value) || !value.length) {
-        return false;
-    }
-    return value.some((url) => !isValidUrl(url));
+/** A camera feed row of the form. A new row has no fields yet. */
+export type CameraFeedRow = Partial<ControlSystemCameraFeed>;
+
+/** True when a row has a name or URL, but no valid URL */
+function hasInvalidCameraFeed(feeds: readonly CameraFeedRow[]) {
+    return (feeds || []).some(
+        ({ name, url }) => (name || url) && (!url || !isValidUrl(url)),
+    );
 }
 
-function normaliseCameraSnapshotUrls(system?: System): string[] {
-    return (system?.camera_snapshot_urls || []).filter(Boolean);
+/**
+ * Gives the camera feeds to save. Removes the rows without a URL, as the API
+ * does, and gives each row both fields, as the API needs them.
+ */
+export function cleanCameraFeeds(
+    feeds: readonly CameraFeedRow[],
+): ControlSystemCameraFeed[] {
+    return (feeds || [])
+        .map(({ name, url }) => ({
+            name: name?.trim() || '',
+            url: url?.trim() || '',
+        }))
+        .filter(({ url }) => url);
 }
 
 export interface SystemFormModel {
@@ -36,7 +54,7 @@ export interface SystemFormModel {
     support_url: string;
     timetable_url: string;
     camera_url: string;
-    camera_snapshot_urls: readonly string[];
+    camera_feeds: readonly CameraFeedRow[];
     room_booking_url: string;
     installed_ui_devices: number;
     features: readonly string[];
@@ -63,7 +81,7 @@ export function generateSystemFormModel(system?: System): SystemFormModel {
         support_url: system.support_url || '',
         timetable_url: system.timetable_url || '',
         camera_url: system.camera_url || '',
-        camera_snapshot_urls: normaliseCameraSnapshotUrls(system),
+        camera_feeds: cleanCameraFeeds(system.camera_feeds || []),
         room_booking_url: system.room_booking_url || '',
         installed_ui_devices: system.installed_ui_devices || 0,
         features: system.features || [],
@@ -104,8 +122,8 @@ export const applySystemFormSchema: SchemaFn<SystemFormModel> = (path) => {
                 : { kind: 'url', message: 'Invalid URL' },
         );
     }
-    validate(path.camera_snapshot_urls, ({ value }) =>
-        hasInvalidURLArray(value())
+    validate(path.camera_feeds, ({ value }) =>
+        hasInvalidCameraFeed(value())
             ? { kind: 'url', message: 'Invalid URL' }
             : undefined,
     );

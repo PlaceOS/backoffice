@@ -17,9 +17,9 @@ import { TranslatePipe } from '../translate.pipe';
             <div class="object-list">
                 @if (active_list().length) {
                     <div class="header row h-6 text-sm">
-                        @for (field of fields(); track field) {
+                        @for (field of fields(); track field; let i = $index) {
                             <div class="field capitalize" [attr.name]="field">
-                                {{ field }}
+                                {{ labelOf(i) }}
                             </div>
                         }
                         <div class="w-10"></div>
@@ -27,12 +27,15 @@ import { TranslatePipe } from '../translate.pipe';
                 }
                 @for (item of active_list(); track $index; let row = $index) {
                     <div class="row">
-                        @for (field of fields(); track field) {
+                        @for (field of fields(); track field; let i = $index) {
                             <div class="field" [attr.name]="field">
                                 <app-form-field>
                                     <input
                                         [name]="field"
-                                        [placeholder]="field"
+                                        [placeholder]="labelOf(i)"
+                                        [attr.aria-label]="
+                                            labelOf(i) + ' ' + (row + 1)
+                                        "
                                         [disabled]="disabled()"
                                         [ngModel]="item[field]"
                                         (ngModelChange)="
@@ -50,7 +53,9 @@ import { TranslatePipe } from '../translate.pipe';
                             class="border-error text-error h-12 w-12 rounded-sm border"
                             [disabled]="disabled()"
                             (click)="removeRow(row)"
-                            [attr.aria-label]="'COMMON.DELETE' | translate"
+                            [attr.aria-label]="
+                                ('COMMON.DELETE' | translate) + ': ' + (row + 1)
+                            "
                         >
                             <icon>delete</icon>
                         </button>
@@ -127,6 +132,8 @@ import { TranslatePipe } from '../translate.pipe';
 export class ObjectListFieldComponent implements ControlValueAccessor {
     /** List of fields that can be populated for each object */
     public readonly fields = input<string[]>(undefined);
+    /** Optional display labels, in the same order as `fields` */
+    public readonly labels = input<string[]>([]);
     public readonly disabled = signal(false);
     /** List of objects */
     public readonly active_list = signal<HashMap[]>([]);
@@ -135,6 +142,11 @@ export class ObjectListFieldComponent implements ControlValueAccessor {
     private _onChange: (_: HashMap[]) => void;
     /** Form control on touch handler */
     private _onTouch: (_: HashMap[]) => void;
+
+    /** Display label of the field at this index */
+    public labelOf(index: number) {
+        return this.labels()[index] || this.fields()[index];
+    }
 
     /** Add a new item the the active list */
     public addRow() {
