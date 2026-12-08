@@ -184,7 +184,7 @@ function settingsBody(item: Settings, settings_string: string) {
             .settings {
                 position: relative;
                 width: calc(100vw - 29em);
-                height: calc(100vh - 32em);
+                height: calc(100dvh - 32em);
 
                 @media screen and (max-width: 640px) {
                     width: calc(100vw - 3em);

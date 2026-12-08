@@ -64,7 +64,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
             <!-- Below the bar, so the menu button in the bar stays usable.
                  A pointer closes the picker here; the keyboard uses Close or Escape. -->
             <div
-                class="animate-fade-in bg-base-100/80 absolute inset-x-0 top-full h-screen"
+                class="animate-fade-in bg-base-100/80 absolute inset-x-0 top-full h-dvh"
                 aria-hidden="true"
                 (click)="close()"
             ></div>

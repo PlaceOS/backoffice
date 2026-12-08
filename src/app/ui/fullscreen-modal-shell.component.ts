@@ -32,10 +32,10 @@ const NAVIGATION_KEYS = new Set([
     selector: 'fullscreen-modal-shell,[fs-modal-shell]',
     template: `
         <div
-            class="bg-base-200 flex h-screen w-screen flex-col items-center overflow-auto"
+            class="bg-base-200 flex h-dvh w-screen flex-col items-center overflow-auto"
         >
             <div
-                class="border-base-300 bg-base-100 fixed top-0 mx-auto h-screen w-160 max-w-full border-x"
+                class="border-base-300 bg-base-100 fixed top-0 mx-auto h-dvh w-160 max-w-full border-x"
             ></div>
             <header
                 class="border-base-300 bg-base-100 sticky top-0 z-10 mx-auto flex w-160 max-w-full items-center justify-between border-x border-b px-6 py-4"

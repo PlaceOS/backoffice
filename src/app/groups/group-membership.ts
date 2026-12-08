@@ -130,7 +130,7 @@ export function groupMembership<
                 panelClass: 'bulk-add-dialog',
                 height: 'auto',
                 width: 'auto',
-                maxHeight: 'calc(100vh - 2em)',
+                maxHeight: 'calc(100dvh - 2em)',
                 maxWidth: 'calc(100vw - 2em)',
             }).closed,
         );

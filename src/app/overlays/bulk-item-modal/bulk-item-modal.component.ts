@@ -330,7 +330,7 @@ export class BulkItemModalComponent<
         if (step === 'upload') {
             this._dialog_ref.updateSize('', '');
         } else {
-            this._dialog_ref.updateSize('100vw', '100vh');
+            this._dialog_ref.updateSize('100vw', '100dvh');
         }
     }
 
