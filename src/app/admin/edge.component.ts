@@ -1,12 +1,11 @@
-import { Clipboard } from '@angular/cdk/clipboard';
-
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { type Edge, type EdgeKeyResponse, edges } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
+import { copyText } from '../common/clipboard';
 import { describeError } from '../common/errors';
 import { escapeHtml } from '../common/general';
-import { notifyError, notifySuccess } from '../common/notifications';
+import { notifyError } from '../common/notifications';
 import { confirmAndRun } from '../overlays/confirm-modal.component';
 import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
@@ -183,7 +182,6 @@ import { EdgeModalComponent } from './edge-modal.component';
 })
 export class PlaceEdgeComponent implements OnInit {
     private _dialog = inject(Dialog);
-    private _clipboard = inject(Clipboard);
 
     public readonly loading = signal('');
     public readonly edge_list = signal<Edge[]>([]);
@@ -245,9 +243,7 @@ export class PlaceEdgeComponent implements OnInit {
     }
 
     public copyKey(key: string) {
-        if (key && this._clipboard.copy(key)) {
-            notifySuccess('Edge API Key copied to clipboard.');
-        }
+        if (key) void copyText(key, 'Edge API Key copied to clipboard.');
     }
 
     public async loadEdges() {

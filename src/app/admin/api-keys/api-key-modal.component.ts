@@ -21,9 +21,7 @@ import {
 import { type Domain, User, users as users_v7 } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { AsyncHandler } from '../../common/async-handler.class';
-import { getInvalidSignalFields } from '../../common/forms';
-import { i18n } from '../../common/locale.service';
-import { notifyError } from '../../common/notifications';
+import { reportInvalidForm } from '../../common/forms';
 import { newItem } from '../../common/placeos';
 import { DialogEvent } from '../../common/types';
 import {
@@ -493,11 +491,7 @@ export class APIKeyModalComponent extends AsyncHandler implements OnInit {
             this.event.emit({ reason: 'done', metadata });
         });
         if (this.form().invalid()) {
-            return notifyError(
-                i18n('COMMON.INVALID_FIELDS', {
-                    field_list: getInvalidSignalFields(this.form).join(', '),
-                }),
-            );
+            return reportInvalidForm(this.form);
         }
     }
 

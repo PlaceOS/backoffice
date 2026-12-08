@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-    copyToClipboard,
     downloadFile,
     escapeHtml,
     eventToPoint,
@@ -437,29 +436,6 @@ describe('general.ts utilities', () => {
         it('should return -1, -1 for TouchEvent with no touches', () => {
             const event = { touches: [] } as unknown as TouchEvent;
             expect(eventToPoint(event)).toEqual({ x: -1, y: -1 });
-        });
-    });
-
-    describe('copyToClipboard', () => {
-        beforeEach(() => {
-            // Mock execCommand since jsdom doesn't support it
-            (document as any).execCommand = vi.fn(() => true);
-        });
-
-        afterEach(() => {
-            vi.restoreAllMocks();
-            delete (document as any).execCommand;
-        });
-
-        it('should create textarea and copy value', () => {
-            const appendChild_spy = vi.spyOn(document.body, 'appendChild');
-            const removeChild_spy = vi.spyOn(document.body, 'removeChild');
-
-            copyToClipboard('test value');
-
-            expect(appendChild_spy).toHaveBeenCalled();
-            expect((document as any).execCommand).toHaveBeenCalledWith('copy');
-            expect(removeChild_spy).toHaveBeenCalled();
         });
     });
 

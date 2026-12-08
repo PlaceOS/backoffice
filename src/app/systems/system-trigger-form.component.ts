@@ -16,11 +16,10 @@ import {
 } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { AsyncHandler } from '../common/async-handler.class';
-import { getInvalidSignalFields } from '../common/forms';
+import { reportInvalidForm } from '../common/forms';
 import { cleanObject } from '../common/general';
 import { HotkeysService } from '../common/hotkeys.service';
 import { i18n } from '../common/locale.service';
-import { notifyError } from '../common/notifications';
 import { DialogEvent } from '../common/types';
 import { generateTriggerSettingsFormModel } from '../triggers/triggers.utilities';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
@@ -249,11 +248,7 @@ export class SystemTriggerFormComponent extends AsyncHandler implements OnInit {
         if (this.loading()) return;
         await submit(this.form, async () => undefined);
         if (this.form().invalid()) {
-            return notifyError(
-                i18n('COMMON.INVALID_FIELDS', {
-                    field_list: getInvalidSignalFields(this.form).join(', '),
-                }),
-            );
+            return reportInvalidForm(this.form);
         }
         const item = this._data.item;
         const form_item = item.id

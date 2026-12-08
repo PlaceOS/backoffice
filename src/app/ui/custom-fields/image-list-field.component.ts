@@ -1,4 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import {
     AfterViewInit,
     Component,
@@ -13,8 +12,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { AsyncHandler } from '../../common/async-handler.class';
+import { copyText } from '../../common/clipboard';
 import { unique } from '../../common/general';
-import { notifySuccess } from '../../common/notifications';
 import { UploadDetails } from '../../common/uploads';
 import { UploadsService } from '../../common/uploads.service';
 import { AuthenticatedImageDirective } from '../authenticated-image.directive';
@@ -217,7 +216,6 @@ export class ImageListFieldComponent
     extends AsyncHandler
     implements AfterViewInit, ControlValueAccessor
 {
-    private _clipboard = inject(Clipboard);
     private _uploads = inject(UploadsService);
 
     /** List of images */
@@ -277,8 +275,7 @@ export class ImageListFieldComponent
     }
 
     public copyLink(url: string) {
-        this._clipboard.copy(url);
-        notifySuccess('Copied image URL to clipboard');
+        void copyText(url, 'Copied image URL to clipboard');
     }
 
     public removeImage(url: string) {

@@ -15,7 +15,7 @@ import {
     TenantResponder,
     tenants as tenants_v7,
 } from '@placeos/ts-client/staff';
-import { getInvalidSignalFields } from '../common/forms';
+import { reportInvalidForm } from '../common/forms';
 import { cleanObject } from '../common/general';
 import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
@@ -775,14 +775,7 @@ export class StaffTenantModalComponent {
             .filter((field) => !this.formModel().credentials[field.key])
             .map((field) => FIELD_NAME_MAPPING[field.key] || field.key);
         if (this.form().invalid() || invalid_credentials.length) {
-            return notifyError(
-                i18n('COMMON.INVALID_FIELDS', {
-                    field_list: [
-                        ...getInvalidSignalFields(this.form),
-                        ...invalid_credentials,
-                    ].join(', '),
-                }),
-            );
+            return reportInvalidForm(this.form, invalid_credentials);
         }
         this.loading.set('Saving staff API tenant...');
         const model = this.formModel();

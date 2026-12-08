@@ -1,6 +1,6 @@
 import { Component, computed, inject, model } from '@angular/core';
-import { copyToClipboard, unique } from '../common/general';
-import { notifySuccess } from '../common/notifications';
+import { copyText } from '../common/clipboard';
+import { unique } from '../common/general';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -244,10 +244,10 @@ export class SystemTriggersComponent {
     });
 
     public readonly copyWebhookURL = (t) => {
-        copyToClipboard(
+        void copyText(
             `${location.origin}/api/engine/v2/webhook/${t.id}/notify?secret=${t.webhook_secret}`,
+            i18n('SYSTEMS.COPIED_WEBHOOK'),
         );
-        notifySuccess(i18n('SYSTEMS.COPIED_WEBHOOK'));
     };
     // The service reloads the trigger list after each change
     public readonly editTrigger = (t) => this._service.editTrigger(t);

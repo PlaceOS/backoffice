@@ -1,5 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
-
 import { Dialog } from '@angular/cdk/dialog';
 import {
     Component,
@@ -14,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { type Upload, uploads } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { AsyncHandler } from '../common/async-handler.class';
+import { copyText } from '../common/clipboard';
 import { readError } from '../common/errors';
 import { escapeHtml } from '../common/general';
 import { i18n } from '../common/locale.service';
@@ -270,7 +269,6 @@ const UPLOAD_RELOAD_MS = 1000;
 })
 export class UploadLibraryComponent extends AsyncHandler {
     private _dialog = inject(Dialog);
-    private _clipboard = inject(Clipboard);
     private _uploads = inject(UploadsService);
     private _admin_data = inject(AdminDataService);
 
@@ -355,10 +353,10 @@ export class UploadLibraryComponent extends AsyncHandler {
     }
 
     public copyLink(upload: UploadInfo) {
-        this._clipboard.copy(
-            `${location.protocol}//${location.host}/api/engine/v2/uploads/${upload.id}/url`,
+        void copyText(
+            `${location.origin}/api/engine/v2/uploads/${upload.id}/url`,
+            'Copied upload URL to clipboard.',
         );
-        notifySuccess(`Copied upload URL to clipboard.`);
     }
 
     /** Upload the image to the cloud */

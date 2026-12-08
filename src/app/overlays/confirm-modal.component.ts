@@ -9,9 +9,9 @@ import {
     signal,
 } from '@angular/core';
 
-import { Clipboard } from '@angular/cdk/clipboard';
 import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import { lastValueFrom } from 'rxjs';
+import { copyText } from '../common/clipboard';
 import { describeError, readError } from '../common/errors';
 import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
@@ -437,7 +437,6 @@ export class ConfirmModalComponent implements OnInit {
     private _dialog_ref =
         inject<DialogRef<unknown, ConfirmModalComponent>>(DialogRef);
     private _data = inject<ConfirmModalData>(DIALOG_DATA);
-    private _clipboard = inject(Clipboard);
 
     /** Loading state */
     public readonly loading = signal('');
@@ -589,8 +588,7 @@ export class ConfirmModalComponent implements OnInit {
 
     /** Copy a single resource id to the clipboard */
     public copyId(id: string) {
-        this._clipboard.copy(id);
-        notifySuccess(i18n('COMMON.COPIED_ID'));
+        void copyText(id, i18n('COMMON.COPIED_ID'));
     }
 
     /** Copy the whole receipt as TSV, for pasting into a ticket */
@@ -601,8 +599,10 @@ export class ConfirmModalComponent implements OnInit {
             receipt.items.length +
             (receipt.failed || []).length +
             (receipt.skipped || []).length;
-        this._clipboard.copy(receiptToTsv(receipt));
-        notifySuccess(i18n('CASCADE.RECEIPT_COPIED', { count }, count));
+        void copyText(
+            receiptToTsv(receipt),
+            i18n('CASCADE.RECEIPT_COPIED', { count }, count),
+        );
     }
 
     /** User confirmation of the content of the modal */

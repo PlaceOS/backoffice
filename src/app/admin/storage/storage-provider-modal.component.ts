@@ -2,6 +2,7 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { readError } from '../../common/errors';
+import { reportInvalidForm } from '../../common/forms';
 import { i18n } from '../../common/locale.service';
 import { notifyError, notifySuccess } from '../../common/notifications';
 import { FormFieldComponent } from '../../ui/controls/form-field.component';
@@ -276,7 +277,7 @@ export class StorageProviderModalComponent {
 
     public async save() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return;
+        if (this.form().invalid()) return reportInvalidForm(this.form);
         this.loading.set('Saving storage provider...');
         const { access_secret, ...model } = this.formModel();
         // An edit without a new secret keeps the stored one

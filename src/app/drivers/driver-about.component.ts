@@ -1,4 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { AsyncPipe } from '@angular/common';
 import {
     Component,
@@ -8,10 +7,10 @@ import {
     viewChild,
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { copyText } from '../common/clipboard';
 import { refocusIfLost } from '../common/focus';
 import { ActiveItemService } from '../common/item.service';
 import { i18n } from '../common/locale.service';
-import { notifySuccess } from '../common/notifications';
 import { SpinnerComponent } from '../ui/controls/spinner.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { SettingsFormComponent } from '../ui/forms/settings-form.component';
@@ -218,7 +217,6 @@ import { DriverStateService } from './driver-state.service';
 })
 export class DriverAboutComponent {
     private _service = inject(DriverStateService);
-    private _clipboard = inject(Clipboard);
     private _item_service = inject(ActiveItemService);
     /** Whether the settings failed to load */
     public readonly settings_error = this._item_service.settings_error;
@@ -242,7 +240,9 @@ export class DriverAboutComponent {
 
     public readonly item = this._service.item;
     public copyCommit(): void {
-        this._clipboard.copy(this.item()?.commit || '');
-        notifySuccess(i18n('COMMON.COMMIT_HASH_COPIED'));
+        void copyText(
+            this.item()?.commit || '',
+            i18n('COMMON.COMMIT_HASH_COPIED'),
+        );
     }
 }

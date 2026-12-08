@@ -4,7 +4,7 @@ import { form, FormField, submit, validate } from '@angular/forms/signals';
 
 import { type Domain } from '@placeos/ts-client';
 
-import { Clipboard } from '@angular/cdk/clipboard';
+import { copyText } from '../common/clipboard';
 import { readError } from '../common/errors';
 import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
@@ -128,7 +128,6 @@ import { DomainStateService } from './domain-state.service';
 })
 export class DomainAboutComponent {
     private _service = inject(DomainStateService);
-    private _clipboard = inject(Clipboard);
 
     /** Signal model for edit domain settings */
     public readonly formModel = signal({
@@ -164,8 +163,7 @@ export class DomainAboutComponent {
     }
 
     public copyEmailDomain(domain: string) {
-        this._clipboard.copy(domain);
-        notifySuccess(i18n('DOMAINS.COPIED_EMAIL_DOMAIN'));
+        void copyText(domain, i18n('DOMAINS.COPIED_EMAIL_DOMAIN'));
     }
 
     /** Save changes to the settings fields */

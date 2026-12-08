@@ -1,11 +1,10 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject, input } from '@angular/core';
 import { PlaceDriverRole } from '@placeos/ts-client/compat';
+import { copyText } from '../common/clipboard';
 import { cleanObject, downloadFile, jsonToCsv } from '../common/general';
 import { ActiveItemService } from '../common/item.service';
 import { i18n } from '../common/locale.service';
-import { notifySuccess } from '../common/notifications';
 import { MENU_POSITIONS } from './controls/overlay';
 import { TooltipDirective } from './controls/tooltip.directive';
 import { IconComponent } from './icon.component';
@@ -232,7 +231,6 @@ export class ItemDetailsComponent {
     /** Menu positions with a gap from the trigger */
     public readonly menu_positions = MENU_POSITIONS;
     private _service = inject(ActiveItemService);
-    private _clipboard = inject(Clipboard);
 
     public readonly type = input('system');
     public readonly item = input<DisplayItem>(undefined);
@@ -244,8 +242,7 @@ export class ItemDetailsComponent {
         this._service.canCopy(duplicate);
 
     public readonly copyID = () => {
-        this._clipboard.copy(this.item()?.id || '');
-        notifySuccess(i18n('COMMON.COPIED_ID'));
+        void copyText(this.item()?.id || '', i18n('COMMON.COPIED_ID'));
     };
 
     /** Open modal to edit the active item */

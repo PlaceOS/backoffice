@@ -2,8 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { AsyncHandler } from '../common/async-handler.class';
-import { copyToClipboard } from '../common/general';
-import { notifySuccess } from '../common/notifications';
+import { copyText } from '../common/clipboard';
 import { SettingsService } from '../common/settings.service';
 import { UploadDetails } from '../common/uploads';
 import { UploadsService } from '../common/uploads.service';
@@ -305,8 +304,10 @@ export class UploadListComponent extends AsyncHandler implements OnInit {
      * @param details Details of the successful upload
      */
     public copyLink(details: UploadDetails) {
-        copyToClipboard(details.link);
-        notifySuccess(`Copied link for file ${details.name} to clipboard.`);
+        void copyText(
+            details.link,
+            `Copied link for file ${details.name} to clipboard.`,
+        );
     }
 
     /**

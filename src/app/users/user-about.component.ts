@@ -1,12 +1,11 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { Component, computed, inject, resource } from '@angular/core';
 import { domains, type User } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 
 import { RouterLink } from '@angular/router';
+import { copyText } from '../common/clipboard';
 import { ActiveItemService } from '../common/item.service';
 import { i18n } from '../common/locale.service';
-import { notifySuccess } from '../common/notifications';
 import { ItemTimestampsComponent } from '../ui/item-timestamps.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 
@@ -133,7 +132,6 @@ import { TranslatePipe } from '../ui/translate.pipe';
 })
 export class UserAboutComponent {
     private _service = inject(ActiveItemService);
-    private _clipboard = inject(Clipboard);
 
     private readonly _domain = resource({
         params: () => this._service.activeOf('users')?.authority_id,
@@ -153,7 +151,6 @@ export class UserAboutComponent {
     }
 
     public copyGroup(group: string) {
-        this._clipboard.copy(group);
-        notifySuccess(i18n('USERS.GROUP_COPIED'));
+        void copyText(group, i18n('USERS.GROUP_COPIED'));
     }
 }

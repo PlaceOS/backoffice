@@ -84,12 +84,36 @@ export async function submitFormDialog<T extends object, R>(
             );
         }
     });
-    if (form().invalid()) {
-        notifyError(
-            i18n('COMMON.INVALID_FIELDS', {
-                field_list: getInvalidSignalFields(form).join(', '),
-            }),
-        );
+    if (form().invalid()) reportInvalidForm(form);
+}
+
+/**
+ * Tell the user that a submit failed validation: list the invalid fields in a
+ * toast and focus the first one, so keyboard and screen reader users land on
+ * its error. Call after `submit()` when the form is invalid.
+ * @param extra Names of other invalid fields that are not in `form`
+ */
+export function reportInvalidForm<T extends object>(
+    form: FieldTree<T>,
+    extra: string[] = [],
+) {
+    notifyError(
+        i18n('COMMON.INVALID_FIELDS', {
+            field_list: [...getInvalidSignalFields(form), ...extra].join(', '),
+        }),
+    );
+    focusFirstInvalid(form);
+}
+
+/**
+ * Focus the control of the first invalid field in `form`. Skips fields that
+ * have no control on the page, e.g. in a closed section.
+ */
+export function focusFirstInvalid<T extends object>(form: FieldTree<T>) {
+    const start = document.activeElement;
+    for (const error of form().errorSummary()) {
+        error.fieldTree().focusBoundControl();
+        if (document.activeElement !== start) return;
     }
 }
 

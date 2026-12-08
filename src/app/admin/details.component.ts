@@ -3,7 +3,8 @@ import { root } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 
 import { VERSION } from '../../env/version';
-import { notifyError, notifySuccess } from '../common/notifications';
+import { copyText } from '../common/clipboard';
+import { notifyError } from '../common/notifications';
 import {
     ChangelogModalComponent,
     ChangelogModalData,
@@ -13,7 +14,6 @@ import { Dialog } from '@angular/cdk/dialog';
 import { DatePipe, SlicePipe } from '@angular/common';
 import { format } from 'date-fns';
 import { describeError } from '../common/errors';
-import { copyToClipboard } from '../common/general';
 import { i18n } from '../common/locale.service';
 import { tenancyAvailable } from '../common/organisation-access';
 import { TranslatePipe } from '../ui/translate.pipe';
@@ -252,8 +252,7 @@ export class PlaceDetailsComponent implements OnInit {
     }
 
     public copy(name: string, content: string) {
-        copyToClipboard(content);
-        notifySuccess(i18n('ADMIN.COPIED', { name }));
+        void copyText(content, i18n('ADMIN.COPIED', { name }));
     }
 
     public async loadApiDetails() {

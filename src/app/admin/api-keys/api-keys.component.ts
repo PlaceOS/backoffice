@@ -1,5 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
-
 import {
     Component,
     ElementRef,
@@ -8,8 +6,8 @@ import {
     inject,
     viewChild,
 } from '@angular/core';
+import { copyText } from '../../common/clipboard';
 import { i18n } from '../../common/locale.service';
-import { notifySuccess } from '../../common/notifications';
 import { IconComponent } from '../../ui/icon.component';
 import { DateFromPipe } from '../../ui/pipes/date-from.pipe';
 import { SimpleTableComponent } from '../../ui/simple-table.component';
@@ -264,7 +262,6 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
 })
 export class AdminAPIKeysComponent implements OnInit {
     private _service = inject(APIKeyService);
-    private _clipboard = inject(Clipboard);
 
     public readonly domain = this._service.active_domain;
     public readonly key_list = this._service.available_keys;
@@ -310,7 +307,6 @@ export class AdminAPIKeysComponent implements OnInit {
     public async copyKey() {
         const key = this.last_key();
         if (!key?.x_api_key) return;
-        this._clipboard.copy(key.x_api_key);
-        notifySuccess(i18n('ADMIN.APP_KEYS_COPIED'));
+        await copyText(key.x_api_key, i18n('ADMIN.APP_KEYS_COPIED'));
     }
 }

@@ -1,3 +1,4 @@
+import { reportInvalidForm } from '../common/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -148,7 +149,7 @@ export class MetadataDetailsModalComponent implements OnInit {
 
     public async updateDetails() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return;
+        if (this.form().invalid()) return reportInvalidForm(this.form);
         this._data.update({ ...this._data.value, ...this.formModel() });
         this._dialog_ref.close();
     }

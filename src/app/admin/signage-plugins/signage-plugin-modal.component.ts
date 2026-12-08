@@ -16,7 +16,7 @@ import {
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { AsyncHandler } from '../../common/async-handler.class';
 import { readError } from '../../common/errors';
-import { getInvalidSignalFields } from '../../common/forms';
+import { reportInvalidForm } from '../../common/forms';
 import { HotkeysService } from '../../common/hotkeys.service';
 import { i18n } from '../../common/locale.service';
 import { notifyError, notifySuccess } from '../../common/notifications';
@@ -394,11 +394,7 @@ export class SignagePluginModalComponent
             }
         });
         if (this.form().invalid()) {
-            return notifyError(
-                i18n('COMMON.INVALID_FIELDS', {
-                    field_list: getInvalidSignalFields(this.form).join(', '),
-                }),
-            );
+            return reportInvalidForm(this.form);
         }
     }
 
