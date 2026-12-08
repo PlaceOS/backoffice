@@ -10,7 +10,7 @@ import {
 import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { IconComponent } from '../../ui/icon.component';
-import { DateFromPipe } from '../../ui/pipes/date-from.pipe';
+import { RelativeTimeComponent } from '../../ui/relative-time.component';
 import { SimpleTableComponent } from '../../ui/simple-table.component';
 import { TranslatePipe } from '../../ui/translate.pipe';
 import { AdminDataService } from '../admin-data.service';
@@ -199,7 +199,9 @@ import {
             <div class="px-4 py-3">{{ data }}</div>
         </ng-template>
         <ng-template #date_from_template let-data="data">
-            <div class="px-4 py-3">{{ +data * 1000 | dateFrom }}</div>
+            <div class="px-4 py-3">
+                <app-relative-time [time]="+data * 1000" />
+            </div>
         </ng-template>
         <ng-template #bool_template let-data="data">
             <span class="ml-4" [attr.status-pill]="data ? 'success' : ''">
@@ -253,12 +255,12 @@ import {
     `,
     styles: [``],
     imports: [
+        RelativeTimeComponent,
         ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,
         SimpleTableComponent,
-        DateFromPipe,
     ],
 })
 export class SignageAIComponent implements OnInit {

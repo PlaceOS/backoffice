@@ -1,4 +1,5 @@
-import { addDays, format, getUnixTime } from 'date-fns';
+import { addDays, getUnixTime } from 'date-fns';
+import { formatDateTime } from '../common/dates';
 import { i18n } from '../common/locale.service';
 import type { BannerDetails } from '../ui/global-banner.component';
 import type { PlaceTenant } from './staff-api.component';
@@ -85,10 +86,7 @@ export function tenantExpiryBanner(
     if (!expiring.length) return null;
     const details = expiring.map(
         (tenant) =>
-            `"${tenant.name}" (${format(
-                tenant.secret_expiry * 1000,
-                "MMM do 'at' h:mma",
-            )})`,
+            `"${tenant.name}" (${formatDateTime(tenant.secret_expiry * 1000)})`,
     );
     return {
         id: `tenant_secret_expiry-${expiring

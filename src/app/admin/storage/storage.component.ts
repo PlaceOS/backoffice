@@ -4,7 +4,6 @@ import { reportLoadError } from '../../common/load-error';
 import { i18n } from '../../common/locale.service';
 import { confirmAndRun } from '../../overlays/confirm-modal.component';
 import { IconComponent } from '../../ui/icon.component';
-import { DateFromPipe } from '../../ui/pipes/date-from.pipe';
 import { SimpleTableComponent } from '../../ui/simple-table.component';
 import { TranslatePipe } from '../../ui/translate.pipe';
 import { AdminDataService } from '../admin-data.service';
@@ -14,6 +13,7 @@ import { PlaceStorage, queryStorage, removeStorage } from './storage.fn';
 import { Dialog } from '@angular/cdk/dialog';
 import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
+import { RelativeTimeComponent } from '../../ui/relative-time.component';
 import { AdminDomainSelectComponent } from '../admin-domain-select.component';
 @Component({
     selector: 'app-storage',
@@ -129,7 +129,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
         </ng-template>
         <ng-template #date_from_template let-data="data">
             <div class="px-4 py-3">
-                {{ +data * 1000 | dateFrom }}
+                <app-relative-time [time]="+data * 1000" />
             </div>
         </ng-template>
         <ng-template #bool_template let-data="data">
@@ -173,13 +173,13 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     `,
     styles: [``],
     imports: [
+        RelativeTimeComponent,
         ProgressBarComponent,
         TooltipDirective,
         AdminDomainSelectComponent,
         IconComponent,
         TranslatePipe,
         SimpleTableComponent,
-        DateFromPipe,
     ],
 })
 export class StorageComponent implements OnInit {
