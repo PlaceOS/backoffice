@@ -613,7 +613,7 @@ export class SystemStateService extends AsyncHandler {
         details.loading('Sorting modules by class...');
         let sorted_modules = [];
         if (alphabetical) {
-            sorted_modules = [...modules].sort((a, b) => {
+            sorted_modules = modules.toSorted((a, b) => {
                 const class_a = (
                     a.custom_name ||
                     a.name ||

@@ -745,11 +745,11 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
             const direction = reverse ? -1 : 1;
             const sort_fn = this.column(key)?.sort_fn;
             if (sort_fn) {
-                data = [...data].sort(
+                data = data.toSorted(
                     (a, b) => direction * sort_fn(a[key], b[key]),
                 );
             } else if (typeof data[0][key] === 'number') {
-                data = [...data].sort((a, b) => direction * (a[key] - b[key]));
+                data = data.toSorted((a, b) => direction * (a[key] - b[key]));
             } else {
                 // Build each text key once, not once per comparison
                 const keyed = data.map((row) => ({

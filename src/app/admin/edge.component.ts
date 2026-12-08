@@ -257,7 +257,7 @@ export class PlaceEdgeComponent implements OnInit {
         try {
             const { data } = await edges.query({}).then(orThrowPage);
             this.edge_list.set(
-                [...(data || [])].sort((a, b) => a.id?.localeCompare(b.id)),
+                (data || []).toSorted((a, b) => a.id?.localeCompare(b.id)),
             );
         } catch (err) {
             notifyError(

@@ -251,7 +251,7 @@ export class PlaceExtensionsComponent implements OnInit {
 
     public editExtension(item?: BackofficeExtension) {
         const ref = this._dialog.open(ExtensionModalComponent, {
-            data: { item: item ? JSON.parse(JSON.stringify(item)) : undefined },
+            data: { item: item ? structuredClone(item) : undefined },
         });
         waitForEvent(
             ref.componentInstance.event,

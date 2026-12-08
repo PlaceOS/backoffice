@@ -86,9 +86,7 @@ export class TriggerStateService {
             height: 'auto',
             data: {
                 trigger: this.active_item,
-                condition: condition
-                    ? JSON.parse(JSON.stringify(condition))
-                    : undefined,
+                condition: condition ? structuredClone(condition) : undefined,
                 system: template,
             },
         });

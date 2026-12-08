@@ -133,7 +133,7 @@ async function queryBuildJobs(
 function mergeJobs(jobs: readonly BuildJob[]): BuildJob[] {
     const order = Object.keys(STATE_LABELS) as BuildMonitorState[];
     // In the order a job goes through, so a later state wins
-    const sorted = [...jobs].sort(
+    const sorted = jobs.toSorted(
         (a, b) => order.indexOf(a.state) - order.indexOf(b.state),
     );
     const by_id = new Map(sorted.map((job) => [job.id, job]));

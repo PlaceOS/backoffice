@@ -226,8 +226,8 @@ export function generateBasicHandlers<T = MockItem>(
         path: endpoint,
         method: 'GET',
         callback: (event) =>
-            [...list()]
-                .sort((a, b) =>
+            list()
+                .toSorted((a, b) =>
                     `${a.name || ''}`.localeCompare(`${b.name || ''}`),
                 )
                 .filter((item) => filter(item, event.query_params)),
