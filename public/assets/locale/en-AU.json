@@ -369,7 +369,9 @@
         "PLAYLISTS": "Playlists",
         "PLAYLISTS_SEARCH": "Search playlists to add...",
         "PLAYLISTS_EMPTY": "No playlists assigned to this trigger",
-        "PLAYLIST_REMOVE": "Remove playlist"
+        "PLAYLIST_REMOVE": "Remove playlist",
+        "ZONE_UNSAVED": "Unsaved",
+        "MODULE_ORDER_SAVE": "Save module order"
     },
     "MODULES": {
         "SINGULAR": "Module",
@@ -430,7 +432,8 @@
         "STATUS_STOPPED": "Stopped",
         "STATUS_WAITING": "Waiting",
         "STATUS_ONLINE": "Online",
-        "STATUS_OFFLINE": "Offline"
+        "STATUS_OFFLINE": "Offline",
+        "RUNTIME_ERROR": "Runtime error"
     },
     "ZONES": {
         "SINGULAR": "Zone",

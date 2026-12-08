@@ -86,4 +86,56 @@ describe('SystemZonesComponent', () => {
         expect(reorderZones).toHaveBeenCalledWith(['zone-2', 'zone-1']);
         expect(component.zone_order()).toEqual(['zone-2', 'zone-1']);
     });
+
+    it('keeps a zone added after a move at the end, and saves the full order', async () => {
+        const system = newItem(System, {
+            id: 'sys-1',
+            zones: ['zone-1', 'zone-2'],
+        });
+        const addZones = vi.fn(async (zones: Zone[]) => {
+            system.zones = [...system.zones, ...zones.map((_) => _.id)];
+            return true;
+        });
+        const reorderZones = vi.fn(async () => true);
+        TestBed.configureTestingModule({
+            imports: [SystemZonesComponent],
+            providers: [
+                provideZonelessChangeDetection(),
+                provideRouter([]),
+                {
+                    provide: SystemStateService,
+                    useValue: {
+                        item: signal(system),
+                        zones: signal([
+                            newItem(Zone, { id: 'zone-1' }),
+                            newItem(Zone, { id: 'zone-2' }),
+                        ]),
+                        loading: signal({}),
+                        active_item: system,
+                        addZones,
+                        reorderZones,
+                    },
+                },
+            ],
+        });
+        const fixture = TestBed.createComponent(SystemZonesComponent);
+        const component = fixture.componentInstance;
+        await fixture.whenStable();
+        await component.reorder([0, 1]);
+        component.addPendingZone(newItem(Zone, { id: 'zone-3' }));
+        expect(component.zones().map((_) => _.id)).toEqual([
+            'zone-2',
+            'zone-1',
+            'zone-3',
+        ]);
+
+        await component.saveChanges();
+
+        expect(reorderZones).toHaveBeenCalledWith([
+            'zone-2',
+            'zone-1',
+            'zone-3',
+        ]);
+        expect(component.has_changes()).toBe(false);
+    });
 });
