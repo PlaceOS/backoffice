@@ -28,12 +28,14 @@ import { OptionComponent } from '../ui/controls/option.component';
 import { CounterComponent } from '../ui/counter.component';
 import { ImageListFieldComponent } from '../ui/custom-fields/image-list-field.component';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
+import { ObjectListFieldComponent } from '../ui/custom-fields/object-list-field.component';
 import { FullscreenModalShellComponent } from '../ui/fullscreen-modal-shell.component';
 import { IconComponent } from '../ui/icon.component';
 import { SettingsToggleComponent } from '../ui/settings-toggle.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 import {
     applySystemFormSchema,
+    cleanCameraFeeds,
     generateSystemFormModel,
 } from './systems.utilities';
 
@@ -446,35 +448,39 @@ const TIMEZONE_OPTION_LIMIT = 50;
                             </app-form-field>
                         </div>
                     }
-                    @if (form.camera_snapshot_urls) {
+                    @if (form.camera_feeds) {
                         <div class="field">
                             <label
-                                for="camera-snap-url"
+                                for="camera-feeds"
+                                id="camera-feeds-label"
                                 [class.error]="
-                                    form.camera_snapshot_urls().invalid() &&
-                                    form.camera_snapshot_urls().touched()
+                                    form.camera_feeds().invalid() &&
+                                    form.camera_feeds().touched()
                                 "
                             >
-                                {{ 'SYSTEMS.CAMERA_SNAPSHOT_URL' | translate }}
+                                {{ 'SYSTEMS.CAMERA_FEEDS' | translate }}
                             </label>
-                            <app-form-field class="w-full">
-                                <app-chip-list
-                                    inputId="camera-snap-url"
-                                    aria-label="Camera Snapshot URL List"
-                                    editable
-                                    [placeholder]="
-                                        'SYSTEMS.CAMERA_SNAPSHOT_URL'
-                                            | translate
-                                    "
-                                    [separators]="['Enter', ',', ' ']"
-                                    [formField]="form.camera_snapshot_urls"
-                                />
-                                @if (form.camera_snapshot_urls().invalid()) {
-                                    <div error>
-                                        {{ 'SYSTEMS.URL_VALID' | translate }}
-                                    </div>
-                                }
-                            </app-form-field>
+                            <object-list-field
+                                id="camera-feeds"
+                                role="group"
+                                aria-labelledby="camera-feeds-label"
+                                [fields]="['name', 'url']"
+                                [labels]="[
+                                    'SYSTEMS.CAMERA_FEED_NAME' | translate,
+                                    'SYSTEMS.CAMERA_FEED_URL' | translate,
+                                ]"
+                                [formField]="form.camera_feeds"
+                            />
+                            @if (
+                                form.camera_feeds().invalid() &&
+                                form.camera_feeds().touched()
+                            ) {
+                                <div class="error">
+                                    {{
+                                        'SYSTEMS.CAMERA_FEEDS_VALID' | translate
+                                    }}
+                                </div>
+                            }
                         </div>
                     }
                     @if (form.room_booking_url) {
@@ -512,6 +518,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
         OptionComponent,
         FormFieldComponent,
         ImageListFieldComponent,
+        ObjectListFieldComponent,
         FormField,
         TranslatePipe,
         IconComponent,
@@ -589,7 +596,10 @@ export class SystemFormComponent {
                 // The save fills the support URL fields and drops the fields
                 // that the API does not take, such as `settings`.
                 return ACTIONS.systems.save(
-                    mergeFormItem(this._data.item, form_value),
+                    mergeFormItem(this._data.item, {
+                        ...form_value,
+                        camera_feeds: cleanCameraFeeds(form_value.camera_feeds),
+                    }),
                 );
             },
         );

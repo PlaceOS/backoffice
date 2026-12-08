@@ -118,35 +118,24 @@ test.describe('Systems', () => {
             await expect(systems.itemName).toHaveText(ACTIVITY_SPACE_TITLE);
         });
 
-        test('AC-SYS-003-5: a camera snapshot URL can be edited', async ({
-            page,
-        }) => {
+        test('AC-SYS-003-5: a camera feed can be added', async () => {
             await systems.gotoItem(ACTIVITY_SPACE);
             await systems.openEditModal();
-            const input = systems.dialog.locator('#camera-snap-url');
-            await input.fill('https://cam.example.com/old.jpg');
-            await input.press('Enter');
-
-            await systems.dialog
-                .getByRole('button', {
-                    name: 'Edit https://cam.example.com/old.jpg',
-                })
-                .click();
-            const edit_input = systems.dialog.locator('.chip-edit');
-            await expect(edit_input).toBeFocused();
-            await page.keyboard.press('ControlOrMeta+A');
-            await page.keyboard.type('https://cam.example.com/new.jpg');
-            await page.keyboard.press('Enter');
+            const feeds = systems.dialog.getByRole('group', {
+                name: 'Camera feeds',
+            });
+            await feeds.getByRole('button', { name: 'New item' }).click();
+            await feeds.getByLabel('Name 1').fill('Front');
+            await feeds
+                .getByLabel('Snapshot URL 1')
+                .fill('https://cam.example.com/front.jpg');
             await systems.saveButton.click();
             await expect(systems.dialog).toBeHidden();
 
             await systems.openEditModal();
-            const chips = systems.dialog.locator(
-                '[aria-label="Camera Snapshot URL List"] .chip',
-            );
-            await expect(chips).toHaveCount(1);
-            await expect(chips).toContainText(
-                'https://cam.example.com/new.jpg',
+            await expect(feeds.getByLabel('Name 1')).toHaveValue('Front');
+            await expect(feeds.getByLabel('Snapshot URL 1')).toHaveValue(
+                'https://cam.example.com/front.jpg',
             );
         });
     });
