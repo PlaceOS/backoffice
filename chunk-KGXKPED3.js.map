@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "src/app/common/dates.ts"
+  ],
+  "sourcesContent": [
+    "/**\n * Date and time in the language of the app, e.g. \"8 Dec 2026, 1:05 pm\".\n * The browser language is the fallback for a language that Intl rejects\n */\nexport function formatDateTime(time: number | string | Date) {\n    const options: Intl.DateTimeFormatOptions = {\n        dateStyle: 'medium',\n        timeStyle: 'short',\n    };\n    const date = new Date(time);\n    try {\n        const lang = document.documentElement.lang || undefined;\n        return new Intl.DateTimeFormat(lang, options).format(date);\n    } catch {\n        return new Intl.DateTimeFormat(undefined, options).format(date);\n    }\n}\n"
+  ],
+  "mappings": ";AAIO,SAAS,eAAe,MAA8B;AACzD,QAAM,UAAsC;AAAA,IACxC,WAAW;AAAA,IACX,WAAW;AAAA,EACf;AACA,QAAM,OAAO,IAAI,KAAK,IAAI;AAC1B,MAAI;AACA,UAAM,OAAO,SAAS,gBAAgB,QAAQ;AAC9C,WAAO,IAAI,KAAK,eAAe,MAAM,OAAO,EAAE,OAAO,IAAI;AAAA,EAC7D,QAAQ;AACJ,WAAO,IAAI,KAAK,eAAe,QAAW,OAAO,EAAE,OAAO,IAAI;AAAA,EAClE;AACJ;",
+  "names": [],
+  "debugId": "c9169ec3-0cdb-51fe-9759-876e9d0c2517"
+}

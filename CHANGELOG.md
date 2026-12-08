@@ -20,10 +20,19 @@ All notable changes to this project will be documented in this file.
 - Custom tooltips show their open state, and hover panels can be hovered and focused
 - The hidden columns button carries its own popup state
 - Tab rows have a name and keep the selected tab in view
+- Name the plugin preview, the findings table and the edge info button
+
+#### Domains
+
+- Drop login and logout URL errors that could never show
 
 #### Forms
 
 - No spellcheck or autocapitalise on URL and ID fields
+
+#### I18n
+
+- Dates follow the app language, and relative times give the date
 
 #### Items
 
@@ -33,9 +42,17 @@ All notable changes to this project will be documented in this file.
 
 - Full-height views use dynamic viewport units
 
+#### Mock
+
+- Read the mock flag as a URL parameter
+
 #### Organisations
 
 - Apply council review fixes
+
+#### Systems
+
+- Zone and module order changes save once and in full
 
 #### Theme
 
@@ -44,6 +61,10 @@ All notable changes to this project will be documented in this file.
 #### Uploads
 
 - Send the selected organisation
+
+#### Users
+
+- Remove decoy autofill fields from the user form
 
 ### Documentation
 

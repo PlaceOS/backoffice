@@ -1,18 +1,18 @@
 import {
   authorisedAdminGuard,
   authorisedUserGuard
-} from "./chunk-PMJR3AIB.js";
+} from "./chunk-G2BWMCEE.js";
 import {
   ProgressBarComponent
-} from "./chunk-BZMTR2HE.js";
+} from "./chunk-GVSJBM3P.js";
 import {
   BackofficeUsersService
-} from "./chunk-KCU5OTKZ.js";
+} from "./chunk-7Z4WKIPZ.js";
 import {
   tenants_exports
 } from "./chunk-J7UIOKFA.js";
-import "./chunk-J24VJC73.js";
-import "./chunk-APPOM3BM.js";
+import "./chunk-674OWQVH.js";
+import "./chunk-7N2XFDVP.js";
 import "./chunk-TCQX5TOL.js";
 import {
   ActivatedRoute,
@@ -24,37 +24,38 @@ import {
 } from "./chunk-T3FLJUD4.js";
 import {
   SettingsService
-} from "./chunk-FPVDKXJD.js";
+} from "./chunk-FE7UPUEZ.js";
 import {
   VERSION
-} from "./chunk-XTZSUMQO.js";
+} from "./chunk-4QKSDNKN.js";
 import {
   AsyncHandler
 } from "./chunk-A6VGRDHN.js";
 import {
   currentUser
-} from "./chunk-SRTXX4K5.js";
+} from "./chunk-YNFKVV43.js";
 import {
   authority,
   backofficeConfig,
   getLoadingMessage,
   invalidateToken,
   isMock,
+  mockEnabled,
   online,
   setLoadingMessage,
   setupPlace
-} from "./chunk-XNCZCMET.js";
+} from "./chunk-LH7DXEKG.js";
 import {
   waitForSignalValue
 } from "./chunk-OTF7M54K.js";
 import {
   TranslatePipe
-} from "./chunk-HYFWNFI2.js";
+} from "./chunk-2R5H2H5E.js";
 import {
   LocaleService,
   localeFromUrl,
   setTranslationService
-} from "./chunk-DF2RUQ3U.js";
+} from "./chunk-IW2OK7HI.js";
 import "./chunk-SGELKTWT.js";
 import {
   CallFailed,
@@ -833,15 +834,15 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
 // src/app/app.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-RIWM4ESC.js").then((m) => m.ToastOutletComponent)
+  import("./chunk-353CM767.js").then((m) => m.ToastOutletComponent)
 ];
 var AppComponent_Conditional_1_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-DCWHS7ED.js").then((m) => m.GlobalBannerComponent)
+  import("./chunk-CNGN44WO.js").then((m) => m.GlobalBannerComponent)
 ];
 var AppComponent_Conditional_1_Defer_8_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-37TVNQ2O.js").then((m) => m.UploadListComponent)
+  import("./chunk-YKPBL6RO.js").then((m) => m.UploadListComponent)
 ];
 var AppComponent_Conditional_9_Defer_2_DepsFn = () => [
   /* @ts-ignore */
@@ -1092,7 +1093,7 @@ var AppComponent = class _AppComponent {
       return;
     const [tenant_list, { tenantExpiryBanner }] = await Promise.all([
       tenants_exports.query({}).then(orThrow).catch(() => []),
-      import("./chunk-EMBT72TU.js")
+      import("./chunk-JBBUFEZF.js")
     ]);
     const banner = tenantExpiryBanner(tenant_list);
     if (banner)
@@ -1166,11 +1167,11 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chunk-DCWHS7ED.js").then((m) => m.GlobalBannerComponent),
+    import("./chunk-CNGN44WO.js").then((m) => m.GlobalBannerComponent),
     /* @ts-ignore */
-    import("./chunk-37TVNQ2O.js").then((m) => m.UploadListComponent),
+    import("./chunk-YKPBL6RO.js").then((m) => m.UploadListComponent),
     /* @ts-ignore */
-    import("./chunk-RIWM4ESC.js").then((m) => m.ToastOutletComponent),
+    import("./chunk-353CM767.js").then((m) => m.ToastOutletComponent),
     /* @ts-ignore */
     import("./chunk-F4CCYLSQ.js").then((m) => m.TooltipDirective),
     /* @ts-ignore */
@@ -1360,55 +1361,55 @@ var appRoutes = [
   {
     path: "modules",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-QMY7RF5S.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-WY7IOKGC.js").then((m) => m.ROUTES)
   },
   {
     path: "domains",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-X5J5COEM.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-ZRBOBCR2.js").then((m) => m.ROUTES)
   },
   {
     path: "drivers",
     data: { role_only: true },
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-OJW7DNR7.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-DSZELKJT.js").then((m) => m.ROUTES)
   },
   {
     path: "groups",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-JWAJ36VD.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-EOXG57FO.js").then((m) => m.ROUTES)
   },
   {
     path: "systems",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-2E6CFGVW.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-B7M7PR7E.js").then((m) => m.ROUTES)
   },
   {
     path: "repositories",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-HJMRK2DI.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-THNZNPST.js").then((m) => m.ROUTES)
   },
   {
     path: "triggers",
     data: { role_only: true },
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-FLOZKZUI.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-JLU6OVMO.js").then((m) => m.ROUTES)
   },
   {
     path: "users",
     data: { allow_subsystem: true },
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-LB2H5NXN.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-QMNGDCTO.js").then((m) => m.ROUTES)
   },
   {
     path: "zones",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-KUE6Y6FC.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-WZLXN3O7.js").then((m) => m.ROUTES)
   },
   {
     path: "admin",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-C4AH46KS.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-35KVTADC.js").then((m) => m.ROUTES)
   },
   { path: "**", redirectTo: "systems" }
 ];
@@ -1452,7 +1453,7 @@ var appConfig = {
 };
 
 // src/main.ts
-var is_mock = location.href.includes("mock=true") || localStorage.getItem("BACKOFFICE.mock") === "true";
+var is_mock = mockEnabled();
 var bootstrap = async () => {
   if (is_mock) {
     await import("./chunk-2M5ZQPOS.js");
@@ -1462,5 +1463,5 @@ var bootstrap = async () => {
   );
 };
 bootstrap();
-//# debugId=9de79880-db90-5e4f-a24b-37c44d8ec90d
+//# debugId=0f072e65-95a1-58aa-8a01-6a52916c6288
 //# sourceMappingURL=main.js.map

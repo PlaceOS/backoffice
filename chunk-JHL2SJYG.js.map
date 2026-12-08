@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "src/app/ui/relative-time.component.ts"
+  ],
+  "sourcesContent": [
+    "import { Component, computed, input } from '@angular/core';\nimport { formatDateTime } from '../common/dates';\nimport { TooltipDirective } from './controls/tooltip.directive';\nimport { DateFromPipe } from './pipes/date-from.pipe';\n\n/**\n * Relative time, such as \"3 days ago\". The tooltip, which screen readers\n * also read, gives the date and time\n */\n@Component({\n    selector: 'app-relative-time',\n    template: `\n        <time\n            class=\"select-text\"\n            [attr.datetime]=\"iso()\"\n            [appTooltip]=\"absolute()\"\n        >\n            {{ time() | dateFrom }}\n        </time>\n    `,\n    imports: [TooltipDirective, DateFromPipe],\n})\nexport class RelativeTimeComponent {\n    /** Time in milliseconds */\n    public readonly time = input.required<number>();\n\n    public readonly iso = computed(() => new Date(this.time()).toISOString());\n    public readonly absolute = computed(() => formatDateTime(this.time()));\n}\n"
+  ],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;AAsBM,IAAO,wBAAP,MAAO,uBAAqB;;EAEd,OAAO,MAAM;;;;;;EAEb,MAAM;IAAS,MAAM,IAAI,KAAK,KAAK,KAAI,CAAE,EAAE,YAAW;;;;;;EACtD,WAAW;IAAS,MAAM,eAAe,KAAK,KAAI,CAAE;;;;;;;qCAL3D,wBAAqB;EAAA;yEAArB,wBAAqB,WAAA,CAAA,CAAA,mBAAA,CAAA,GAAA,QAAA,EAAA,MAAA,CAAA,GAAA,MAAA,EAAA,GAAA,OAAA,GAAA,MAAA,GAAA,QAAA,CAAA,CAAA,GAAA,eAAA,GAAA,YAAA,CAAA,GAAA,UAAA,SAAA,+BAAA,IAAA,KAAA;AAAA,QAAA,KAAA,GAAA;AAV1B,MAAA,yBAAA,GAAA,QAAA,CAAA;AAKI,MAAA,iBAAA,CAAA;;AACJ,MAAA,uBAAA;;;AAHI,MAAA,qBAAA,cAAA,IAAA,SAAA,CAAA;;AAEA,MAAA,oBAAA;AAAA,MAAA,6BAAA,KAAA,sBAAA,GAAA,GAAA,IAAA,KAAA,CAAA,GAAA,GAAA;;oBAGE,kBAAkB,YAAY,GAAA,eAAA,EAAA,CAAA;;;sEAE/B,uBAAqB,CAAA;UAbjC;WAAU;MACP,UAAU;MACV,UAAU;;;;;;;;;MASV,SAAS,CAAC,kBAAkB,YAAY;KAC3C;;;;6EACY,uBAAqB,EAAA,WAAA,yBAAA,UAAA,yCAAA,YAAA,GAAA,CAAA;AAAA,GAAA;",
+  "names": [],
+  "debugId": "a3d37583-692e-5966-8b65-c2c1954b12d9"
+}
