@@ -105,6 +105,10 @@ export class MyComponent extends AsyncHandler {
 - Form errors: put `<div error>` in an `app-form-field`. It shows when its `[formField]` or `ngModel` control is touched and invalid
 - A `<form>` with only signal forms (no `FormsModule`) has no `NgForm` to stop a native submit. Add `(submit)="$event.preventDefault()"`, or Enter in a field reloads the app
 - Give each control a name: a `<label for>` that matches the control `id`, or `aria-labelledby` on an `app-select`. A placeholder is not a name
+- Mark a required field with `<span aria-hidden="true">*</span>` in its label. The control gives the required state: signal forms add `required` to native inputs. Add `aria-required="true"` to an `app-select`
+- After a failed submit, call `reportInvalidForm(form)` from `common/forms.ts`. It lists the invalid fields and focuses the first one. `submitFormDialog` calls it for you
+- Copy with `copyText(text, message)` from `common/clipboard.ts`. It shows an error toast when the copy fails
+- A row action button names its row, e.g. `[attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + row.name"`
 - Add a `ripple` attribute to an element for a press ripple. Use native `<input type="checkbox">` for checkboxes, with `role="switch"` for a switch
 - Motion: each route change is a view transition (styles in `src/styles.css`). Add a `page-transition` attribute to a routed content area to crossfade it. For enter motion use the `animate-fade-in`, `animate-dialog-enter` and `animate-slide-in-up` classes. For exit motion use `animate.leave`. Stop motion that moves or scales for `prefers-reduced-motion`
 - Use **IconComponent** for icons. The default icon font is a subset of the icons in the source. After you add icons, run `bun config/icon-subset.ts` (needs `pip install fonttools brotli`). An icon that is not in the subset still shows, but it loads the full 420 KB font

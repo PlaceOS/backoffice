@@ -87,6 +87,13 @@ test.describe('Triggers', () => {
             await expect(
                 triggers.dialog.locator('app-form-field [error]:visible'),
             ).toBeVisible();
+            // Keyboard and screen reader users land on the error
+            await expect(
+                triggers.dialog.getByRole('textbox', {
+                    name: 'Name',
+                    exact: true,
+                }),
+            ).toBeFocused();
         });
 
         // The form has one text field, so Enter submits it natively
