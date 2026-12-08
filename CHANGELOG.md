@@ -16,6 +16,10 @@ All notable changes to this project will be documented in this file.
 - Stop screen readers reading the required asterisk
 - Admin page titles are headings
 - Copy controls in admin details and driver about are named buttons
+- Toasts stay while hovered or focused, in a named region that fits small screens
+- Custom tooltips show their open state, and hover panels can be hovered and focused
+- The hidden columns button carries its own popup state
+- Tab rows have a name and keep the selected tab in view
 
 #### Forms
 
@@ -25,9 +29,17 @@ All notable changes to this project will be documented in this file.
 
 - Know the section at once when the first page loads late
 
+#### Layout
+
+- Full-height views use dynamic viewport units
+
 #### Organisations
 
 - Apply council review fixes
+
+#### Theme
+
+- Native UI follows the dark theme, and the diff viewer follows the toggle
 
 #### Uploads
 
