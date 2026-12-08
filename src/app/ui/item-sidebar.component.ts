@@ -730,7 +730,7 @@ export class ItemSidebarComponent
             })
             .then(orThrowPage)
             .catch(reportLoadError({ data: [] }));
-        const groups = [...response.data].sort((a, b) =>
+        const groups = response.data.toSorted((a, b) =>
             this.displayName(a).localeCompare(this.displayName(b)),
         );
         this.group_hierarchy.set(groups);

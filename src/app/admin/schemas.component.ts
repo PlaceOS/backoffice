@@ -156,7 +156,7 @@ export class AdminSchemasComponent implements OnInit {
 
     public copySchema() {
         if (!this.active_schema()) return;
-        this.schema_copy.set(JSON.parse(JSON.stringify(this.active_schema())));
+        this.schema_copy.set(structuredClone(this.active_schema()));
     }
 
     public async newSchema() {

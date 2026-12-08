@@ -201,7 +201,7 @@ export class ZonesStateService {
             if (!full) return { ...empty, total: response.total };
             return {
                 total: response.total,
-                data: [...response.data].sort((a, b) =>
+                data: response.data.toSorted((a, b) =>
                     (a.group?.name || a.group_id).localeCompare(
                         b.group?.name || b.group_id,
                     ),

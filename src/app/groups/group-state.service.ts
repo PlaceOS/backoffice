@@ -73,7 +73,7 @@ export class GroupStateService {
             if (!full) return { ...empty, total: response.total };
             return {
                 total: response.total,
-                data: [...response.data].sort((a, b) =>
+                data: response.data.toSorted((a, b) =>
                     (a.user?.name || a.user_id).localeCompare(
                         b.user?.name || b.user_id,
                     ),
@@ -112,7 +112,7 @@ export class GroupStateService {
             if (!full) return { ...empty, total: response.total };
             return {
                 total: response.total,
-                data: [...response.data].sort((a, b) =>
+                data: response.data.toSorted((a, b) =>
                     (a.zone?.name || a.zone_id).localeCompare(
                         b.zone?.name || b.zone_id,
                     ),

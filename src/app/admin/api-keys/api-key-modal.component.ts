@@ -388,7 +388,7 @@ export class APIKeyModalComponent extends AsyncHandler implements OnInit {
     });
     public readonly users = computed(() => {
         const search = this.search_term().trim().toLowerCase();
-        const list = [...this.user_list()].sort((a, b) =>
+        const list = this.user_list().toSorted((a, b) =>
             (a.name || '').localeCompare(b.name || ''),
         );
         // The selected user's label fills the input; don't filter it away.
