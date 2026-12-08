@@ -64,6 +64,9 @@ const task_details = {};
                         </icon>
                     </div>
                     <input
+                        [attr.aria-label]="
+                            'ADMIN.CLUSTERS_SEARCH_PROCESSES' | translate
+                        "
                         [(ngModel)]="filter"
                         [placeholder]="
                             'ADMIN.CLUSTERS_SEARCH_PROCESSES' | translate

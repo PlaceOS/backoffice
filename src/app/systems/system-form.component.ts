@@ -49,7 +49,11 @@ const TIMEZONE_OPTION_LIMIT = 50;
             (save)="submit()"
         >
             @if (form) {
-                <form system class="flex w-full flex-col">
+                <form
+                    system
+                    class="flex w-full flex-col"
+                    (submit)="$event.preventDefault()"
+                >
                     @if (form.zone && !item().id) {
                         <div class="field">
                             <label

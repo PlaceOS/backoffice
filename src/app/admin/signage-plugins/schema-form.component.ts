@@ -19,6 +19,9 @@ import { SettingsToggleComponent } from '../../ui/settings-toggle.component';
 /** A loosely-typed record for JSON Schema objects. */
 type JsonSchema = Record<string, unknown>;
 
+/** Counter for unique element IDs, as a page can show more than one form */
+let next_id = 0;
+
 /** Describes a single field derived from a JSON Schema property. */
 export interface SchemaField {
     key: string;
@@ -106,19 +109,34 @@ export function buildFormFromFields(
                         }
                         @case ('select') {
                             <div class="field">
-                                <label [for]="field.key">
+                                <label
+                                    [for]="fieldId($index)"
+                                    [id]="fieldId($index, 'label')"
+                                >
                                     {{ field.label }}
                                     @if (field.required && enforce_required()) {
                                         <span>*</span>
                                     }
                                 </label>
                                 @if (field.description) {
-                                    <p class="mt-0 text-xs opacity-60">
+                                    <p
+                                        class="mt-0 text-xs opacity-60"
+                                        [id]="fieldId($index, 'hint')"
+                                    >
                                         {{ field.description }}
                                     </p>
                                 }
                                 <app-form-field class="no-subscript w-full">
                                     <app-select
+                                        [id]="fieldId($index)"
+                                        [attr.aria-labelledby]="
+                                            fieldId($index, 'label')
+                                        "
+                                        [attr.aria-describedby]="
+                                            field.description
+                                                ? fieldId($index, 'hint')
+                                                : null
+                                        "
                                         [ngModel]="fieldValue(field.key)"
                                         [disabled]="disabled()"
                                         (ngModelChange)="
@@ -142,20 +160,32 @@ export function buildFormFromFields(
                         }
                         @case ('number') {
                             <div class="field">
-                                <label [for]="field.key">
+                                <label
+                                    [for]="fieldId($index)"
+                                    [id]="fieldId($index, 'label')"
+                                >
                                     {{ field.label }}
                                     @if (field.required && enforce_required()) {
                                         <span>*</span>
                                     }
                                 </label>
                                 @if (field.description) {
-                                    <p class="mt-0 text-xs opacity-60">
+                                    <p
+                                        class="mt-0 text-xs opacity-60"
+                                        [id]="fieldId($index, 'hint')"
+                                    >
                                         {{ field.description }}
                                     </p>
                                 }
                                 <app-form-field class="no-subscript w-full">
                                     <input
                                         type="number"
+                                        [id]="fieldId($index)"
+                                        [attr.aria-describedby]="
+                                            field.description
+                                                ? fieldId($index, 'hint')
+                                                : null
+                                        "
                                         [ngModel]="fieldValue(field.key)"
                                         [disabled]="disabled()"
                                         (ngModelChange)="
@@ -171,19 +201,31 @@ export function buildFormFromFields(
                         }
                         @default {
                             <div class="field">
-                                <label [for]="field.key">
+                                <label
+                                    [for]="fieldId($index)"
+                                    [id]="fieldId($index, 'label')"
+                                >
                                     {{ field.label }}
                                     @if (field.required && enforce_required()) {
                                         <span>*</span>
                                     }
                                 </label>
                                 @if (field.description) {
-                                    <p class="mt-0 text-xs opacity-60">
+                                    <p
+                                        class="mt-0 text-xs opacity-60"
+                                        [id]="fieldId($index, 'hint')"
+                                    >
                                         {{ field.description }}
                                     </p>
                                 }
                                 <app-form-field class="no-subscript w-full">
                                     <input
+                                        [id]="fieldId($index)"
+                                        [attr.aria-describedby]="
+                                            field.description
+                                                ? fieldId($index, 'hint')
+                                                : null
+                                        "
                                         [ngModel]="fieldValue(field.key)"
                                         [disabled]="disabled()"
                                         (ngModelChange)="
@@ -264,6 +306,17 @@ export class SchemaFormComponent implements ControlValueAccessor {
 
     public setDisabledState(disabled: boolean): void {
         this.disabled.set(disabled);
+    }
+
+    /** Prefix for the IDs that link each label and hint to its control */
+    private readonly _id = `schema-form-${next_id++}`;
+
+    /**
+     * ID of the control for the field at `index`, or of its `label` or `hint`.
+     * Schema keys can have spaces, so the ID uses the index.
+     */
+    public fieldId(index: number, part?: 'label' | 'hint') {
+        return part ? `${this._id}-${index}-${part}` : `${this._id}-${index}`;
     }
 
     public fieldValue(key: string) {

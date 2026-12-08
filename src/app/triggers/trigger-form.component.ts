@@ -37,6 +37,7 @@ import {
                 <form
                     trigger
                     class="flex w-xl max-w-[calc(100vw-4rem)] flex-col"
+                    (submit)="$event.preventDefault()"
                 >
                     @if (form.name) {
                         <div class="field">

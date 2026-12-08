@@ -59,13 +59,14 @@ export interface APIKeyModalData {
         >
             <form class="w-full">
                 <div class="flex flex-col">
-                    <label for="name"
+                    <label for="key-name"
                         >{{ 'COMMON.FIELD_NAME' | translate
                         }}<span>*</span></label
                     >
                     <app-form-field>
                         <input
                             [placeholder]="'COMMON.FIELD_NAME' | translate"
+                            id="key-name"
                             [formField]="form.name"
                         />
                         <div error>
@@ -74,7 +75,7 @@ export interface APIKeyModalData {
                     </app-form-field>
                 </div>
                 <div class="flex flex-col">
-                    <label for="name">{{
+                    <label for="key-description">{{
                         'COMMON.FIELD_DESCRIPTION' | translate
                     }}</label>
                     <app-form-field>
@@ -82,6 +83,7 @@ export interface APIKeyModalData {
                             [placeholder]="
                                 'COMMON.FIELD_DESCRIPTION' | translate
                             "
+                            id="key-description"
                             [formField]="form.description"
                         ></textarea>
                     </app-form-field>

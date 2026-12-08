@@ -114,6 +114,10 @@ import { BackofficeExtension } from '../extensions.component';
                             <div class="field">
                                 <app-form-field>
                                     <input
+                                        [attr.aria-label]="
+                                            'ADMIN.EXTENSIONS_CONDITION_FIELD'
+                                                | translate
+                                        "
                                         name="condition-field"
                                         [(ngModel)]="condition[0]"
                                         [ngModelOptions]="{ standalone: true }"
@@ -127,6 +131,10 @@ import { BackofficeExtension } from '../extensions.component';
                             <div class="field">
                                 <app-form-field>
                                     <app-select
+                                        [attr.aria-label]="
+                                            'ADMIN.EXTENSIONS_CONDITION_OP'
+                                                | translate
+                                        "
                                         [(ngModel)]="condition[1]"
                                         [ngModelOptions]="{ standalone: true }"
                                         [placeholder]="
@@ -150,6 +158,10 @@ import { BackofficeExtension } from '../extensions.component';
                             <div class="field">
                                 <app-form-field>
                                     <input
+                                        [attr.aria-label]="
+                                            'ADMIN.EXTENSIONS_CONDITION_VALUE'
+                                                | translate
+                                        "
                                         name="value"
                                         [disabled]="
                                             condition[1] === 'truthy' ||

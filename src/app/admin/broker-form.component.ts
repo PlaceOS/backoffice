@@ -36,7 +36,11 @@ import {
             (save)="submit()"
         >
             @if (form) {
-                <form broker class="flex flex-col">
+                <form
+                    broker
+                    class="flex flex-col"
+                    (submit)="$event.preventDefault()"
+                >
                     @if (form.name) {
                         <div class="field">
                             <label
