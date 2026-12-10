@@ -717,17 +717,7 @@ export class ItemSidebarComponent
     private async loadGroupHierarchy() {
         this.group_hierarchy_loading.set(true);
         const response = await groups_v7
-            .query({
-                limit: 2500,
-                fields: [
-                    'id',
-                    'name',
-                    'description',
-                    'authority_id',
-                    'parent_id',
-                    'children_count',
-                ],
-            })
+            .query({ limit: 2500 })
             .then(orThrowPage)
             .catch(reportLoadError({ data: [] }));
         const groups = [...response.data].sort((a, b) =>
