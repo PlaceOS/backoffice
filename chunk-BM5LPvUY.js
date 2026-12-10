@@ -1,2 +1,0 @@
-import{Hn as eu,R as Ge,_t as Oe,m as Ct,x as E}from"./chunk-OrSfnPuV.js";import{b as q,m as O}from"./main-QK63U7X3.js";import{t as T}from"./chunk-DCO7acuY.js";function D(u){let i=E(q),m=T(i.events.pipe(Ge(t=>t instanceof O),Oe(t=>t.urlAfterRedirects)),{initialValue:i.url}),p=Ct(()=>m().split(/[?#]/)[0].split(`/`)[3]),b=eu({source:()=>({id:u(),tab:p()}),computation:(t,n)=>({id:t.id,tabs:new Set([...n&&n.value.id===t.id?n.value.tabs:[],t.tab])})});return Ct(()=>b().tabs)}export{D as t};
-//# debugId=c37373c2-9b77-5f54-ba39-85c9f5658cbf

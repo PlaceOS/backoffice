@@ -2,6 +2,122 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2612.5] - 2026-12-10
+
+### Bug Fixes
+
+#### A11y
+
+- Restore zoom, forced-colors focus and form control names
+- Focus the first invalid field and report failed copies
+- Set aria-invalid, name counter inputs and hide decorative icons
+- Keyboard toggles for held reveals, and row buttons that name their row
+- Name search and filter inputs without relying on their placeholder
+- Stop screen readers reading the required asterisk
+- Admin page titles are headings
+- Copy controls in admin details and driver about are named buttons
+- Toasts stay while hovered or focused, in a named region that fits small screens
+- Custom tooltips show their open state, and hover panels can be hovered and focused
+- The hidden columns button carries its own popup state
+- Tab rows have a name and keep the selected tab in view
+- Name the plugin preview, the findings table and the edge info button
+
+#### Domains
+
+- Drop login and logout URL errors that could never show
+
+#### Drivers
+
+- Hide the driver form when the commit details fail to load
+
+#### Forms
+
+- No spellcheck or autocapitalise on URL and ID fields
+
+#### I18n
+
+- Dates follow the app language, and relative times give the date
+
+#### Items
+
+- Know the section at once when the first page loads late
+
+#### Layout
+
+- Full-height views use dynamic viewport units
+
+#### Mock
+
+- Read the mock flag as a URL parameter
+
+#### Organisations
+
+- Apply council review fixes
+
+#### Systems
+
+- Zone and module order changes save once and in full
+- Execute field no longer crashes when the module list reloads
+
+#### Theme
+
+- Native UI follows the dark theme, and the diff viewer follows the toggle
+
+#### Uploads
+
+- Send the selected organisation
+
+#### Users
+
+- Remove decoy autofill fields from the user form
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.4
+
+### Features
+
+#### Admin
+
+- Reconcile organisation ownership
+
+#### Organisations
+
+- Switch organisation and show separation status
+
+#### Reconciliation
+
+- Show the resource name as the link
+- Show the referenced resource name as the link
+
+#### Systems
+
+- Edit named camera feeds in place of snapshot URLs
+- Fold notes and address in the module list
+
+#### Ui
+
+- Fold, pin and align table columns
+- Fold and pin columns in more admin and system tables
+
+### Refactor
+
+#### App
+
+- Stop repeat and unused API requests, cancel replaced loads
+
+#### Ui
+
+- Move the organisation switcher above the user details
+
+### Styling
+
+#### Organisations
+
+- Match the switcher and reconciliation to the app
+
 ## [2.2612.4] - 2026-12-03
 
 ### Documentation
