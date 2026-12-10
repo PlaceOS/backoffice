@@ -26,6 +26,10 @@ All notable changes to this project will be documented in this file.
 
 - Drop login and logout URL errors that could never show
 
+#### Drivers
+
+- Hide the driver form when the commit details fail to load
+
 #### Forms
 
 - No spellcheck or autocapitalise on URL and ID fields
