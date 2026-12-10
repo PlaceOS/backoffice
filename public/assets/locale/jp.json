@@ -255,7 +255,6 @@
         "MODULE_FIELD_STATE": "状態",
         "MODULE_FIELD_NAME": "名前",
         "MODULE_FIELD_TYPE": "タイプ",
-        "MODULE_FIELD_CLASS": "クラス",
         "MODULE_FIELD_ADDRESS": "アドレス",
         "MODULE_FIELD_DEBUG": "デバッグ",
         "MODULE_LIST_EMPTY": "選択されたシステムにはモジュールがありません",

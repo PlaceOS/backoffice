@@ -260,7 +260,6 @@
         "MODULE_FIELD_STATE": "State",
         "MODULE_FIELD_NAME": "Name",
         "MODULE_FIELD_TYPE": "Type",
-        "MODULE_FIELD_CLASS": "Class",
         "MODULE_FIELD_ADDRESS": "Address",
         "MODULE_FIELD_DEBUG": "Debug",
         "MODULE_LIST_EMPTY": "No modules for the selected system",

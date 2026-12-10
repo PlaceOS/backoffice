@@ -96,7 +96,7 @@ import { SystemStateService } from './system-state.service';
                             sticky: 'start',
                             name: 'SYSTEMS.ZONE_FIELD_NAME' | translate,
                             content: name_template,
-                            size: '14rem',
+                            size: 'minmax(14rem, 1fr)',
                         },
                         {
                             key: 'description',

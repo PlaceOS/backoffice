@@ -217,6 +217,14 @@ describe('SimpleTableComponent', () => {
             const details = el.querySelector('[row-details]');
             expect(details.querySelector('dt').textContent).toContain('Notes');
             expect(details.querySelector('dd').textContent).toContain('Note 1');
+
+            // Row menus use the hovered row, so the details must name theirs
+            const rows: number[] = [];
+            component.enter_row.subscribe((row) => rows.push(row));
+            details
+                .querySelector('dd')
+                .dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            expect(rows).toEqual([0]);
         });
 
         it('folds empty columns first and shows them when there is room', async () => {
@@ -243,14 +251,19 @@ describe('SimpleTableComponent', () => {
             expect(cell.querySelector('.sr-only')).not.toBeNull();
         });
 
-        it('does not fold reorderable tables', async () => {
+        it('folds reorderable tables with the expander after the handle', async () => {
             setWidth(300);
             fixture.componentRef.setInput('data', [{ id: '1', name: 'A' }]);
             fixture.componentRef.setInput('columns', columns);
             fixture.componentRef.setInput('can_reorder', true);
             fixture.detectChanges();
             await fixture.whenStable();
-            expect(component.collapsed_columns()).toEqual([]);
+            expect(component.collapsed_columns().map((_) => _.key)).toEqual([
+                'email',
+                'notes',
+            ]);
+            expect(component.column_template()).toBe('2.5rem 2.5rem 12rem');
+            expect(component.expand_column()).toBe(1);
         });
     });
 

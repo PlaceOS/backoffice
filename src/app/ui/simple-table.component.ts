@@ -49,8 +49,7 @@ export interface TableColumn {
      * Higher numbers move first, but a column that is empty in every row
      * moves before all others. Columns without a priority always show.
      * The table counts the first length in `size` as the column's smallest
-     * width, or 8rem when `size` has no length. Virtual and reorderable
-     * tables do not fold.
+     * width, or 8rem when `size` has no length. Virtual tables do not fold.
      */
     priority?: number;
     /** Put the header and value at the end of the cell, e.g. for numbers */
@@ -169,8 +168,8 @@ export function splitMiddle(text: string): [string, string] {
                         role="columnheader"
                         class="border-base-200 sticky top-0 flex min-h-full items-center justify-center border-b"
                         [class.sticky-start]="sticky().lead"
-                        [style.left]="sticky().lead?.[0]"
-                        [style.gridArea]="gridSquare(1, 1)"
+                        [style.left]="sticky().lead?.[expand_column()]"
+                        [style.gridArea]="gridSquare(1, 1 + expand_column())"
                     >
                         <!-- Lists the folded columns, and opens them in every row -->
                         <button
@@ -311,7 +310,10 @@ export function splitMiddle(text: string): [string, string] {
                                 handle
                                 class="border-base-200 flex min-h-full items-center justify-center px-1"
                                 [style.gridColumn]="'1 / 2'"
-                                [class.border-b]="i !== data_length() - 1"
+                                [class.border-b]="
+                                    i !== data_length() - 1 &&
+                                    !(expandable() && isOpen(row))
+                                "
                                 [class.sticky-start]="sticky().lead"
                                 [style.left]="sticky().lead?.[0]"
                                 [style.backgroundColor]="color()[i]"
@@ -375,10 +377,11 @@ export function splitMiddle(text: string): [string, string] {
                 <div
                     role="cell"
                     class="border-base-200 flex min-h-full items-center justify-center"
-                    [style.gridColumn]="'1 / 2'"
+                    [style.gridColumn]="gridColumn(expand_column())"
                     [class.border-b]="!last && !open"
                     [class.sticky-start]="sticky().lead"
-                    [style.left]="sticky().lead?.[0]"
+                    [style.left]="sticky().lead?.[expand_column()]"
+                    [attr.data-row]="i"
                     [style.backgroundColor]="color()[i]"
                 >
                     <button
@@ -436,6 +439,7 @@ export function splitMiddle(text: string): [string, string] {
                     class="border-base-200 m-0 grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-1 py-2 pr-4 pl-10"
                     [style.gridColumn]="'1 / -1'"
                     [class.border-b]="!last"
+                    [attr.data-row]="i"
                 >
                     @for (column of collapsed_columns(); track column.key) {
                         <div class="min-w-0">
@@ -774,7 +778,6 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
     private readonly _can_fold = computed(
         () =>
             !this.virtual_enabled() &&
-            !this.can_reorder() &&
             this.active_columns().some((_) => _.priority != null),
     );
     /** Width of the table in pixels. Set only when a column can fold. */
@@ -799,7 +802,7 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
             const data = this.data_view();
             let required = columns.reduce(
                 (total, _) => total + columnMinWidth(_.size, rem),
-                0,
+                this.can_reorder() ? parseFloat(HANDLE_WIDTH) * rem : 0,
             );
             // The border of the grid is 1px on each side
             const space = width - 2;
@@ -854,9 +857,16 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
         () => this.collapsed_columns().length > 0,
     );
 
+    /** Widths of the grid columns before the first data column */
+    private readonly _lead = computed(() => [
+        ...(this.can_reorder() ? [HANDLE_WIDTH] : []),
+        ...(this.expandable() ? [EXPAND_WIDTH] : []),
+    ]);
     /** Number of grid columns before the first data column */
-    public readonly lead_count = computed(() =>
-        this.expandable() || this.can_reorder() ? 1 : 0,
+    public readonly lead_count = computed(() => this._lead().length);
+    /** Zero based grid column of the row details expander. It follows the reorder handle */
+    public readonly expand_column = computed(() =>
+        this.can_reorder() ? 1 : 0,
     );
 
     // Computed column count
@@ -866,7 +876,7 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
 
     /**
      * Pin side, offset and edge of each visible column. `lead` has the
-     * offset of the expander or reorder column, which pins with the first
+     * offsets of the reorder and expander columns, which pin with the first
      * start column. Virtual tables scroll in their viewport, so do not pin.
      */
     public readonly sticky = computed(() => {
@@ -877,11 +887,7 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
             edge: false,
         }));
         if (this.virtual_enabled()) return { lead: null, columns: pins };
-        const lead = this.expandable()
-            ? [EXPAND_WIDTH]
-            : this.can_reorder()
-              ? [HANDLE_WIDTH]
-              : [];
+        const lead = this._lead();
         const has_start = columns.some((_) => _.sticky === 'start');
         const start = has_start ? [...lead] : [];
         let last_start = -1;
@@ -906,7 +912,10 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
         if (last_start >= 0) pins[last_start].edge = true;
         if (first_end >= 0) pins[first_end].edge = true;
         return {
-            lead: has_start && lead.length ? ['0px'] : null,
+            lead:
+                has_start && lead.length
+                    ? lead.map((_, i) => sumLengths(lead.slice(0, i)))
+                    : null,
             columns: pins,
         };
     });
@@ -1035,9 +1044,7 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
             (_) =>
                 _.size || (this.virtual_enabled() ? 'minmax(0, 1fr)' : 'auto'),
         );
-        if (this.can_reorder()) template.unshift(HANDLE_WIDTH);
-        else if (this.expandable()) template.unshift(EXPAND_WIDTH);
-        return template.join(' ');
+        return [...this._lead(), ...template].join(' ');
     });
 
     public readonly can_sort = computed(

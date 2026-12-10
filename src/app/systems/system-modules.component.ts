@@ -93,20 +93,14 @@ import { SystemStateService } from './system-state.service';
                     {{ 'COMMON.ADD_NEW' | translate }}
                 </button>
             </section>
-            <section
-                device-list
-                class="min-h-[calc(100%-20rem)] overflow-y-auto p-4"
-            >
+            <section device-list class="min-h-[calc(100%-20rem)] p-4">
                 <app-progress-bar
                     mode="indeterminate"
-                    class="sticky left-0 w-full"
+                    class="w-full"
                     [class.invisible]="!loading().modules"
                 />
                 @if (module_order()) {
-                    <div
-                        module-order
-                        class="sticky left-0 mb-2 flex items-center gap-2"
-                    >
+                    <div module-order class="mb-2 flex items-center gap-2">
                         <button
                             btn
                             ripple
@@ -153,15 +147,19 @@ import { SystemStateService } from './system-state.service';
                         }
                     </div>
                 </ng-template>
+                <!--
+                    Scrolls sideways without padding, so the pinned actions
+                    column is at the edge and rows do not show past it
+                -->
                 <div
                     [context-menu]="context_menu"
                     (contextmenu)="menu_item.set(active_item())"
-                    class="flex"
+                    class="overflow-x-auto"
                     [class.pointer-events-none]="loading().modules"
                     [class.opacity-60]="loading().modules"
                 >
                     <simple-table
-                        class="block min-w-312 shrink-0 grow text-sm"
+                        class="block text-sm"
                         [data]="shown_modules"
                         (enter_row)="setActive($event)"
                         [columns]="[
@@ -175,31 +173,28 @@ import { SystemStateService } from './system-state.service';
                                 key: 'name',
                                 name: 'SYSTEMS.MODULE_FIELD_NAME' | translate,
                                 content: name_template,
-                                size: '15rem',
+                                size: 'minmax(14rem, 1fr)',
                             },
                             {
                                 key: 'type',
                                 name: 'SYSTEMS.MODULE_FIELD_TYPE' | translate,
                                 content: type_template,
-                                size: '6.5rem',
+                                size: '9.5rem',
                             },
                             {
-                                key: 'class',
-                                name: 'SYSTEMS.MODULE_FIELD_CLASS' | translate,
-                                content: class_template,
-                                size: '15rem',
+                                key: 'notes',
+                                name: 'COMMON.NOTES' | translate,
+                                content: notes_template,
+                                size: 'minmax(10rem, 1fr)',
+                                priority: 2,
                             },
                             {
                                 key: 'url',
                                 name:
                                     'SYSTEMS.MODULE_FIELD_ADDRESS' | translate,
                                 content: url_template,
-                            },
-                            {
-                                key: 'debug',
-                                name: 'SYSTEMS.MODULE_FIELD_DEBUG' | translate,
-                                content: debug_template,
-                                size: '4.5rem',
+                                size: 'minmax(11rem, 1fr)',
+                                priority: 1,
                             },
                             {
                                 key: 'actions',
@@ -217,7 +212,6 @@ import { SystemStateService } from './system-state.service';
                             'SYSTEMS.MODULE_LIST_EMPTY' | translate
                         "
                     />
-                    <div class="h-4 w-4 min-w-4"></div>
                 </div>
                 <div class="h-16 w-full"></div>
                 <ng-template #state_template let-row="row" let-index="index">
@@ -258,7 +252,7 @@ import { SystemStateService } from './system-state.service';
                         </a>
                         <div class="flex max-w-full items-center gap-2">
                             <span class="truncate font-mono text-xs opacity-60">
-                                {{ row.notes || row.id }}
+                                {{ binding_of()[row.id] }}
                             </span>
                             @if (row.edge_id) {
                                 <a
@@ -295,20 +289,47 @@ import { SystemStateService } from './system-state.service';
                     </div>
                 </ng-template>
                 <ng-template #type_template let-row="row">
-                    <div class="px-4">
+                    <div class="flex items-center gap-2 px-4">
+                        <input
+                            type="checkbox"
+                            role="switch"
+                            class="block shrink-0"
+                            [disabled]="!row.running"
+                            [checked]="debugging()[row.id]"
+                            [attr.aria-label]="
+                                ('SYSTEMS.MODULE_FIELD_DEBUG' | translate) +
+                                ': ' +
+                                (row.driver?.name || row.name)
+                            "
+                            [appTooltip]="
+                                (debugging()[row.id]
+                                    ? 'SYSTEMS.DEBUG_DISABLE'
+                                    : 'SYSTEMS.DEBUG_ENABLE'
+                                ) | translate
+                            "
+                            (change)="toggleDebug(row)"
+                            [class.opacity-30]="!row.running"
+                        />
                         <span tag>
                             {{ driver_type(row.role || row.driver?.role) }}
                         </span>
                     </div>
                 </ng-template>
-                <ng-template #class_template let-row="row" let-index="index">
-                    <div class="px-4 py-2 font-mono text-xs">
-                        {{ binding_of()[row.id] }}
+                <ng-template #notes_template let-row="row">
+                    <!-- Notes of the module, or its ID when it has no notes -->
+                    <div class="min-w-0 truncate px-4 py-2 text-xs">
+                        @if (row.notes) {
+                            <span [title]="row.notes">{{ row.notes }}</span>
+                        } @else {
+                            <span class="font-mono opacity-60">
+                                {{ row.id }}
+                            </span>
+                        }
                     </div>
                 </ng-template>
                 <ng-template #url_template let-row="row">
                     @if (row.ip || row.uri) {
-                        <div class="flex max-w-88 items-center gap-1 px-4 py-2">
+                        <div class="flex min-w-0 items-center gap-1 px-4 py-2">
                             @if (row.tls) {
                                 <icon
                                     tls
@@ -334,35 +355,12 @@ import { SystemStateService } from './system-state.service';
                                         : row.uri
                                 "
                                 target="_blank"
-                                class="max-w-[20rem] truncate font-mono text-xs underline"
+                                class="truncate font-mono text-xs underline"
                             >
                                 {{ row.ip || row.uri }}
                             </a>
                         </div>
                     }
-                </ng-template>
-                <ng-template #debug_template let-row="row">
-                    <div class="mx-auto">
-                        <input
-                            type="checkbox"
-                            role="switch"
-                            class="block"
-                            [disabled]="!row.running"
-                            [checked]="debugging()[row.id]"
-                            [attr.aria-label]="
-                                'SYSTEMS.MODULE_FIELD_DEBUG' | translate
-                            "
-                            [appTooltip]="
-                                (debugging()[row.id]
-                                    ? 'SYSTEMS.DEBUG_DISABLE'
-                                    : 'SYSTEMS.DEBUG_ENABLE'
-                                ) | translate
-                            "
-                            appTooltipPosition="left"
-                            (change)="toggleDebug(row)"
-                            [class.opacity-30]="!row.running"
-                        />
-                    </div>
                 </ng-template>
                 <ng-template #actions_template let-i="index" let-row="row">
                     <div class="mx-auto flex items-center gap-1 px-2 py-1">

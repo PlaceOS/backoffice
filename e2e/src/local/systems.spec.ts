@@ -406,11 +406,12 @@ test.describe('Systems on the local backend', () => {
             const match = await createLogicModule(api, cleanup, system.id);
             const other = await createLogicModule(api, cleanup, system.id);
             await systems.gotoItem(system.id, 'modules');
+            // Each row links to its module. The ID column can fold away.
             await expect(
-                systems.tabContent.locator('[device-list] [data-row]').filter({
-                    hasText: other.id,
-                }),
-            ).not.toHaveCount(0);
+                systems.tabContent.locator(
+                    `[device-list] a[href*="/modules/${other.id}"]`,
+                ),
+            ).toBeVisible();
 
             await systems.searchExecuteModules(match.custom_name ?? '');
 
