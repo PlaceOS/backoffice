@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import {
     Component,
     DestroyRef,
@@ -12,6 +12,7 @@ import {
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { refocusIfLost } from '../../common/focus';
 import { IconComponent } from '../../ui/icon.component';
+import { ResourceNamePipe } from '../../ui/pipes/resource-name.pipe';
 import { TranslatePipe } from '../../ui/translate.pipe';
 import { ReconciliationChangesComponent } from './reconciliation-changes.component';
 import {
@@ -22,10 +23,12 @@ import {
 @Component({
     selector: 'admin-reconciliation-receipt',
     imports: [
+        AsyncPipe,
         DatePipe,
         IconComponent,
         ReconciliationChangesComponent,
         RouterModule,
+        ResourceNamePipe,
         TranslatePipe,
     ],
     template: `
@@ -66,7 +69,11 @@ import {
                     <a
                         class="underline"
                         [routerLink]="['/users', receipt.actor_id]"
-                        >{{ receipt.actor_id }}</a
+                        >{{
+                            (receipt.actor_id
+                                | resourceName: 'user' : null
+                                | async) || receipt.actor_id
+                        }}</a
                     >
                     <div class="font-medium">
                         {{ 'RECONCILIATION.DOMAIN' | translate }}
@@ -84,7 +91,10 @@ import {
                     <code class="break-all">{{ receipt.digest }}</code>
                 </section>
                 <section class="border-base-200 rounded-sm border p-4">
-                    <app-reconciliation-changes [data]="receipt.result" />
+                    <app-reconciliation-changes
+                        [data]="receipt.result"
+                        [applied]="true"
+                    />
                 </section>
             } @else if (error(); as error) {
                 <p role="alert" class="bg-error/10 text-error rounded-sm p-3">
