@@ -91,6 +91,7 @@ All notable changes to this project will be documented in this file.
 #### Systems
 
 - Edit named camera feeds in place of snapshot URLs
+- Fold notes and address in the module list
 
 #### Ui
 

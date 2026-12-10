@@ -255,7 +255,6 @@
         "MODULE_FIELD_STATE": "Estado",
         "MODULE_FIELD_NAME": "Nombre",
         "MODULE_FIELD_TYPE": "Tipo",
-        "MODULE_FIELD_CLASS": "Clase",
         "MODULE_FIELD_ADDRESS": "Dirección",
         "MODULE_FIELD_DEBUG": "Depurar",
         "MODULE_LIST_EMPTY": "No hay módulos para el sistema seleccionado",

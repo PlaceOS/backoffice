@@ -2307,16 +2307,9 @@ input:where([type=button], [type=reset], [type=submit]),
   max-width: calc(0.25rem * 80);
   max-width: calc(var(--spacing) * 80);
 }
-#placeos .max-w-88 {
-  max-width: calc(0.25rem * 88);
-  max-width: calc(var(--spacing) * 88);
-}
 #placeos .max-w-120 {
   max-width: calc(0.25rem * 120);
   max-width: calc(var(--spacing) * 120);
-}
-#placeos .max-w-\[20rem\] {
-  max-width: 20rem;
 }
 #placeos .max-w-\[24rem\] {
   max-width: 24rem;
@@ -2368,10 +2361,6 @@ input:where([type=button], [type=reset], [type=submit]),
   min-width: calc(0.25rem * 0);
   min-width: calc(var(--spacing) * 0);
 }
-#placeos .min-w-4 {
-  min-width: calc(0.25rem * 4);
-  min-width: calc(var(--spacing) * 4);
-}
 #placeos .min-w-5 {
   min-width: calc(0.25rem * 5);
   min-width: calc(var(--spacing) * 5);
@@ -2415,10 +2404,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .min-w-240 {
   min-width: calc(0.25rem * 240);
   min-width: calc(var(--spacing) * 240);
-}
-#placeos .min-w-312 {
-  min-width: calc(0.25rem * 312);
-  min-width: calc(var(--spacing) * 312);
 }
 #placeos .min-w-\[14\%\] {
   min-width: 14%;

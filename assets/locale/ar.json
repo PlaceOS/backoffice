@@ -255,7 +255,6 @@
         "MODULE_FIELD_STATE": "الحالة",
         "MODULE_FIELD_NAME": "الاسم",
         "MODULE_FIELD_TYPE": "النوع",
-        "MODULE_FIELD_CLASS": "الصنف",
         "MODULE_FIELD_ADDRESS": "العنوان",
         "MODULE_FIELD_DEBUG": "تصحيح",
         "MODULE_LIST_EMPTY": "لا توجد وحدات للنظام المحدد",
