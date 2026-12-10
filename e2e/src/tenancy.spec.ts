@@ -93,6 +93,8 @@ test.describe('Ownership reconciliation', () => {
         await page.getByTestId('preview').click();
         const preview = page.getByTestId('preview-result');
         await expect(preview).toContainText('Ownership changes (2)');
+        // A change group shows its rows when it opens
+        await preview.locator('summary', { hasText: 'Zone' }).click();
         await expect(preview).toContainText(
             'New organisation: Acme Corporation',
         );
@@ -106,6 +108,7 @@ test.describe('Ownership reconciliation', () => {
         await expect(page).toHaveURL(/#\/admin\/reconciliation\/[^/]+$/);
         await expect(page.getByTestId('receipt')).toBeVisible();
         const changes = page.getByTestId('changes');
+        await changes.locator('summary', { hasText: 'Zone' }).click();
         await expect(changes).toContainText('zone-unowned-1');
         await expect(changes).toContainText(
             'New organisation: Acme Corporation',

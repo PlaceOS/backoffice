@@ -41,7 +41,7 @@ import {
     resourceRoute,
     resourceTypeKey,
 } from './reconciliation-utilities';
-import { ResourceNamePipe } from './resource-name.pipe';
+import { ResourceNamePipe } from '../../ui/pipes/resource-name.pipe';
 
 const REASONS = [
     'unknown_owner',

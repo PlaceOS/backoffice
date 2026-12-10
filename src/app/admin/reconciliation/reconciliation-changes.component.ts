@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import {
@@ -5,6 +6,7 @@ import {
     type UtilsReconciliationPreview,
 } from '@placeos/ts-client';
 import { IconComponent } from '../../ui/icon.component';
+import { ResourceNamePipe } from '../../ui/pipes/resource-name.pipe';
 import { TranslatePipe } from '../../ui/translate.pipe';
 import {
     ownerName,
@@ -15,7 +17,13 @@ import {
 /** Lists the blockers, ownership changes and access effects of a plan */
 @Component({
     selector: 'app-reconciliation-changes',
-    imports: [IconComponent, RouterModule, TranslatePipe],
+    imports: [
+        AsyncPipe,
+        IconComponent,
+        ResourceNamePipe,
+        RouterModule,
+        TranslatePipe,
+    ],
     template: `
         @if (data(); as data) {
             @if (data.blockers.length) {
@@ -60,8 +68,12 @@ import {
                     }}
                 </h4>
                 @for (group of change_groups(); track group.type) {
+                    <!-- The toggle event renders the view again, so the rows and
+                        their name lookups are only made while the group is open -->
                     <details
+                        #details
                         class="border-base-200 group mb-2 rounded-sm border"
+                        (toggle)="(true)"
                     >
                         <summary
                             class="flex cursor-pointer list-none items-center gap-1 px-3 py-2 text-sm [&::-webkit-details-marker]:hidden"
@@ -73,58 +85,73 @@ import {
                             {{ type_key(group.type) | translate }}:
                             {{ group.items.length }}
                         </summary>
-                        <ul class="divide-base-200 divide-y text-sm">
-                            @for (item of group.items; track item.resource_id) {
-                                <li
-                                    class="flex flex-wrap items-center gap-2 px-3 py-1"
-                                >
-                                    @if (
-                                        route(
-                                            item.resource_type,
-                                            item.resource_id
-                                        );
-                                        as link
-                                    ) {
-                                        <a
-                                            class="underline"
-                                            [routerLink]="link"
-                                            >{{ item.resource_id }}</a
-                                        >
-                                    } @else {
-                                        <span>{{ item.resource_id }}</span>
-                                    }
-                                    <span class="opacity-60">
-                                        <span class="sr-only"
-                                            >{{
-                                                'RECONCILIATION.SOURCE'
-                                                    | translate
-                                            }}:</span
-                                        >
-                                        {{
-                                            owner(
-                                                item.source_organisation_id
-                                            ) ||
-                                                ('RECONCILIATION.NO_OWNER'
-                                                    | translate)
-                                        }}
-                                    </span>
-                                    <span class="opacity-60" aria-hidden="true"
-                                        >→</span
+                        @if (details.open) {
+                            <ul class="divide-base-200 divide-y text-sm">
+                                @for (
+                                    item of group.items;
+                                    track item.resource_id
+                                ) {
+                                    <li
+                                        class="flex flex-wrap items-center gap-2 px-3 py-1"
                                     >
-                                    <span
-                                        ><span class="sr-only"
-                                            >{{
-                                                'RECONCILIATION.TARGET'
-                                                    | translate
-                                            }}:</span
+                                        @let name =
+                                            (item.resource_id
+                                                | resourceName
+                                                    : item.resource_type
+                                                    : owner_of(item)
+                                                | async) || item.resource_id;
+                                        @if (
+                                            route(
+                                                item.resource_type,
+                                                item.resource_id
+                                            );
+                                            as link
+                                        ) {
+                                            <a
+                                                class="underline"
+                                                [routerLink]="link"
+                                                >{{ name }}</a
+                                            >
+                                        } @else {
+                                            <span>{{ name }}</span>
+                                        }
+                                        <span class="opacity-60">
+                                            <span class="sr-only"
+                                                >{{
+                                                    'RECONCILIATION.SOURCE'
+                                                        | translate
+                                                }}:</span
+                                            >
+                                            {{
+                                                owner(
+                                                    item.source_organisation_id
+                                                ) ||
+                                                    ('RECONCILIATION.NO_OWNER'
+                                                        | translate)
+                                            }}
+                                        </span>
+                                        <span
+                                            class="opacity-60"
+                                            aria-hidden="true"
+                                            >→</span
                                         >
-                                        {{
-                                            owner(item.target_organisation_id)
-                                        }}</span
-                                    >
-                                </li>
-                            }
-                        </ul>
+                                        <span
+                                            ><span class="sr-only"
+                                                >{{
+                                                    'RECONCILIATION.TARGET'
+                                                        | translate
+                                                }}:</span
+                                            >
+                                            {{
+                                                owner(
+                                                    item.target_organisation_id
+                                                )
+                                            }}</span
+                                        >
+                                    </li>
+                                }
+                            </ul>
+                        }
                     </details>
                 } @empty {
                     <p class="text-sm opacity-60">
@@ -152,7 +179,13 @@ import {
                                             '/domains',
                                             item.authority_id,
                                         ]"
-                                        >{{ item.authority_id }}</a
+                                        >{{
+                                            (item.authority_id
+                                                | resourceName
+                                                    : 'authority'
+                                                    : owner_of(item)
+                                                | async) || item.authority_id
+                                        }}</a
                                     >
                                     :
                                     <span class="sr-only"
@@ -254,6 +287,8 @@ import {
 export class ReconciliationChangesComponent {
     /** A preview, or the result of an apply */
     public readonly data = input<UtilsReconciliationPreview | null>(null);
+    /** Whether `data` is an apply result, so resources are in their target organisation */
+    public readonly applied = input(false);
 
     public readonly change_groups = computed(() => {
         const groups = new Map<string, UtilsReconciliationChange[]>();
@@ -268,6 +303,18 @@ export class ReconciliationChangesComponent {
     public readonly retained_names = computed(() =>
         (this.data()?.retained_organisations || []).map(ownerName).join(', '),
     );
+
+    /** Organisation that holds a changed resource now, for its name lookup */
+    public owner_of(
+        item: Pick<
+            UtilsReconciliationChange,
+            'source_organisation_id' | 'target_organisation_id'
+        >,
+    ) {
+        return this.applied()
+            ? item.target_organisation_id
+            : item.source_organisation_id;
+    }
 
     public readonly owner = ownerName;
     public readonly route = resourceRoute;

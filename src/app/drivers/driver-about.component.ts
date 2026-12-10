@@ -17,6 +17,7 @@ import { SettingsFormComponent } from '../ui/forms/settings-form.component';
 import { IconComponent } from '../ui/icon.component';
 import { ItemTimestampsComponent } from '../ui/item-timestamps.component';
 import { MarkdownPipe } from '../ui/pipes/markdown.pipe';
+import { ResourceNamePipe } from '../ui/pipes/resource-name.pipe';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { DriverStateService } from './driver-state.service';
 
@@ -63,9 +64,13 @@ import { DriverStateService } from './driver-state.service';
                                     item().repository_id,
                                     'about',
                                 ]"
-                                class="mono text-sm underline select-text"
+                                class="text-sm underline select-text"
                             >
-                                {{ item().repository_id }}</a
+                                {{
+                                    (item().repository_id
+                                        | resourceName: 'repository'
+                                        | async) || item().repository_id
+                                }}</a
                             >
                         </div>
                         <div class="flex items-center text-sm font-medium">
@@ -221,6 +226,7 @@ import { DriverStateService } from './driver-state.service';
         TranslatePipe,
         SettingsFormComponent,
         MarkdownPipe,
+        ResourceNamePipe,
         RouterModule,
         AsyncPipe,
     ],
