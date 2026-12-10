@@ -1,6 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Driver, Repository } from '@placeos/ts-client';
 import {
     EncryptionLevel,
@@ -96,6 +97,63 @@ describe('DriverFormComponent', () => {
         expect(component.formModel()).toMatchObject({
             commit: 'commit-2',
             name: 'Second',
+        });
+    });
+
+    it('hides the form when the details of the first commit fail to load', async () => {
+        mocks.listRepositoryDriverDetails.mockRejectedValue(new Error('500'));
+        await fixture.whenStable();
+
+        // Select the commit as a user does, through the commit field
+        fixture.debugElement
+            .query(By.css('#commit'))
+            .triggerEventHandler('ngModelChange', commit('commit-1'));
+        await fixture.whenStable();
+
+        expect(component.commit()).toBeNull();
+        expect(component.formModel().commit).toBe('');
+        expect(fixture.nativeElement.querySelector('#driver-name')).toBeNull();
+    });
+
+    it('goes back to the loaded commit, not a pending one, when the details fail to load', async () => {
+        mocks.listRepositoryDriverDetails
+            .mockResolvedValueOnce(details({ descriptive_name: 'First' }))
+            .mockReturnValueOnce(new Promise(() => undefined))
+            .mockRejectedValueOnce(new Error('500'));
+
+        await component.applyDriverCommit(commit('commit-1'));
+        void component.applyDriverCommit(commit('commit-2'));
+        await component.applyDriverCommit(commit('commit-3'));
+
+        expect(component.commit()?.id).toBe('commit-1');
+        expect(component.formModel()).toMatchObject({
+            commit: 'commit-1',
+            name: 'First',
+        });
+    });
+
+    it('keeps the loaded commit in the form when the driver changes during a details load', async () => {
+        let resolve_second: (value: ReturnType<typeof details>) => void;
+        mocks.listRepositoryDriverDetails
+            .mockResolvedValueOnce(details({ descriptive_name: 'First' }))
+            .mockReturnValueOnce(
+                new Promise((resolve) => (resolve_second = resolve)),
+            );
+
+        await component.applyDriverCommit(commit('commit-1'));
+        const second = component.applyDriverCommit(commit('commit-2'));
+        component.clearCommit();
+        // A second driver change keeps it too
+        component.clearCommit();
+        // The details of the old driver come after the change
+        resolve_second(details({ descriptive_name: 'Second' }));
+        await second;
+
+        expect(component.loading()).toBe('');
+        expect(component.commit()).toBeNull();
+        expect(component.formModel()).toMatchObject({
+            commit: 'commit-1',
+            name: 'First',
         });
     });
 

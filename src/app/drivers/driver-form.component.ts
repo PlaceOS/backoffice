@@ -52,6 +52,9 @@ import {
     parseDriverDetails,
 } from './drivers.utilities';
 
+/** A commit option of the commit field */
+type CommitOption = { id: string; name: string; extra: string | null };
+
 @Component({
     selector: 'driver-form',
     template: `
@@ -82,7 +85,7 @@ import {
                         [options]="repo_list()"
                         [loading]="loading_type().includes('repository')"
                         [(ngModel)]="repo"
-                        (ngModelChange)="driver.set(null); commit.set(null)"
+                        (ngModelChange)="driver.set(null); clearCommit()"
                     />
                     @if (repo()) {
                         <label for="driver" id="driver-label">{{
@@ -96,7 +99,7 @@ import {
                             [options]="driver_list()"
                             [loading]="loading_type().includes('drivers')"
                             [(ngModel)]="driver"
-                            (ngModelChange)="commit.set(null)"
+                            (ngModelChange)="clearCommit()"
                         />
                     }
                 }
@@ -116,9 +119,7 @@ import {
                         [options]="commit_list()"
                         [loading]="loading_type().includes('commits')"
                         [ngModel]="commit()"
-                        (ngModelChange)="
-                            commit.set($event); applyDriverCommit($event)
-                        "
+                        (ngModelChange)="applyDriverCommit($event)"
                     />
                     @if (commit_error()) {
                         <div class="text-error text-xs">
@@ -359,11 +360,13 @@ export class DriverFormComponent implements OnInit {
         name: string;
         default_settings?: unknown;
     } | null>(null);
-    public readonly commit = signal<{
-        id: string;
-        name: string;
-        extra: string | null;
-    } | null>(null);
+    public readonly commit = signal<CommitOption | null>(null);
+    /**
+     * The commit whose details fill the form. When the details of another
+     * commit fail to load, the commit field goes back to it. If it is null,
+     * the form stays hidden.
+     */
+    private _applied_commit: CommitOption | null = null;
 
     private readonly _repo_list = resource({
         loader: async ({ abortSignal }) => {
@@ -458,26 +461,29 @@ export class DriverFormComponent implements OnInit {
             : false;
     }
 
-    public async applyDriverCommit(commit: {
-        id: string;
-        name: string;
-        extra: string | null;
-    }) {
+    /** Clears the commit when the repository or driver changes */
+    public clearCommit() {
+        // A details load that is in progress is for the old driver
+        this._details_request.update((id) => id + 1);
+        this._applied_commit = null;
+        this.commit.set(null);
+        this.loading.set('');
+    }
+
+    /**
+     * Loads the details of a commit. The form model takes the repository,
+     * driver and commit only when the details load, so they match the details
+     * in the form.
+     */
+    public async applyDriverCommit(commit: CommitOption) {
         const request_id = this._details_request() + 1;
         this._details_request.set(request_id);
-        const old_commit = this.commit();
-        this.formModel.update((value) => ({ ...value, commit: commit.id }));
         this.commit.set(commit);
         this.commit_error.set(false);
         const repo = this.repo();
         const driver = this.driver();
         if (!repo?.id || !driver?.id) return;
         this.loading.set('DRIVERS.DETAILS_LOADING');
-        this.formModel.update((value) => ({
-            ...value,
-            repository_id: repo.id,
-            file_name: driver.id,
-        }));
         const details = await repositories
             .details({
                 id: repo.id,
@@ -489,11 +495,7 @@ export class DriverFormComponent implements OnInit {
             .catch(() => null);
         if (request_id !== this._details_request()) return;
         if (!details) {
-            this.formModel.update((value) => ({
-                ...value,
-                commit: old_commit?.id || '',
-            }));
-            this.commit.set(old_commit);
+            this.commit.set(this._applied_commit);
             this.loading.set('');
             this.commit_error.set(true);
             notifyError(
@@ -501,6 +503,13 @@ export class DriverFormComponent implements OnInit {
             );
             return;
         }
+        this._applied_commit = commit;
+        this.formModel.update((value) => ({
+            ...value,
+            commit: commit.id,
+            repository_id: repo.id,
+            file_name: driver.id,
+        }));
         if (this.formModel().id) {
             this.loading.set('');
             return;
@@ -631,6 +640,7 @@ export class DriverFormComponent implements OnInit {
                 extra: null,
             };
             this.commit.set(active_commit);
+            this._applied_commit = active_commit;
         } finally {
             this.loading.set('');
         }
