@@ -44,7 +44,8 @@ const validateType = (type: string, raw_value: unknown) => {
 @Component({
     selector: 'function-arguments',
     template: `
-        @if (form()) {
+        <!-- The method is null for one pass when the host clears it -->
+        @if (method()?.order?.length) {
             <form class="pl-8">
                 @for (key of method().order; track key; let i = $index) {
                     <div field class="relative flex items-center space-x-2">
@@ -83,7 +84,8 @@ const validateType = (type: string, raw_value: unknown) => {
                     </div>
                 }
             </form>
-        } @else {
+        } @else if (method()?.order?.length === 0) {
+            <!-- A saved method has no order until its details load -->
             <div class="flex items-center justify-center space-x-2 p-4">
                 <p class="opacity-30">
                     {{ 'COMMON.EXECUTE_NO_ARGS' | translate }}

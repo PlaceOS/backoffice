@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
-import { type System, systems } from '@placeos/ts-client';
+import { type Module, type System, systems } from '@placeos/ts-client';
 import { mockReply } from '@placeos/ts-client/compat';
 import { describe, expect, it, vi } from 'vitest';
 import { ExecuteMethodFieldComponent } from '../../../app/ui/custom-fields/system-exec/execute-method-field.component';
@@ -48,5 +48,38 @@ describe('ExecuteMethodFieldComponent', () => {
             method: 'power',
             body: [0, false, 'hello', 'auto'],
         });
+    });
+
+    it('keeps the method when the module list reloads', async () => {
+        vi.mocked(systems.functions).mockResolvedValue(
+            mockReply({ power: { order: ['level'], arity: 1, params: {} } }),
+        );
+        TestBed.configureTestingModule({
+            providers: [provideZonelessChangeDetection()],
+        });
+        const mod = { id: 'mod-1', name: 'Display', running: true } as Module;
+        const fixture = TestBed.createComponent(ExecuteMethodFieldComponent);
+        fixture.componentRef.setInput('system', { id: 'sys-1' } as System);
+        fixture.componentRef.setInput('system_modules', [mod]);
+        const field = fixture.componentInstance;
+        field.module.set({ module: 'Display', index: 1 } as never);
+        field.fn.set({
+            name: 'power',
+            order: ['level'],
+            arity: 1,
+            params: {},
+        } as ModuleFunction);
+        await fixture.whenStable();
+        const el: HTMLElement = fixture.nativeElement;
+        expect(el.querySelector('function-arguments')).not.toBeNull();
+
+        // A module stop or start loads the list again with new objects
+        fixture.componentRef.setInput('system_modules', [{ ...mod }]);
+        await fixture.whenStable();
+
+        // The module field clears the method for one pass, then the method
+        // field selects it again
+        expect(field.fn()?.name).toBe('power');
+        expect(el.querySelector('function-arguments')).not.toBeNull();
     });
 });
