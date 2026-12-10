@@ -417,7 +417,7 @@ test.describe('Domains on the local backend', () => {
             await domains.saveButton.click();
             await expect(domains.dialog).toBeHidden();
 
-            await expect(row.nth(4)).toContainText('guest');
+            await expect(row.nth(3)).toContainText('guest');
             const [saved] = await appsOf(api, domain.id);
             expect(saved).toMatchObject({ id: app.id, scopes: 'public guest' });
         });
