@@ -53,6 +53,7 @@ All notable changes to this project will be documented in this file.
 #### Systems
 
 - Zone and module order changes save once and in full
+- Execute field no longer crashes when the module list reloads
 
 #### Theme
 
