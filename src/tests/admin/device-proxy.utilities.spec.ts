@@ -74,6 +74,39 @@ describe('device-proxy.utilities', () => {
             ).toEqual(['ADMIN.DEVICE_PROXIES_SCRIPT_NAMED_EXPORT']);
         });
 
+        it('accepts export lists, with as default for the default export', () => {
+            const run = 'const run = async () => ({ ttl: 0 });\n';
+            expect(keys(run + 'export { run as default };')).toEqual([]);
+            expect(
+                keys(run + 'export { run as helper };\nexport default run;'),
+            ).toEqual(['ADMIN.DEVICE_PROXIES_SCRIPT_NAMED_EXPORT']);
+        });
+
+        it('accepts import.meta', () => {
+            expect(
+                keys(
+                    'export default () => ({ ttl: 0, url: import.meta.url });',
+                ),
+            ).toEqual([]);
+            // A property named import is not import.meta
+            expect(
+                keys(
+                    'export default ({ context }) => ({ ttl: context.import.meta });',
+                ),
+            ).toEqual([]);
+            expect(
+                keys('export default () => ({ ttl: 0, ...import.meta });'),
+            ).toEqual([]);
+        });
+
+        it('compiles the script without running it', () => {
+            const code =
+                'globalThis.__proxy_script_ran = true;\n' +
+                'export default () => ({ ttl: 0 });';
+            expect(keys(code)).toEqual([]);
+            expect('__proxy_script_ran' in globalThis).toBe(false);
+        });
+
         it('rejects require and imports of Node modules', () => {
             expect(
                 keys(
@@ -238,6 +271,17 @@ describe('device-proxy.utilities', () => {
             ).toBe(
                 '/api/engine/v2/proxy/device/cam/https/B-kPtXIbRuGhIpVceo8thA',
             );
+        });
+
+        it('does not encode a pasted escape twice', () => {
+            expect(
+                proxyPath('device', 'cam', 'https', 'cam.lan', 'a%20b/100%'),
+            ).toBe(
+                '/api/engine/v2/proxy/device/cam/https/cam.lan/a%20b/100%25',
+            );
+            expect(
+                proxyPath('device', 'cam', 'https', 'cam.lan', 'A%20B%'),
+            ).toBe('/api/engine/v2/proxy/device/cam/https/cam.lan/A%20B%25');
         });
     });
 });

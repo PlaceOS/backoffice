@@ -170,10 +170,13 @@ export class FullscreenModalShellComponent {
             .subscribe(() => this.close());
     }
 
-    /** Close the modal, asking first if there are unsaved changes */
+    /**
+     * Close the modal, asking first if there are unsaved changes. A modal
+     * without a save button has nothing to save, so it does not ask.
+     */
     public async close() {
         if (!this._dialog_ref || this.loading() || this._confirming) return;
-        if (this.touched) {
+        if (this.touched && !this.hide_confirm()) {
             this._confirming = true;
             const details = await openConfirmModal(
                 {

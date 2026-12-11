@@ -19,7 +19,7 @@ import {
     submit,
 } from '@angular/forms/signals';
 import { type Domain } from '@placeos/ts-client';
-import { reportInvalidForm } from '../../common/forms';
+import { onSaveHotkey, reportInvalidForm } from '../../common/forms';
 import { i18n } from '../../common/locale.service';
 import { notifyError } from '../../common/notifications';
 import { DialogEvent } from '../../common/types';
@@ -176,19 +176,44 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                         <h3 id="proxy-secrets-heading" class="font-medium">
                             {{ 'ADMIN.DEVICE_PROXIES_SECRETS' | translate }}
                         </h3>
-                        @if (replace_secrets()) {
-                            <label class="flex items-center gap-2 text-sm">
-                                <input
-                                    type="checkbox"
-                                    [checked]="show_values()"
-                                    (change)="show_values.set(!show_values())"
-                                />
-                                {{
-                                    'ADMIN.DEVICE_PROXIES_SHOW_VALUES'
-                                        | translate
-                                }}
-                            </label>
-                        }
+                        <div class="flex items-center gap-2">
+                            @if (editing) {
+                                <button
+                                    btn
+                                    ripple
+                                    type="button"
+                                    [class.inverse]="!replace_secrets()"
+                                    [class.clear]="replace_secrets()"
+                                    (click)="
+                                        replace_secrets()
+                                            ? keepSecrets()
+                                            : startReplacingSecrets()
+                                    "
+                                >
+                                    {{
+                                        (replace_secrets()
+                                            ? 'ADMIN.DEVICE_PROXIES_SECRETS_KEEP'
+                                            : 'ADMIN.DEVICE_PROXIES_SECRETS_REPLACE'
+                                        ) | translate
+                                    }}
+                                </button>
+                            }
+                            @if (replace_secrets()) {
+                                <label class="flex items-center gap-2 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        [checked]="show_values()"
+                                        (change)="
+                                            show_values.set(!show_values())
+                                        "
+                                    />
+                                    {{
+                                        'ADMIN.DEVICE_PROXIES_SHOW_VALUES'
+                                            | translate
+                                    }}
+                                </label>
+                            }
+                        </div>
                     </div>
                     @if (!replace_secrets()) {
                         <p class="mb-2 text-sm opacity-70">
@@ -206,18 +231,6 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                                 }}</span>
                             }
                         </div>
-                        <button
-                            btn
-                            ripple
-                            type="button"
-                            class="inverse"
-                            (click)="startReplacingSecrets()"
-                        >
-                            {{
-                                'ADMIN.DEVICE_PROXIES_SECRETS_REPLACE'
-                                    | translate
-                            }}
-                        </button>
                     } @else {
                         <p class="mb-2 text-sm opacity-70">
                             {{
@@ -295,42 +308,26 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                                 </button>
                             </div>
                         }
-                        @for (
-                            problem of attempted() ? secret_problems() : [];
-                            track problem.key
-                        ) {
-                            <p role="alert" class="text-error mb-2 text-sm">
-                                {{ problem.key | translate: problem.params }}
-                            </p>
-                        }
-                        <div class="flex items-center gap-2">
-                            <button
-                                btn
-                                ripple
-                                type="button"
-                                class="inverse"
-                                (click)="addSecret()"
-                            >
-                                {{
-                                    'ADMIN.DEVICE_PROXIES_SECRET_ADD'
-                                        | translate
-                                }}
-                            </button>
-                            @if (editing) {
-                                <button
-                                    btn
-                                    ripple
-                                    type="button"
-                                    class="clear"
-                                    (click)="keepSecrets()"
-                                >
-                                    {{
-                                        'ADMIN.DEVICE_PROXIES_SECRETS_KEEP'
-                                            | translate
-                                    }}
-                                </button>
-                            }
-                        </div>
+                        <button
+                            btn
+                            ripple
+                            type="button"
+                            class="inverse mb-2"
+                            (click)="addSecret()"
+                        >
+                            {{ 'ADMIN.DEVICE_PROXIES_SECRET_ADD' | translate }}
+                        </button>
+                    }
+                    @for (
+                        problem of attempted() ? secret_problems() : [];
+                        track problem.key
+                    ) {
+                        <p
+                            role="alert"
+                            class="mb-2 text-sm text-(--error-text)"
+                        >
+                            {{ problem.key | translate: problem.params }}
+                        </p>
                     }
                 </section>
 
@@ -342,35 +339,23 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                         <h3 id="proxy-script-heading" class="font-medium">
                             {{ 'ADMIN.DEVICE_PROXIES_SCRIPT' | translate }}
                         </h3>
-                        <div class="flex items-center gap-1">
-                            @if (!formModel().script.trim()) {
-                                <button
-                                    btn
-                                    ripple
-                                    type="button"
-                                    class="inverse"
-                                    (click)="useTemplate()"
-                                >
-                                    {{
-                                        'ADMIN.DEVICE_PROXIES_SCRIPT_TEMPLATE'
-                                            | translate
-                                    }}
-                                </button>
-                            } @else {
-                                <button
-                                    btn
-                                    ripple
-                                    type="button"
-                                    class="clear"
-                                    (click)="clearScript()"
-                                >
-                                    {{
-                                        'ADMIN.DEVICE_PROXIES_SCRIPT_REMOVE'
-                                            | translate
-                                    }}
-                                </button>
-                            }
-                        </div>
+                        <button
+                            btn
+                            ripple
+                            type="button"
+                            [class.inverse]="!has_script()"
+                            [class.clear]="has_script()"
+                            (click)="
+                                has_script() ? clearScript() : useTemplate()
+                            "
+                        >
+                            {{
+                                (has_script()
+                                    ? 'ADMIN.DEVICE_PROXIES_SCRIPT_REMOVE'
+                                    : 'ADMIN.DEVICE_PROXIES_SCRIPT_TEMPLATE'
+                                ) | translate
+                            }}
+                        </button>
                     </div>
                     <p class="mb-2 text-sm opacity-70">
                         {{ 'ADMIN.DEVICE_PROXIES_SCRIPT_HINT' | translate }}
@@ -390,25 +375,28 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                             @for (issue of script_issues(); track $index) {
                                 <li
                                     class="flex items-start gap-2"
-                                    [class.text-error]="issue.level === 'error'"
-                                    [class.text-warning]="
-                                        issue.level === 'warning'
+                                    [class.text-(--error-text)]="
+                                        issue.level === 'error'
                                     "
                                 >
-                                    <icon class="text-lg">{{
-                                        issue_icons[issue.level]
-                                    }}</icon>
+                                    <icon
+                                        class="text-lg"
+                                        [class.text-warning]="
+                                            issue.level === 'warning'
+                                        "
+                                        >{{ issue_icons[issue.level] }}</icon
+                                    >
                                     <span>{{
                                         issue.key | translate: issue.params
                                     }}</span>
                                 </li>
                             }
                         </ul>
-                    } @else if (formModel().script.trim()) {
-                        <p
-                            class="text-success mt-2 flex items-center gap-2 text-sm"
-                        >
-                            <icon class="text-lg">check_circle</icon>
+                    } @else if (has_script()) {
+                        <p class="mt-2 flex items-center gap-2 text-sm">
+                            <icon class="text-success text-lg"
+                                >check_circle</icon
+                            >
                             {{ 'ADMIN.DEVICE_PROXIES_SCRIPT_OK' | translate }}
                         </p>
                     }
@@ -482,12 +470,16 @@ export class DeviceProxyModalComponent {
             : this.existing_keys,
     );
 
+    public readonly has_script = computed(
+        () => !!this.formModel().script.trim(),
+    );
+
     public readonly script_issues = computed(() =>
         checkProxyScript(this.formModel().script, this.secret_keys()),
     );
 
     public readonly secret_problems = computed(() => {
-        const has_script = !!this.formModel().script.trim();
+        const has_script = this.has_script();
         const { auth_type } = this.formModel();
         if (this.replace_secrets()) {
             return secretsProblems(this.secret_rows(), auth_type, has_script);
@@ -512,6 +504,9 @@ export class DeviceProxyModalComponent {
     private readonly _auth_type = computed(() => this.formModel().auth_type);
 
     constructor() {
+        onSaveHotkey(() => {
+            if (!this.loading()) this.save();
+        });
         // A new proxy takes its slug from the name until the slug is typed
         effect(() => {
             const slug = slugFromName(this._name());
@@ -578,9 +573,14 @@ export class DeviceProxyModalComponent {
 
     public async save() {
         this.attempted.set(true);
+        // The checks do not run the script, so they can be wrong. A stored
+        // script that did not change does not stop a save
+        const script_changed =
+            this.formModel().script !== (this._data.proxy?.script ?? '');
         const blocked =
             this.secret_problems().length > 0 ||
-            this.script_issues().some(({ level }) => level === 'error');
+            (script_changed &&
+                this.script_issues().some(({ level }) => level === 'error'));
         await submit(this.form, async () => {
             if (blocked) return;
             this.event.emit({ reason: 'done', metadata: this.body() });

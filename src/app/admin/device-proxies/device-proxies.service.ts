@@ -7,13 +7,13 @@ import {
     Service,
     signal,
 } from '@angular/core';
-import { device_proxies, type Domain } from '@placeos/ts-client';
+import { device_proxies, domains, type Domain } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { describeError, readError } from '../../common/errors';
 import { i18n } from '../../common/locale.service';
 import { notifyError, notifySuccess } from '../../common/notifications';
 import { tenancyEnforced } from '../../common/organisation-access';
-import { authority } from '../../common/placeos';
+import { asDomain, authority } from '../../common/placeos';
 import { waitForDialog } from '../../common/signals';
 import { confirmAndRun } from '../../overlays/confirm-modal.component';
 import { AdminDataService } from '../admin-data.service';
@@ -50,6 +50,11 @@ export class DeviceProxiesService {
 
     private _domain = this._admin_data.selectedDomain(DEVICE_PROXIES_KEY);
     private _change = signal(0);
+    /** The login domain, loaded on its own. See `domain_options` */
+    private _login_domain = signal<Domain | null>(null);
+    /** The login domain lookup that runs, so a retry does not start another */
+    private _login_request: Promise<void> | null = null;
+    private readonly _login_loading = signal(false);
 
     public readonly active_domain = this._domain.asReadonly();
 
@@ -57,13 +62,13 @@ export class DeviceProxiesService {
      * The domains whose device proxies can be managed here. With organisations
      * kept separate, the API takes `authority_id` and these are the domains of
      * the selected organisation. Otherwise the API keeps to the domain of the
-     * login, so it is the only one.
+     * login, so it is the only one. It is loaded on its own, because the
+     * domain list keeps to the selected organisation, which may not own it.
      */
     public readonly domain_options = computed<readonly Domain[]>(() => {
-        const domains = this._admin_data.domain_list();
-        if (tenancyEnforced()) return domains;
-        const login = authority()?.id;
-        return domains.filter(({ id }) => id === login);
+        if (tenancyEnforced()) return this._admin_data.domain_list();
+        const login = this._login_domain();
+        return login ? [login] : [];
     });
 
     /**
@@ -91,22 +96,33 @@ export class DeviceProxiesService {
         this._proxies.hasValue() ? this._proxies.value() : [],
     );
 
-    public readonly loading = computed(() => this._proxies.isLoading());
+    public readonly loading = computed(
+        () => this._proxies.isLoading() || this._login_loading(),
+    );
 
-    /**
-     * Text of the error of the last load, or empty when it loaded. A retry
-     * keeps the error until it ends, so the Retry button stays
-     */
-    public readonly load_error = linkedSignal<string, string>({
+    /** Text of the error of the login domain lookup, or empty */
+    private readonly _domain_error = signal('');
+
+    /** A retry keeps the error of the list until it ends */
+    private readonly _list_error = linkedSignal<string, string>({
         source: () => this._proxies.status(),
         computation: (status, previous) => {
             if (status === 'error') return describeError(this._proxies.error());
             return status === 'reloading' ? (previous?.value ?? '') : '';
         },
-    }).asReadonly();
+    });
 
-    /** Loads the list again, such as after a failed load */
+    /**
+     * Text of the error of the last load, or empty when it loaded. The Retry
+     * button shows while it is set
+     */
+    public readonly load_error = computed(
+        () => this._domain_error() || this._list_error(),
+    );
+
+    /** Loads the domain or the list again, after a failed load */
     public reload() {
+        if (this._domain_error()) return void this.selectDefaultDomain();
         this._proxies.reload();
     }
 
@@ -115,7 +131,8 @@ export class DeviceProxiesService {
      * page offers. Keeps a choice that the page still offers.
      */
     public async selectDefaultDomain() {
-        await this._admin_data.loadDomains();
+        if (tenancyEnforced()) await this._admin_data.loadDomains();
+        else await this._loadLoginDomain();
         const options = this.domain_options();
         const selected = this._domain();
         if (selected && options.some(({ id }) => id === selected.id)) {
@@ -126,6 +143,37 @@ export class DeviceProxiesService {
             options.find(({ id }) => id === login) || options[0] || null;
         this._admin_data.setDomain(DEVICE_PROXIES_KEY, next);
         return next;
+    }
+
+    /**
+     * Loads the login domain for `domain_options`. A failure sets
+     * `load_error`. Calls during a lookup share it
+     */
+    private _loadLoginDomain() {
+        this._login_request ??= this._requestLoginDomain().finally(() => {
+            this._login_request = null;
+        });
+        return this._login_request;
+    }
+
+    private async _requestLoginDomain() {
+        const id = authority()?.id;
+        if (!id || this._login_domain()?.id === id) {
+            this._domain_error.set('');
+            return;
+        }
+        this._login_loading.set(true);
+        try {
+            const login = await domains
+                .show({ id, organisation_id: null })
+                .then(orThrow);
+            this._login_domain.set(asDomain(login));
+            this._domain_error.set('');
+        } catch (error) {
+            this._domain_error.set(describeError(error));
+        } finally {
+            this._login_loading.set(false);
+        }
     }
 
     public async newProxy() {

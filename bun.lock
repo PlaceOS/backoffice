@@ -42,7 +42,7 @@
         "@nx/web": "23.3.0",
         "@nx/workspace": "23.3.0",
         "@placeos/cloud-uploads": "^1.2.0",
-        "@placeos/ts-client": "^7.0.0",
+        "@placeos/ts-client": "^7.2.0",
         "@playwright/test": "^1.36.0",
         "@schematics/angular": "22.2.3",
         "@sentry/cli": "^3.8.2",
@@ -750,7 +750,7 @@
 
     "@placeos/cloud-uploads": ["@placeos/cloud-uploads@1.2.0", "", { "peerDependencies": { "rxjs": "^7.8.2", "ts-md5": "^2.0.1" } }, "sha512-4shIqmmtOX8kQdOD9hfcpLtKANsjWTNGOsjwrPcL2RUvWWACs93jISxGQwgdw4QXCJwakcy7IJ/P/YiAU2afbw=="],
 
-    "@placeos/ts-client": ["@placeos/ts-client@7.0.0", "", { "bin": { "placeos-migrate": "dist/migrate/cli.js" } }, "sha512-QaDNNTxCenFNGwhnoG9b4VetAha6NsvxxBpEwidXxp93xjRRb+0d5Clw4XRJcITenyTsS7CBQ2hxE6mvR5CJEw=="],
+    "@placeos/ts-client": ["@placeos/ts-client@7.2.0", "", { "bin": { "placeos-migrate": "dist/migrate/cli.js" } }, "sha512-T3UOxqiJtf+aVcROxD+Kc83gaDDukQ9IJVuUeBqh3K+o16z/0teas0/DpQfJeEXCW9BksSBSvceWLb2supoYUw=="],
 
     "@playwright/test": ["@playwright/test@1.56.1", "", { "dependencies": { "playwright": "1.56.1" }, "bin": { "playwright": "cli.js" } }, "sha512-vSMYtL/zOcFpvJCW71Q/OEGQb7KYBPAdKh35WNSkaZA75JlAO8ED8UN6GUNTm3drWomcbcqRPFqQbLae8yBTdg=="],
 

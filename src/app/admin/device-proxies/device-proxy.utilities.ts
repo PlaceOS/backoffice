@@ -171,7 +171,18 @@ export function secretRows(
     return ordered.map((key) => ({ key, value: '' }));
 }
 
-/** The path of the device route, or the image route, through a proxy */
+/** The segment encoded, with its valid `%HH` escapes kept, so they are not encoded twice */
+function encodeSegment(segment: string) {
+    return segment
+        .split(/(%[0-9a-f]{2})/i)
+        .map((part, index) => (index % 2 ? part : encodeURIComponent(part)))
+        .join('');
+}
+
+/**
+ * The path of the device route, or the image route, through a proxy. A path
+ * can be pasted encoded (`front%20door.jpg`) or not (`front door.jpg`).
+ */
 export function proxyPath(
     route: 'device' | 'image',
     slug: string,
@@ -183,7 +194,7 @@ export function proxyPath(
     const segments = path
         .split('/')
         .filter((segment, index) => segment || index > 0)
-        .map(encodeURIComponent)
+        .map(encodeSegment)
         .join('/');
     const search = query.replace(/^\?/, '');
     return (
@@ -207,7 +218,8 @@ export function proxyPathTemplate(route: 'device' | 'image', slug: string) {
  * A starting script. It shows what the script gets and what it can return.
  * Each part of the output is optional.
  */
-export const SCRIPT_TEMPLATE = `// Runs in Chrome (browserless) before each request through this proxy.
+export const SCRIPT_TEMPLATE = `// Runs in Chrome (browserless) before a request through this proxy, when
+// there is no cached output (see ttl).
 // context.secrets: the secrets of this proxy
 // context.request: { method, scheme, host, path, query } of the request
 export default async ({ context }) => {
@@ -393,11 +405,21 @@ function syntaxError(code: string, blanked: string): string | null | undefined {
     for (const match of blanked.matchAll(/\bexport\s+default\b/g)) {
         replace(match.index, match[0].length, 'return');
     }
+    for (const match of blanked.matchAll(EXPORT_CLAUSE)) {
+        replace(match.index, match[0].length);
+    }
     for (const match of blanked.matchAll(/\bexport\b(?!\s+default\b)/g)) {
         replace(match.index, match[0].length);
     }
     for (const match of blanked.matchAll(IMPORT_STATEMENT)) {
         replace(match.index, match[0].length);
+    }
+    // `import.meta` is only valid in a module. `({})` keeps it an expression.
+    // Not a property named import (`a.import.meta`), but a spread is
+    for (const match of blanked.matchAll(
+        /(?<!(?:^|[^.])\.\s*)(?<!\$)\bimport\s*\.\s*meta\b/g,
+    )) {
+        replace(match.index, match[0].length, '({})');
     }
     try {
         new AsyncFunction(body.join(''));
@@ -415,6 +437,28 @@ function syntaxError(code: string, blanked: string): string | null | undefined {
  */
 const IMPORT_STATEMENT =
     /(?:^|(?<=[;\n]))[ \t]*import\b(?!\s*[(.])[^;'"`]*?(['"])[ ]*\1;?/gm;
+
+/**
+ * An export list, in the code with blank literals: `export { a, b as default }`
+ * or `export * as x`, with an optional `from '...'`. Group 1 is the list.
+ */
+const EXPORT_CLAUSE =
+    /\bexport\s*(?:\{([^}]*)\}|\*(?:\s*as\s+[\w$]+)?)(?:\s*from\s*(['"])[ ]*\2)?/g;
+
+/** How many default exports the script has, and whether it has other exports */
+function scriptExports(blanked: string) {
+    let defaults = [...blanked.matchAll(/\bexport\s+default\b/g)].length;
+    // `export const`, `export function`, `export class` and the like
+    let named = /\bexport\s+(?!default\b)[\w$]/.test(blanked);
+    for (const match of blanked.matchAll(EXPORT_CLAUSE)) {
+        const items = (match[1] ?? '*').split(',').map((item) => item.trim());
+        for (const item of items.filter(Boolean)) {
+            if (/(?:^|\bas\s+)default$/.test(item)) defaults++;
+            else named = true;
+        }
+    }
+    return { defaults, named };
+}
 
 /** Parts of the request that make a script output differ per request */
 const REQUEST_FIELDS =
@@ -450,7 +494,7 @@ export function checkProxyScript(
         });
     }
 
-    const defaults = [...blanked.matchAll(/\bexport\s+default\b/g)].length;
+    const { defaults, named } = scriptExports(blanked);
     if (defaults === 0) {
         issues.push({
             level: 'error',
@@ -462,7 +506,7 @@ export function checkProxyScript(
             key: 'ADMIN.DEVICE_PROXIES_SCRIPT_MANY_DEFAULTS',
         });
     }
-    if (/\bexport\b(?!\s+default\b)/.test(blanked)) {
+    if (named) {
         issues.push({
             level: 'warning',
             key: 'ADMIN.DEVICE_PROXIES_SCRIPT_NAMED_EXPORT',

@@ -46,6 +46,7 @@ describe('DeviceProxiesService', () => {
     const domains = signal<readonly Domain[]>([]);
     const selected = signal<Domain | null>(null);
     const query = vi.fn();
+    const show = vi.fn();
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -60,6 +61,8 @@ describe('DeviceProxiesService', () => {
         clearEndpointMocks();
         query.mockReturnValue([]);
         mockEndpoint('device_proxies.query', query);
+        show.mockReturnValue(LOGIN);
+        mockEndpoint('domains.show', show);
 
         TestBed.configureTestingModule({
             providers: [
@@ -81,15 +84,24 @@ describe('DeviceProxiesService', () => {
     });
 
     it('offers only the login domain when organisations are not separate', async () => {
+        // The selected organisation does not own the login domain
+        domains.set([OTHER] as Domain[]);
         const service = TestBed.inject(DeviceProxiesService);
 
+        expect((await service.selectDefaultDomain())?.id).toBe('authority-1');
         expect(service.domain_options().map(({ id }) => id)).toEqual([
             'authority-1',
         ]);
-        expect((await service.selectDefaultDomain())?.id).toBe('authority-1');
+        // Without the selected organisation, which may not own it
+        expect(show).toHaveBeenCalledWith(
+            expect.objectContaining({
+                id: 'authority-1',
+                organisation_id: null,
+            }),
+        );
         expect(TestBed.inject(AdminDataService).setDomain).toHaveBeenCalledWith(
             DEVICE_PROXIES_KEY,
-            LOGIN,
+            expect.objectContaining({ id: 'authority-1' }),
         );
     });
 
@@ -141,6 +153,25 @@ describe('DeviceProxiesService', () => {
         await TestBed.inject(ApplicationRef).whenStable();
 
         expect(service.load_error()).toBe('500 request failed');
+    });
+
+    it('shows a load error when the login domain fails, and retries it', async () => {
+        show.mockImplementationOnce(() => {
+            throw httpError(500);
+        });
+        const service = TestBed.inject(DeviceProxiesService);
+
+        expect(await service.selectDefaultDomain()).toBeNull();
+        expect(service.load_error()).toBe('500 request failed');
+
+        service.reload();
+        expect(service.loading()).toBe(true);
+        // A second Retry during the lookup shares it
+        service.reload();
+        await vi.waitFor(() => expect(selected()?.id).toBe('authority-1'));
+        expect(show).toHaveBeenCalledTimes(2);
+        expect(service.load_error()).toBe('');
+        expect(service.loading()).toBe(false);
     });
 
     it('saves an edit to the domain of the proxy, and keeps the form open on a failure', async () => {
