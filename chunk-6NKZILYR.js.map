@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "src/app/common/search-index.ts"
+  ],
+  "sourcesContent": [
+    "/**\n * PlaceOS releases before 2.2609 give lists from Elasticsearch. A write shows\n * in a list about 1 s after the write, so a list that loads right after a save\n * can miss the change. Later releases show it on the first load.\n */\n\n/** Time between the loads of a list that does not show a change yet */\nconst RELOAD_DELAY_MS = 500;\n/** Maximum loads of a list. With the delay, about 3.5 s */\nconst MAX_LOADS = 8;\n\n/** A save or a removal that a list must show */\nexport interface ListChange {\n    /** An OAuth application has a number ID */\n    id: string | number;\n    /** The `updated_at` of the saved item. A list with an older copy does not show the save */\n    updated_at?: number | null;\n    removed?: boolean;\n}\n\n/** True when `list` shows `change`, or when there is no change */\nexport function listShows(\n    list: readonly {\n        id?: string | number | null;\n        updated_at?: number | null;\n    }[],\n    change: ListChange | null,\n): boolean {\n    if (!change) return true;\n    const item = list.find(({ id }) => id === change.id);\n    if (change.removed) return !item;\n    return (\n        !!item &&\n        (change.updated_at == null || item.updated_at === change.updated_at)\n    );\n}\n\n/**\n * Loads a list until `shows` is true for it, at most `MAX_LOADS` times.\n * Gives the last load when the list never shows the change.\n */\nexport async function loadUntilShown<T>(\n    load: () => Promise<T>,\n    shows: (value: T) => boolean,\n): Promise<T> {\n    let value = await load();\n    for (let count = 1; count < MAX_LOADS && !shows(value); count++) {\n        await new Promise((resolve) => setTimeout(resolve, RELOAD_DELAY_MS));\n        value = await load();\n    }\n    return value;\n}\n"
+  ],
+  "mappings": ";AAOA,IAAM,kBAAkB;AAExB,IAAM,YAAY;AAYX,SAAS,UACZ,MAIA,QACO;AACP,MAAI,CAAC,OAAQ,QAAO;AACpB,QAAM,OAAO,KAAK,KAAK,CAAC,EAAE,GAAG,MAAM,OAAO,OAAO,EAAE;AACnD,MAAI,OAAO,QAAS,QAAO,CAAC;AAC5B,SACI,CAAC,CAAC,SACD,OAAO,cAAc,QAAQ,KAAK,eAAe,OAAO;AAEjE;AAMA,eAAsB,eAClB,MACA,OACU;AACV,MAAI,QAAQ,MAAM,KAAK;AACvB,WAAS,QAAQ,GAAG,QAAQ,aAAa,CAAC,MAAM,KAAK,GAAG,SAAS;AAC7D,UAAM,IAAI,QAAQ,CAAC,YAAY,WAAW,SAAS,eAAe,CAAC;AACnE,YAAQ,MAAM,KAAK;AAAA,EACvB;AACA,SAAO;AACX;",
+  "names": [],
+  "debugId": "a629f03c-3660-5835-9add-b2f8644bf250"
+}

@@ -6,6 +6,16 @@ All notable changes to this project will be documented in this file.
 
 ### Bug Fixes
 
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.5
+
+## [2.2612.5] - 2026-12-10
+
+### Bug Fixes
+
 #### A11y
 
 - Restore zoom, forced-colors focus and form control names
