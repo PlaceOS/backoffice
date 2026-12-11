@@ -56,6 +56,7 @@ src/app/
 ### Feature Module Pattern
 
 Each feature follows this structure:
+
 - `*.routes.ts` - Lazy-loaded feature routing
 - `*-state.service.ts` - Feature state management with signals/observables
 - Standalone components (the default since Angular 19, so `standalone: true` is not needed)
@@ -63,11 +64,13 @@ Each feature follows this structure:
 ### Key Patterns
 
 **Signals for State**: UI state uses Angular signals instead of zones
+
 ```typescript
 public readonly loading = signal(false);
 ```
 
 **AsyncHandler Base Class**: Components extend this for subscription management
+
 ```typescript
 export class MyComponent extends AsyncHandler {
   ngOnInit() {
@@ -93,6 +96,7 @@ export class MyComponent extends AsyncHandler {
 - Production builds output to `dist/backoffice/browser`
 - Releases follow PlaceOS/PlaceOS releases. Do not make `release/*` branches. See `docs/releases.md`
 - Organisation switching, separation status and ownership reconciliation are described in `docs/tenancy.md`
+- Device proxies (domains, secrets and script checks) are described in `docs/device-proxies.md`
 
 ## Notes
 

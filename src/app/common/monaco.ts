@@ -49,6 +49,41 @@ export function ignoreStoppedWorkerErrors(
     };
 }
 
+/** The JavaScript and TypeScript features that use the TypeScript worker */
+const SCRIPT_WORKER_FEATURES = {
+    completionItems: false,
+    hovers: false,
+    documentSymbols: false,
+    definitions: false,
+    references: false,
+    documentHighlights: false,
+    rename: false,
+    diagnostics: false,
+    documentRangeFormattingEdits: false,
+    signatureHelp: false,
+    onTypeFormattingEdits: false,
+    codeActions: false,
+    inlayHints: false,
+} satisfies monaco.languages.typescript.ModeConfiguration;
+
+/**
+ * Turn off the JavaScript and TypeScript features that need the TypeScript
+ * worker. The build leaves the worker out (see `project.json`), because it is
+ * large, so these features would only fail to load it. Highlighting does not
+ * use the worker, so editors of scripts still highlight them.
+ */
+export function withoutScriptWorker(
+    languages: Pick<typeof monaco.languages, 'typescript'> | undefined,
+) {
+    const typescript = languages?.typescript;
+    typescript?.javascriptDefaults?.setModeConfiguration(
+        SCRIPT_WORKER_FEATURES,
+    );
+    typescript?.typescriptDefaults?.setModeConfiguration(
+        SCRIPT_WORKER_FEATURES,
+    );
+}
+
 /** Share one editor download across fields and allow retry after a failed load. */
 export function loadMonaco(): Promise<void> {
     if (loading) return loading;
@@ -85,6 +120,7 @@ export function loadMonaco(): Promise<void> {
                 ['vs/editor/editor.main'],
                 () => {
                     ignoreStoppedWorkerErrors(globalThis.MonacoEnvironment);
+                    withoutScriptWorker(window.monaco?.languages);
                     finish();
                 },
                 finish,

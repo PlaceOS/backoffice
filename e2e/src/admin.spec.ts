@@ -33,6 +33,7 @@ const SECTIONS = [
         id: 'api-keys',
         heading: 'PlaceOS Application Keys',
     },
+    { name: 'Device Proxies', id: 'device-proxies', heading: 'Device Proxies' },
     { name: 'Custom Schemas', id: 'schemas', heading: 'Custom Schemas' },
     {
         name: 'Data Stores',
@@ -56,6 +57,22 @@ const API_KEYS = [
         scopes: ['public'],
         permissions: 'user',
         user_id: 'current',
+        created_at: Math.floor(Date.now() / 1000),
+        updated_at: Math.floor(Date.now() / 1000),
+    },
+];
+
+const DEVICE_PROXIES = [
+    {
+        id: '0192f1c4-0000-7000-8000-000000000001',
+        authority_id: 'mock-authority',
+        slug: 'lobby-camera',
+        name: 'E2E Lobby Camera',
+        description: 'Axis camera in the lobby',
+        auth_type: 'digest',
+        secrets: { username: 'root', password: 'e2e-secret-value' },
+        script: null,
+        verify_tls: false,
         created_at: Math.floor(Date.now() / 1000),
         updated_at: Math.floor(Date.now() / 1000),
     },
@@ -313,6 +330,95 @@ test.describe('Admin', () => {
                     TENANT.booking_period,
                 );
             });
+        });
+    });
+
+    test.describe('Manage Device Proxies', () => {
+        test.beforeEach(async ({ page }) => {
+            await seedMockData(page, 'device_proxies', DEVICE_PROXIES);
+            await admin.gotoSection('device-proxies');
+        });
+
+        test('lists the proxies of the login domain without secret values', async () => {
+            await expect(admin.section).toContainText('E2E Lobby Camera');
+            await expect(admin.section).toContainText('lobby-camera');
+            await expect(admin.section).toContainText('password');
+            await expect(admin.section).not.toContainText('e2e-secret-value');
+            await expect(
+                admin.section.locator('admin-domain-select'),
+            ).toContainText('PlaceOS Global');
+        });
+
+        test('adds a proxy with header auth and a script', async ({ page }) => {
+            await admin.deviceProxyAddButton.click();
+            await expect(admin.dialog).toBeVisible();
+
+            await admin.dialog.getByLabel('Name').fill('Rhombus Cameras');
+            await expect(admin.dialog.getByLabel('Slug')).toHaveValue(
+                'rhombus-cameras',
+            );
+            await admin.dialog.locator('#proxy-auth').click();
+            await page
+                .locator('app-option')
+                .filter({ hasText: 'Header' })
+                .click();
+            await admin.dialog
+                .getByLabel('Value: header')
+                .fill('x-auth-apikey');
+            await admin.dialog.getByLabel('Value: value').fill('e2e-key');
+            await admin.dialog
+                .getByRole('button', { name: 'Start from a template' })
+                .click();
+            await expect(admin.dialog).toContainText('No problems found');
+
+            await admin.dialog.getByRole('button', { name: 'Save' }).click();
+
+            await expect(admin.dialog).toBeHidden();
+            await expect(admin.section).toContainText('Rhombus Cameras');
+            await expect(admin.section).toContainText('rhombus-cameras');
+        });
+
+        test('checks the script as it is typed', async ({ page }) => {
+            await admin.deviceProxyEditButton('E2E Lobby Camera').click();
+            await expect(admin.dialog).toBeVisible();
+            await admin.dialog
+                .getByRole('button', { name: 'Start from a template' })
+                .click();
+            await expect(admin.dialog).toContainText('No problems found');
+            await admin.dialog
+                .getByRole('button', { name: 'Remove script' })
+                .click();
+
+            await admin.dialog
+                .locator('settings-form-field .monaco-editor .view-lines')
+                .click();
+            await page.keyboard.type('const run = () => require("http");');
+
+            await expect(admin.dialog).toContainText(
+                'The script needs a default export',
+            );
+            await expect(admin.dialog).toContainText('which has no require');
+            await admin.dialog.getByRole('button', { name: 'Save' }).click();
+            await expect(admin.dialog).toBeVisible();
+        });
+
+        test('keeps the stored secrets of an edit until they are replaced', async () => {
+            await admin.deviceProxyEditButton('E2E Lobby Camera').click();
+
+            await expect(admin.dialog).toContainText('The stored secrets stay');
+            await admin.dialog
+                .getByRole('button', { name: 'Replace secrets' })
+                .click();
+            await expect(
+                admin.dialog.getByLabel('Value: username'),
+            ).toHaveValue('');
+            await expect(
+                admin.dialog.getByLabel('Value: password'),
+            ).toHaveValue('');
+            await admin.dialog.getByRole('button', { name: 'Save' }).click();
+            await expect(admin.dialog).toContainText(
+                'needs a value for: username, password',
+            );
         });
     });
 

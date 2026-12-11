@@ -101,6 +101,13 @@ export const ROUTES: Routes = [
                     ),
             },
             {
+                path: 'device-proxies',
+                loadComponent: () =>
+                    import('./device-proxies/device-proxies.component').then(
+                        (m) => m.AdminDeviceProxiesComponent,
+                    ),
+            },
+            {
                 path: 'schemas',
                 loadComponent: () =>
                     import('./schemas.component').then(

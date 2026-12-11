@@ -49,6 +49,15 @@ export class AdminPage extends BasePage {
             .first();
     }
 
+    get deviceProxyAddButton(): Locator {
+        return this.page.getByRole('button', { name: 'Add device proxy' });
+    }
+
+    /** The edit button of a device proxy row */
+    deviceProxyEditButton(name: string): Locator {
+        return this.page.getByRole('button', { name: `Edit: ${name}` });
+    }
+
     /**
      * Select the active domain for API keys
      */

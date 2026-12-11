@@ -64,11 +64,15 @@ export class AdminDomainSelectComponent {
     public readonly field_class = input('no-subscript w-56');
     /** Id of a visible label that names the picker */
     public readonly labelled_by = input<string | null>(null);
+    /** The domains to offer, in place of every domain the user can list */
+    public readonly options = input<readonly Domain[] | null>(null);
     /** Emits after the user picks a domain. `null` is "All domains" */
     public readonly changed = output<Domain | null>();
     public readonly all_domains = ALL_DOMAINS;
 
-    public readonly domain_list = this._data.domain_list;
+    public readonly domain_list = computed(
+        () => this.options() ?? this._data.domain_list(),
+    );
     public readonly domain = computed(() =>
         this._data.selectedDomain(this.key())(),
     );
