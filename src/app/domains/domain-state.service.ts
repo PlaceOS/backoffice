@@ -31,6 +31,11 @@ import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
 import { domainUpdateScope } from '../common/organisation-access';
 import { newItem, toBody } from '../common/placeos';
+import {
+    type ListChange,
+    listShows,
+    loadUntilShown,
+} from '../common/search-index';
 import { waitForDialog } from '../common/signals';
 import { Identity } from '../common/types';
 import { AuthSourceModalComponent } from '../overlays/auth-source-modal.component';
@@ -58,6 +63,9 @@ export class DomainStateService {
     );
 
     private _changed = signal(0);
+    /** The last save or removal that the tab lists must show */
+    private _application_change: ListChange | null = null;
+    private _auth_source_change: ListChange | null = null;
 
     public readonly item = computed(() => this._state.activeOf('domains'));
 
@@ -139,23 +147,32 @@ export class DomainStateService {
                 authority_id: params.id,
                 ...(params.full ? {} : { limit: 1 }),
             };
-            // One failing source type should not hide the others
-            const results = await Promise.allSettled([
-                saml_authentications.query(q, options).then(orThrowPage),
-                oauth_authentications.query(q, options).then(orThrowPage),
-                ldap_authentications.query(q, options).then(orThrowPage),
-            ]);
-            const responses = results
-                .filter((result) => result.status === 'fulfilled')
-                .map((result) => result.value);
-            return {
-                data: responses.flatMap(
-                    (response): readonly PlaceAuthSource[] => response.data,
-                ),
-                total: responses
-                    .map((response) => response.total)
-                    .reduce((total, count) => total + count, 0),
+            const load = async () => {
+                // One failing source type should not hide the others
+                const results = await Promise.allSettled([
+                    saml_authentications.query(q, options).then(orThrowPage),
+                    oauth_authentications.query(q, options).then(orThrowPage),
+                    ldap_authentications.query(q, options).then(orThrowPage),
+                ]);
+                const responses = results
+                    .filter((result) => result.status === 'fulfilled')
+                    .map((result) => result.value);
+                return {
+                    data: responses.flatMap(
+                        (response): readonly PlaceAuthSource[] => response.data,
+                    ),
+                    total: responses
+                        .map((response) => response.total)
+                        .reduce((total, count) => total + count, 0),
+                };
             };
+            const change = this._auth_source_change;
+            const response = await loadUntilShown(
+                load,
+                (list) => !params.full || listShows(list.data, change),
+            );
+            if (params.full) this._auth_source_change = null;
+            return response;
         },
     });
     public readonly auth_sources = computed(() =>
@@ -173,23 +190,31 @@ export class DomainStateService {
                 : undefined,
         loader: async ({ params, abortSignal }) => {
             const empty = { data: [] as Application[], total: 0 };
-            const response = await oauth_applications
-                .query(
-                    {
-                        authority_id: params.id,
-                        ...(params.full ? {} : { limit: 1 }),
-                    },
-                    { signal: abortSignal },
-                )
-                .then(orThrowPage)
-                .catch(reportLoadError(empty));
-            // The API document gives no schema for the list, so parse each item
-            return {
-                ...response,
-                data: response.data
-                    .map((app) => newItem(Application, app))
-                    .sort((a, b) => a.name.localeCompare(b.name)),
+            const change = this._application_change;
+            const load = async () => {
+                const response = await oauth_applications
+                    .query(
+                        {
+                            authority_id: params.id,
+                            ...(params.full ? {} : { limit: 1 }),
+                        },
+                        { signal: abortSignal },
+                    )
+                    .then(orThrowPage);
+                // The API document gives no schema for the list, so parse each item
+                return {
+                    ...response,
+                    data: response.data
+                        .map((app) => newItem(Application, app))
+                        .sort((a, b) => a.name.localeCompare(b.name)),
+                };
             };
+            const response = await loadUntilShown(
+                load,
+                (list) => !params.full || listShows(list.data, change),
+            ).catch(reportLoadError(empty));
+            if (params.full) this._application_change = null;
+            return response;
         },
     });
     public readonly applications = computed(() =>
@@ -250,8 +275,9 @@ export class DomainStateService {
         const ref = this._dialog.open(ApplicationFormComponent, {
             data: { item, name: 'DOMAINS.APPLICATION' },
         });
-        const details = await waitForDialog(ref, 'done');
+        const details = await waitForDialog<{ item: Application }>(ref, 'done');
         if (details?.reason !== 'done') return;
+        this._application_change = savedChange(details.metadata?.item);
         this._changed.set(new Date().valueOf());
     }
 
@@ -282,6 +308,7 @@ export class DomainStateService {
                 )}`,
             );
         notifySuccess('Successfully removed domain application.');
+        this._application_change = { id: item.id, removed: true };
         this._changed.set(new Date().valueOf());
     }
 
@@ -295,8 +322,12 @@ export class DomainStateService {
                 domain: this.active_item,
             },
         });
-        const details = await waitForDialog(ref, 'done');
+        const details = await waitForDialog<{ source: PlaceAuthSource }>(
+            ref,
+            'done',
+        );
         if (details?.reason !== 'done') return;
+        this._auth_source_change = savedChange(details.metadata?.source);
         this._changed.set(new Date().valueOf());
     }
 
@@ -333,6 +364,16 @@ export class DomainStateService {
                 )}`,
             );
         notifySuccess('Successfully removed domain auth source.');
+        this._auth_source_change = { id: item.id, removed: true };
         this._changed.set(new Date().valueOf());
     }
+}
+
+/** The change that a list must show after a save, or `null` for an item without an ID */
+function savedChange(
+    item:
+        | { id?: string | number | null; updated_at?: number | null }
+        | undefined,
+): ListChange | null {
+    return item?.id ? { id: item.id, updated_at: item.updated_at } : null;
 }

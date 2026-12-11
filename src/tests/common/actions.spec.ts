@@ -180,7 +180,6 @@ describe('actions.ts', () => {
             expect(client.domains.query).toHaveBeenCalledWith(
                 {
                     q: 'test',
-                    fields: ['id', 'name', 'domain'],
                 },
                 { signal: undefined },
             );
@@ -238,7 +237,6 @@ describe('actions.ts', () => {
             expect(client.drivers.query).toHaveBeenCalledWith(
                 {
                     q: 'test',
-                    fields: ['id', 'name', 'module_name'],
                 },
                 { signal: undefined },
             );
@@ -309,7 +307,6 @@ describe('actions.ts', () => {
             expect(client.modules.query).toHaveBeenCalledWith(
                 {
                     q: 'test',
-                    fields: ['id', 'name', 'custom_name', 'module_name'],
                 },
                 { signal: undefined },
             );
@@ -360,7 +357,6 @@ describe('actions.ts', () => {
             expect(client.repositories.query).toHaveBeenCalledWith(
                 {
                     q: 'test',
-                    fields: ['id', 'name', 'repo_type'],
                 },
                 { signal: undefined },
             );
@@ -412,7 +408,6 @@ describe('actions.ts', () => {
             expect(client.systems.query).toHaveBeenCalledWith(
                 {
                     q: 'test',
-                    fields: ['id', 'name', 'display_name'],
                 },
                 { signal: undefined },
             );
@@ -567,7 +562,6 @@ describe('actions.ts', () => {
             expect(client.triggers.query).toHaveBeenCalledWith(
                 {
                     q: 'test',
-                    fields: ['id', 'name', 'display_name'],
                 },
                 { signal: undefined },
             );
@@ -617,14 +611,6 @@ describe('actions.ts', () => {
             expect(client.users.query).toHaveBeenCalledWith(
                 {
                     q: 'test',
-                    fields: [
-                        'id',
-                        'name',
-                        'email',
-                        'authority_id',
-                        'groups',
-                        'deleted',
-                    ],
                 },
                 { signal: undefined },
             );
@@ -639,14 +625,6 @@ describe('actions.ts', () => {
                     {
                         q: 'alex',
                         include_deleted,
-                        fields: [
-                            'id',
-                            'name',
-                            'email',
-                            'authority_id',
-                            'groups',
-                            'deleted',
-                        ],
                     },
                     { signal },
                 );
@@ -695,7 +673,6 @@ describe('actions.ts', () => {
             expect(client.zones.query).toHaveBeenCalledWith(
                 {
                     q: 'test',
-                    fields: ['id', 'name', 'display_name', 'tags'],
                 },
                 { signal: undefined },
             );

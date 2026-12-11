@@ -29,6 +29,31 @@ export function redirectUriFor(app_url: string): string {
     return `${origin}${pathname.replace(/\/$/, '')}/oauth-resp.html`;
 }
 
+/** Hidden fields of an auth.cr consent page, or `null` if `html` is not one */
+function consentFields(html: string): Record<string, string> | null {
+    if (!html.includes('name="consent_token"')) return null;
+    const fields: Record<string, string> = {};
+    for (const [, name, value] of html.matchAll(
+        /<input type="hidden" name="([^"]+)" value="([^"]*)">/g,
+    )) {
+        // One pass, so `&amp;quot;` gives `&quot;` and not `"`
+        fields[name] = value.replace(
+            /&(amp|quot|#39|lt|gt);/g,
+            (_, entity: keyof typeof HTML_ENTITIES) => HTML_ENTITIES[entity],
+        );
+    }
+    return fields;
+}
+
+/** The characters that an HTML attribute value escapes */
+const HTML_ENTITIES = {
+    amp: '&',
+    quot: '"',
+    '#39': "'",
+    lt: '<',
+    gt: '>',
+};
+
 function base64url(buf: Buffer): string {
     return buf
         .toString('base64')
@@ -77,7 +102,7 @@ export async function mintToken(
             );
         }
 
-        const authorize = await ctx.get('/auth/oauth/authorize', {
+        let authorize = await ctx.get('/auth/oauth/authorize', {
             params: {
                 response_type: 'code',
                 client_id,
@@ -89,6 +114,15 @@ export async function mintToken(
             },
             maxRedirects: 0,
         });
+        // auth.cr (2.2610+) shows a consent page for an app without
+        // `skip_authorization`. Allow it, as the user does.
+        const consent = consentFields(await authorize.text());
+        if (authorize.status() === 200 && consent) {
+            authorize = await ctx.post('/auth/oauth/authorize', {
+                form: { ...consent, consent: 'allow' },
+                maxRedirects: 0,
+            });
+        }
         const location = authorize.headers()['location'] ?? '';
         const code = new URL(location, backend_url).searchParams.get('code');
         if (!code) {

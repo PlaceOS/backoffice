@@ -447,7 +447,8 @@ test.describe('Admin on the local backend', () => {
                 new RegExp(`^${saved[0].api_key_id}\\.\\S+$`),
             );
             const row = await admin.tableRow(saved[0].id, admin.section);
-            await expect(row.first()).toContainText('Offline');
+            // The first cell expands the row
+            await expect(row.nth(1)).toContainText('Offline');
             await expect(row.filter({ hasText: 'Never' })).toHaveCount(1);
         });
 

@@ -6,6 +6,7 @@ import { copyText } from '../common/clipboard';
 import { describeError } from '../common/errors';
 import { escapeHtml } from '../common/general';
 import { notifyError } from '../common/notifications';
+import { listShows, loadUntilShown } from '../common/search-index';
 import { confirmAndRun } from '../overlays/confirm-modal.component';
 import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
@@ -222,8 +223,22 @@ export class PlaceEdgeComponent implements OnInit {
                     JSON.stringify(_),
                 );
                 this.last_change.set(_);
+                // The create gives no edge ID. The key starts with the ID of
+                // the edge's API key
+                const key = _.x_api_key;
+                void this.loadEdges((list) =>
+                    list.some(
+                        ({ api_key_id }) =>
+                            !!api_key_id && key.startsWith(`${api_key_id}.`),
+                    ),
+                );
+            } else {
+                const change =
+                    'id' in _ && _.id
+                        ? { id: _.id, updated_at: _.updated_at }
+                        : null;
+                void this.loadEdges((list) => listShows(list, change));
             }
-            this.loadEdges();
         });
     }
 
@@ -252,10 +267,16 @@ export class PlaceEdgeComponent implements OnInit {
         if (key) void copyText(key, 'Edge API Key copied to clipboard.');
     }
 
-    public async loadEdges() {
+    /** Loads the edge list. `shows` is true for a list that shows the last save */
+    public async loadEdges(
+        shows: (list: readonly Edge[]) => boolean = () => true,
+    ) {
         this.loading.set('Loading edge node list...');
         try {
-            const { data } = await edges.query({}).then(orThrowPage);
+            const { data } = await loadUntilShown(
+                () => edges.query({}).then(orThrowPage),
+                ({ data }) => shows(data),
+            );
             this.edge_list.set(
                 [...(data || [])].sort((a, b) => a.id?.localeCompare(b.id)),
             );

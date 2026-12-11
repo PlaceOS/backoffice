@@ -97,7 +97,7 @@ type ApiCall<I, O> = (
 
 /** The operations of an item type with plain query, show, create, update and destroy calls */
 interface CrudApi<T, B> {
-    query: ApiCall<{ q?: string; fields?: readonly string[] }, readonly T[]>;
+    query: ApiCall<{ q?: string }, readonly T[]>;
     show: ApiCall<{ id: string }, T>;
     create: ApiCall<{ body: B }, T>;
     update: ApiCall<{ id: string; body: B }, T>;
@@ -106,16 +106,18 @@ interface CrudApi<T, B> {
 
 /**
  * The query, show, save and remove actions of an item type with plain calls.
- * @param fields The fields that a query gives, for the item lists
+ *
+ * The queries do not send `fields`. The current API ignores it, and the
+ * Elasticsearch API (releases before 2.2609) searches only those fields.
+ * There a prefix search of a boolean field, such as `deleted`, fails.
  */
 function crudActions<T extends { readonly id?: string }, B>(
     api: CrudApi<T, B>,
     schema: Schema<T, B>,
-    fields: readonly string[],
 ) {
     return {
         query: (q?: string, { signal }: ItemQueryOptions = {}) =>
-            api.query({ q, fields }, { signal }).then(orThrowPage),
+            api.query({ q }, { signal }).then(orThrowPage),
         show: (id: string, signal?: AbortSignal) =>
             api.show({ id }, { signal }).then(orThrow),
         save: (item: Partial<T>) =>
@@ -130,7 +132,7 @@ function crudActions<T extends { readonly id?: string }, B>(
 }
 
 /** The API can give a domain without `internals`. See `asDomain` */
-const domain_crud = crudActions(domains_v7, Domain, ['id', 'name', 'domain']);
+const domain_crud = crudActions(domains_v7, Domain);
 const domains: ItemActions<Domain> = {
     ...domain_crud,
     query: (q, options) =>
@@ -163,7 +165,7 @@ const domains: ItemActions<Domain> = {
 };
 
 const drivers: ItemActions<Driver> = {
-    ...crudActions(drivers_v7, Driver, ['id', 'name', 'module_name']),
+    ...crudActions(drivers_v7, Driver),
     loadModal: () =>
         import('../drivers/driver-form.component').then(
             (m) => m.DriverFormComponent,
@@ -186,12 +188,7 @@ const drivers: ItemActions<Driver> = {
 };
 
 const groups: ItemActions<Group> = {
-    ...crudActions(groups_v7, Group, [
-        'id',
-        'name',
-        'description',
-        'authority_id',
-    ]),
+    ...crudActions(groups_v7, Group),
     loadModal: () =>
         import('../groups/group-form.component').then(
             (m) => m.GroupFormComponent,
@@ -201,14 +198,7 @@ const groups: ItemActions<Group> = {
 };
 
 const modules: ItemActions<Module> = {
-    query: (_, { signal } = {}) =>
-        querySupportModules(
-            {
-                q: _,
-                fields: ['id', 'name', 'custom_name', 'module_name'],
-            },
-            { signal },
-        ),
+    query: (_, { signal } = {}) => querySupportModules({ q: _ }, { signal }),
     show: (_, signal) => modules_v7.show({ id: _ }, { signal }).then(orThrow),
     // The support group module list is cached, so drop it once this lands
     save: (item) =>
@@ -239,7 +229,7 @@ const modules: ItemActions<Module> = {
 };
 
 const repositories: ItemActions<Repository> = {
-    ...crudActions(repositories_v7, Repository, ['id', 'name', 'repo_type']),
+    ...crudActions(repositories_v7, Repository),
     loadModal: () =>
         import('../repositories/repository-form.component').then(
             (m) => m.RepositoryFormComponent,
@@ -249,14 +239,7 @@ const repositories: ItemActions<Repository> = {
 };
 
 const systems: ItemActions<System> = {
-    query: (_, { signal } = {}) =>
-        querySystems(
-            {
-                q: _,
-                fields: ['id', 'name', 'display_name'],
-            },
-            { signal },
-        ),
+    query: (_, { signal } = {}) => querySystems({ q: _ }, { signal }),
     show: (_, signal) =>
         systems_v7.show({ sys_id: _ }, { signal }).then(orThrow),
     save: saveSystem,
@@ -381,7 +364,7 @@ function processURL(system: Partial<System>, url: string) {
 }
 
 const triggers: ItemActions<Trigger> = {
-    ...crudActions(triggers_v7, Trigger, ['id', 'name', 'display_name']),
+    ...crudActions(triggers_v7, Trigger),
     loadModal: () =>
         import('../triggers/trigger-form.component').then(
             (m) => m.TriggerFormComponent,
@@ -397,14 +380,6 @@ const users: ItemActions<User> = {
                 {
                     ...options,
                     q: _,
-                    fields: [
-                        'id',
-                        'name',
-                        'email',
-                        'authority_id',
-                        'groups',
-                        'deleted',
-                    ],
                 },
                 { signal },
             )
@@ -430,13 +405,10 @@ const users: ItemActions<User> = {
     name: 'USERS',
 };
 
-const ZONE_FIELDS = ['id', 'name', 'display_name', 'tags'];
-
 const zones: ItemActions<Zone> = {
-    ...crudActions(zones_v7, Zone, ZONE_FIELDS),
+    ...crudActions(zones_v7, Zone),
     // The zone list of a support user or a selected group starts at its group zones
-    query: (_, { signal } = {}) =>
-        queryZones({ q: _, fields: ZONE_FIELDS }, { signal }),
+    query: (_, { signal } = {}) => queryZones({ q: _ }, { signal }),
     loadModal: () =>
         import('../zones/zone-form.component').then((m) => m.ZoneFormComponent),
     delete_message: ``,

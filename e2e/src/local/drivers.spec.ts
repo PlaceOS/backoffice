@@ -109,7 +109,7 @@ test.describe('Drivers on the local backend', () => {
         );
         await expect(drivers.tabContent).toContainText('f00dfeed');
 
-        await drivers.tabContent.getByRole('link', { name: repo.id }).click();
+        await drivers.tabContent.getByRole('link', { name: repo.name }).click();
         await expect(page).toHaveURL(
             new RegExp(`#/repositories/${repo.id}/about`),
         );
