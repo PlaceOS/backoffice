@@ -36,10 +36,23 @@ function consentFields(html: string): Record<string, string> | null {
     for (const [, name, value] of html.matchAll(
         /<input type="hidden" name="([^"]+)" value="([^"]*)">/g,
     )) {
-        fields[name] = value.replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+        // One pass, so `&amp;quot;` gives `&quot;` and not `"`
+        fields[name] = value.replace(
+            /&(amp|quot|#39|lt|gt);/g,
+            (_, entity: keyof typeof HTML_ENTITIES) => HTML_ENTITIES[entity],
+        );
     }
     return fields;
 }
+
+/** The characters that an HTML attribute value escapes */
+const HTML_ENTITIES = {
+    amp: '&',
+    quot: '"',
+    '#39': "'",
+    lt: '<',
+    gt: '>',
+};
 
 function base64url(buf: Buffer): string {
     return buf
