@@ -166,6 +166,11 @@ export class PlaceComponent implements OnInit {
                     icon: { content: 'key' },
                 },
                 {
+                    id: 'device-proxies',
+                    name: i18n('ADMIN.TAB_DEVICE_PROXIES'),
+                    icon: { content: 'settings_ethernet' },
+                },
+                {
                     id: 'schemas',
                     name: i18n('ADMIN.TAB_CUSTOM_SCHEMAS'),
                     icon: { content: 'list' },

@@ -93,4 +93,29 @@ describe('Monaco loading', () => {
         await vi.advanceTimersByTimeAsync(30_000);
         await failure;
     });
+
+    it('turns off the script features that need the TypeScript worker', async () => {
+        const { withoutScriptWorker } = await import('../../app/common/monaco');
+        const javascript = { setModeConfiguration: vi.fn() };
+        const typescript = { setModeConfiguration: vi.fn() };
+
+        withoutScriptWorker({
+            typescript: {
+                javascriptDefaults: javascript,
+                typescriptDefaults: typescript,
+            },
+        } as never);
+        // An editor without the TypeScript language is left as it is
+        withoutScriptWorker(undefined);
+
+        for (const defaults of [javascript, typescript]) {
+            const [config] = defaults.setModeConfiguration.mock.calls[0];
+            expect(Object.values(config).every((on) => on === false)).toBe(
+                true,
+            );
+            expect(config).toEqual(
+                expect.objectContaining({ diagnostics: false, hovers: false }),
+            );
+        }
+    });
 });
