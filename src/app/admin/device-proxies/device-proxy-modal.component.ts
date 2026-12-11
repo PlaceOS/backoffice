@@ -172,7 +172,9 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                     class="border-base-300 mb-4 rounded-sm border p-3"
                     aria-labelledby="proxy-secrets-heading"
                 >
-                    <div class="mb-2 flex items-center justify-between gap-2">
+                    <div
+                        class="mb-2 flex flex-wrap items-center justify-between gap-2"
+                    >
                         <h3 id="proxy-secrets-heading" class="font-medium">
                             {{ 'ADMIN.DEVICE_PROXIES_SECRETS' | translate }}
                         </h3>
@@ -182,8 +184,7 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                                     btn
                                     ripple
                                     type="button"
-                                    [class.inverse]="!replace_secrets()"
-                                    [class.clear]="replace_secrets()"
+                                    class="inverse shrink-0 whitespace-nowrap"
                                     (click)="
                                         replace_secrets()
                                             ? keepSecrets()
@@ -335,7 +336,9 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                     class="border-base-300 rounded-sm border p-3"
                     aria-labelledby="proxy-script-heading"
                 >
-                    <div class="mb-2 flex items-center justify-between gap-2">
+                    <div
+                        class="mb-2 flex flex-wrap items-center justify-between gap-2"
+                    >
                         <h3 id="proxy-script-heading" class="font-medium">
                             {{ 'ADMIN.DEVICE_PROXIES_SCRIPT' | translate }}
                         </h3>
@@ -343,8 +346,7 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
                             btn
                             ripple
                             type="button"
-                            [class.inverse]="!has_script()"
-                            [class.clear]="has_script()"
+                            class="inverse shrink-0 whitespace-nowrap"
                             (click)="
                                 has_script() ? clearScript() : useTemplate()
                             "

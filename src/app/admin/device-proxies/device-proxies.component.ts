@@ -226,7 +226,14 @@ import {
                         'ADMIN.DEVICE_PROXIES_TLS_ON' | translate
                     }}</span>
                 } @else {
-                    <span status-pill="warning">{{
+                    <icon
+                        class="text-warning"
+                        [appTooltip]="
+                            'ADMIN.DEVICE_PROXIES_TLS_OFF' | translate
+                        "
+                        >warning</icon
+                    >
+                    <span class="sr-only">{{
                         'ADMIN.DEVICE_PROXIES_TLS_OFF' | translate
                     }}</span>
                 }

@@ -59,7 +59,8 @@ const NAVIGATION_KEYS = new Set([
             >
                 <ng-content />
                 @if (!loading() && !hide_confirm()) {
-                    <div class="min-h-16 w-full"></div>
+                    <!-- Room for the fixed footer (about 5rem tall) -->
+                    <div class="min-h-24 w-full"></div>
                 }
             </main>
             @if (!loading() && !hide_confirm()) {
