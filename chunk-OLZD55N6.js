@@ -1,0 +1,206 @@
+import {
+  ZonesStateService
+} from "./chunk-67FRNNI6.js";
+import "./chunk-YWU6XH77.js";
+import "./chunk-A6D2WP62.js";
+import "./chunk-4DPWEEXT.js";
+import {
+  ItemShellComponent
+} from "./chunk-M25QRUNQ.js";
+import "./chunk-D7WZOZCC.js";
+import "./chunk-7U2D2YX2.js";
+import "./chunk-HECKRJ5Z.js";
+import "./chunk-NRO2XDNU.js";
+import "./chunk-Z6TVUBN3.js";
+import "./chunk-XGPANFPL.js";
+import {
+  extensionsForItem
+} from "./chunk-A5KVTJIK.js";
+import "./chunk-Z2K662BB.js";
+import "./chunk-YEE5WZYT.js";
+import "./chunk-G4MRWYBQ.js";
+import "./chunk-PRQRIGDX.js";
+import "./chunk-ZLI2MDQJ.js";
+import "./chunk-7QQUCPSG.js";
+import "./chunk-S7VEF5F4.js";
+import "./chunk-TPDHL3PI.js";
+import "./chunk-QM774UB3.js";
+import "./chunk-T4UC4IGR.js";
+import "./chunk-I4EJBICD.js";
+import "./chunk-PWTYJI27.js";
+import "./chunk-MPVBRWZL.js";
+import "./chunk-B5ISSVLS.js";
+import "./chunk-SNBEYJSN.js";
+import "./chunk-WKU6NAJG.js";
+import "./chunk-MJKMSE2U.js";
+import "./chunk-LNZW7QPO.js";
+import "./chunk-46NC5AQQ.js";
+import "./chunk-T6Y5GCXL.js";
+import "./chunk-LGGNVU5I.js";
+import {
+  BackofficeUsersService
+} from "./chunk-MNUUZ7A5.js";
+import "./chunk-7JKRY253.js";
+import {
+  isSubsystemUser
+} from "./chunk-3FV4IYV2.js";
+import "./chunk-7IWEKDQ7.js";
+import "./chunk-2ULLNPDE.js";
+import "./chunk-3LEOF4YV.js";
+import "./chunk-XCGD35EN.js";
+import "./chunk-NUNMTTEU.js";
+import "./chunk-PCK3AA6T.js";
+import "./chunk-ZQCGAG5H.js";
+import "./chunk-KKZJTZNE.js";
+import "./chunk-GHADS22E.js";
+import "./chunk-OTF7M54K.js";
+import "./chunk-3SZARLHF.js";
+import "./chunk-Y3BA33IC.js";
+import "./chunk-3VQSQQID.js";
+import "./chunk-725DFMI6.js";
+import "./chunk-L2Q22MKN.js";
+import "./chunk-ZLNYX3MW.js";
+import "./chunk-4DP4D7UR.js";
+import "./chunk-SPYPJVZM.js";
+import "./chunk-GKLOLKFG.js";
+import {
+  i18n
+} from "./chunk-6EUHOSCC.js";
+import {
+  zones_exports
+} from "./chunk-6SNQLZ3Q.js";
+import {
+  orThrow
+} from "./chunk-AWXRCAV3.js";
+import "./chunk-RLM3T7XG.js";
+import "./chunk-C53DEHYR.js";
+import "./chunk-DJYN7XWB.js";
+import "./chunk-TELGIODZ.js";
+import "./chunk-4IYQH6AG.js";
+import "./chunk-644V7FIB.js";
+import "./chunk-RICEPD7D.js";
+import {
+  Component,
+  computed,
+  inject,
+  resource,
+  setClassMetadata,
+  ɵsetClassDebugInfo,
+  ɵɵdefineComponent,
+  ɵɵelement,
+  ɵɵproperty
+} from "./chunk-SS35FG4L.js";
+import {
+  __spreadProps,
+  __spreadValues
+} from "./chunk-RQBZITXC.js";
+
+// src/app/zones/zones.component.ts
+var ZonesComponent = class _ZonesComponent {
+  _service = inject(ZonesStateService);
+  _users = inject(BackofficeUsersService);
+  item = this._service.item;
+  name = "zones";
+  counts = this._service.counts;
+  tab_list = computed(
+    () => {
+      const details = this.counts();
+      const is_admin = !!this._users.user()?.sys_admin;
+      return [
+        {
+          id: "about",
+          name: i18n("ZONES.TAB_ABOUT"),
+          icon: { content: "info" }
+        },
+        {
+          id: "systems",
+          name: i18n("ZONES.TAB_SYSTEMS"),
+          count: details.systems ?? "?",
+          icon: { content: "meeting_room" }
+        },
+        {
+          id: "triggers",
+          name: i18n("ZONES.TAB_TRIGGERS"),
+          count: details.triggers ?? "?",
+          icon: { content: "timer" }
+        },
+        {
+          id: "metadata",
+          name: i18n("ZONES.TAB_METADATA"),
+          count: details.metadata ?? "?",
+          icon: { content: "code_blocks" }
+        },
+        {
+          id: "groups",
+          name: i18n("ZONES.TAB_GROUPS"),
+          count: details.groups ?? "?",
+          icon: { content: "groups" }
+        },
+        {
+          id: "children",
+          name: i18n("ZONES.TAB_CHILDREN"),
+          count: details.children ?? "?",
+          icon: { content: "account_tree" }
+        },
+        {
+          id: "history",
+          name: i18n("ZONES.TAB_SETTINGS_HISTORY"),
+          icon: { content: "schedule" }
+        }
+      ].concat(extensionsForItem(this.item(), this.name)).filter((tab) => !isSubsystemUser() || !["history", "triggers", "groups"].includes(tab.id)).filter((tab) => is_admin || !["history", "groups"].includes(tab.id));
+    },
+    ...ngDevMode ? [{ debugName: "tab_list" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  _zone_tags = resource(__spreadProps(__spreadValues({}, ngDevMode ? { debugName: "_zone_tags" } : (
+    /* istanbul ignore next */
+    {}
+  )), { loader: async ({ abortSignal }) => zones_exports.tags({}, { signal: abortSignal }).then(orThrow).catch(() => []) }));
+  zone_tags = computed(
+    () => this._zone_tags.value() || [],
+    ...ngDevMode ? [{ debugName: "zone_tags" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  static \u0275fac = function ZonesComponent_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _ZonesComponent)();
+  };
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ZonesComponent, selectors: [["new-zones-view"]], decls: 1, vars: 2, consts: [["name", "zones", "i18n_key", "ZONES", "bulk", "", "debug", "", 3, "tabs", "filter_options"]], template: function ZonesComponent_Template(rf, ctx) {
+    if (rf & 1) {
+      \u0275\u0275element(0, "item-shell", 0);
+    }
+    if (rf & 2) {
+      \u0275\u0275property("tabs", ctx.tab_list())("filter_options", ctx.zone_tags());
+    }
+  }, dependencies: [ItemShellComponent], encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ZonesComponent, [{
+    type: Component,
+    args: [{
+      selector: "new-zones-view",
+      template: `
+        <item-shell
+            name="zones"
+            i18n_key="ZONES"
+            [tabs]="tab_list()"
+            [filter_options]="zone_tags()"
+            bulk
+            debug
+        />
+    `,
+      imports: [ItemShellComponent]
+    }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ZonesComponent, { className: "ZonesComponent", filePath: "src/app/zones/zones.component.ts", lineNumber: 26 });
+})();
+export {
+  ZonesComponent
+};
+//# debugId=953a3f13-4b31-5b0c-9eb2-ecc8536d7478
+//# sourceMappingURL=chunk-OLZD55N6.js.map

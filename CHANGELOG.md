@@ -12,6 +12,12 @@ All notable changes to this project will be documented in this file.
 
 - Update for v2.2612.5
 
+### Features
+
+#### Admin
+
+- Device proxies section in Manage Instance (#363)
+
 ## [2.2612.5] - 2026-12-10
 
 ### Bug Fixes

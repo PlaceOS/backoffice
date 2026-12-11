@@ -1,19 +1,19 @@
 import {
   authorisedAdminGuard,
   authorisedUserGuard
-} from "./chunk-G2BWMCEE.js";
+} from "./chunk-JN4PAJZE.js";
 import {
   ProgressBarComponent
-} from "./chunk-RBDH5MHE.js";
+} from "./chunk-FMWEPI5F.js";
 import {
   BackofficeUsersService
-} from "./chunk-7Z4WKIPZ.js";
+} from "./chunk-MNUUZ7A5.js";
 import {
   tenants_exports
-} from "./chunk-J7UIOKFA.js";
-import "./chunk-674OWQVH.js";
-import "./chunk-7N2XFDVP.js";
-import "./chunk-TCQX5TOL.js";
+} from "./chunk-7JKRY253.js";
+import "./chunk-3FV4IYV2.js";
+import "./chunk-7IWEKDQ7.js";
+import "./chunk-2ULLNPDE.js";
 import {
   ActivatedRoute,
   RouterOutlet,
@@ -21,19 +21,19 @@ import {
   withHashLocation,
   withNavigationErrorHandler,
   withViewTransitions
-} from "./chunk-T3FLJUD4.js";
+} from "./chunk-3LEOF4YV.js";
 import {
   SettingsService
-} from "./chunk-2SEB4NBJ.js";
+} from "./chunk-NUNMTTEU.js";
 import {
   VERSION
-} from "./chunk-WON3GT4F.js";
+} from "./chunk-PCK3AA6T.js";
 import {
   AsyncHandler
-} from "./chunk-A6VGRDHN.js";
+} from "./chunk-ZQCGAG5H.js";
 import {
   currentUser
-} from "./chunk-YNFKVV43.js";
+} from "./chunk-KKZJTZNE.js";
 import {
   authority,
   backofficeConfig,
@@ -44,29 +44,29 @@ import {
   online,
   setLoadingMessage,
   setupPlace
-} from "./chunk-LH7DXEKG.js";
+} from "./chunk-GHADS22E.js";
 import {
   waitForSignalValue
 } from "./chunk-OTF7M54K.js";
 import {
   TranslatePipe
-} from "./chunk-CNGRJMBM.js";
+} from "./chunk-GKLOLKFG.js";
 import {
   LocaleService,
   localeFromUrl,
   setTranslationService
-} from "./chunk-BLBVFKTN.js";
-import "./chunk-SGELKTWT.js";
+} from "./chunk-6EUHOSCC.js";
+import "./chunk-6SNQLZ3Q.js";
 import {
   CallFailed,
   orThrow
-} from "./chunk-WBNSBJJ6.js";
+} from "./chunk-AWXRCAV3.js";
 import {
   log
 } from "./chunk-RLM3T7XG.js";
 import {
   bootstrapApplication
-} from "./chunk-A5R57BAV.js";
+} from "./chunk-RICEPD7D.js";
 import {
   ApplicationRef,
   Component,
@@ -127,7 +127,7 @@ import {
   ɵɵtext,
   ɵɵtextInterpolate,
   ɵɵtextInterpolate1
-} from "./chunk-T5QDWZ72.js";
+} from "./chunk-SS35FG4L.js";
 import {
   __spreadValues
 } from "./chunk-RQBZITXC.js";
@@ -681,7 +681,7 @@ async function initSentry(injector, user_id) {
     _queue = null;
     return;
   }
-  const Sentry = await import("./chunk-H76BEZVE.js");
+  const Sentry = await import("./chunk-BM3YZ3OP.js");
   Sentry.init({
     dsn,
     release: SENTRY_RELEASE,
@@ -834,21 +834,21 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
 // src/app/app.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-X7PGXLMM.js").then((m) => m.ToastOutletComponent)
+  import("./chunk-4FHA3ZIF.js").then((m) => m.ToastOutletComponent)
 ];
 var AppComponent_Conditional_1_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-LCTF3EV4.js").then((m) => m.GlobalBannerComponent)
+  import("./chunk-SHLT6UGG.js").then((m) => m.GlobalBannerComponent)
 ];
 var AppComponent_Conditional_1_Defer_8_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-OX2JG63A.js").then((m) => m.UploadListComponent)
+  import("./chunk-BDJSDYQS.js").then((m) => m.UploadListComponent)
 ];
 var AppComponent_Conditional_9_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./chunk-F4CCYLSQ.js").then((m) => m.TooltipDirective),
+  import("./chunk-LP5GKM63.js").then((m) => m.TooltipDirective),
   /* @ts-ignore */
-  import("./chunk-JWN7VBYX.js").then((m) => m.IconComponent)
+  import("./chunk-VISAMFI7.js").then((m) => m.IconComponent)
 ];
 function AppComponent_Conditional_1_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -1093,7 +1093,7 @@ var AppComponent = class _AppComponent {
       return;
     const [tenant_list, { tenantExpiryBanner }] = await Promise.all([
       tenants_exports.query({}).then(orThrow).catch(() => []),
-      import("./chunk-MF7GQSFY.js")
+      import("./chunk-MVWZGEMD.js")
     ]);
     const banner = tenantExpiryBanner(tenant_list);
     if (banner)
@@ -1167,15 +1167,15 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chunk-LCTF3EV4.js").then((m) => m.GlobalBannerComponent),
+    import("./chunk-SHLT6UGG.js").then((m) => m.GlobalBannerComponent),
     /* @ts-ignore */
-    import("./chunk-OX2JG63A.js").then((m) => m.UploadListComponent),
+    import("./chunk-BDJSDYQS.js").then((m) => m.UploadListComponent),
     /* @ts-ignore */
-    import("./chunk-X7PGXLMM.js").then((m) => m.ToastOutletComponent),
+    import("./chunk-4FHA3ZIF.js").then((m) => m.ToastOutletComponent),
     /* @ts-ignore */
-    import("./chunk-F4CCYLSQ.js").then((m) => m.TooltipDirective),
+    import("./chunk-LP5GKM63.js").then((m) => m.TooltipDirective),
     /* @ts-ignore */
-    import("./chunk-JWN7VBYX.js").then((m) => m.IconComponent)
+    import("./chunk-VISAMFI7.js").then((m) => m.IconComponent)
   ], (GlobalBannerComponent, UploadListComponent, ToastOutletComponent, TooltipDirective, IconComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -1361,55 +1361,55 @@ var appRoutes = [
   {
     path: "modules",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-YRHD5H7A.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-OH5SK4ET.js").then((m) => m.ROUTES)
   },
   {
     path: "domains",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-E6AYEXDR.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-X7HHFRCQ.js").then((m) => m.ROUTES)
   },
   {
     path: "drivers",
     data: { role_only: true },
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-ORMSRGZV.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-MOSL4JNH.js").then((m) => m.ROUTES)
   },
   {
     path: "groups",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-HFN3HLV6.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-BHTAGDQQ.js").then((m) => m.ROUTES)
   },
   {
     path: "systems",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-FFHRDD2N.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-K2NU52QB.js").then((m) => m.ROUTES)
   },
   {
     path: "repositories",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-K5ABTD2M.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-XQNP4OQM.js").then((m) => m.ROUTES)
   },
   {
     path: "triggers",
     data: { role_only: true },
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-THD3FMI6.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-ERQBCYJF.js").then((m) => m.ROUTES)
   },
   {
     path: "users",
     data: { allow_subsystem: true },
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-3ONRSJGU.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-JYZ4OY2T.js").then((m) => m.ROUTES)
   },
   {
     path: "zones",
     canActivate: [authorisedUserGuard],
-    loadChildren: () => import("./chunk-SLHZJA7V.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-MFTP7SHJ.js").then((m) => m.ROUTES)
   },
   {
     path: "admin",
     canActivate: [authorisedAdminGuard],
-    loadChildren: () => import("./chunk-TVTEDSOI.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./chunk-G2RHQCVQ.js").then((m) => m.ROUTES)
   },
   { path: "**", redirectTo: "systems" }
 ];
@@ -1456,7 +1456,7 @@ var appConfig = {
 var is_mock = mockEnabled();
 var bootstrap = async () => {
   if (is_mock) {
-    await import("./chunk-2M5ZQPOS.js");
+    await import("./chunk-EZQ7JVVN.js");
   }
   bootstrapApplication(AppComponent, appConfig).catch(
     (err) => console.error(err)

@@ -1735,6 +1735,10 @@ input:where([type=button], [type=reset], [type=submit]),
   margin-top: calc(0.25rem * -1);
   margin-top: calc(var(--spacing) * -1);
 }
+#placeos .-mt-2 {
+  margin-top: calc(0.25rem * -2);
+  margin-top: calc(var(--spacing) * -2);
+}
 #placeos .mt-0 {
   margin-top: calc(0.25rem * 0);
   margin-top: calc(var(--spacing) * 0);
@@ -2006,6 +2010,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .max-h-\[50vh\] {
   max-height: 50vh;
 }
+#placeos .max-h-\[60vh\] {
+  max-height: 60vh;
+}
 #placeos .max-h-\[65vh\] {
   max-height: 65vh;
 }
@@ -2046,6 +2053,10 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .min-h-16 {
   min-height: calc(0.25rem * 16);
   min-height: calc(var(--spacing) * 16);
+}
+#placeos .min-h-24 {
+  min-height: calc(0.25rem * 24);
+  min-height: calc(var(--spacing) * 24);
 }
 #placeos .min-h-28 {
   min-height: calc(0.25rem * 28);
@@ -2381,6 +2392,10 @@ input:where([type=button], [type=reset], [type=submit]),
   min-width: calc(0.25rem * 16);
   min-width: calc(var(--spacing) * 16);
 }
+#placeos .min-w-24 {
+  min-width: calc(0.25rem * 24);
+  min-width: calc(var(--spacing) * 24);
+}
 #placeos .min-w-32 {
   min-width: calc(0.25rem * 32);
   min-width: calc(var(--spacing) * 32);
@@ -2442,6 +2457,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .flex-2 {
   flex: 2;
+}
+#placeos .flex-none {
+  flex: none;
 }
 #placeos .shrink {
   flex-shrink: 1;
@@ -3568,6 +3586,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .break-all {
   word-break: break-all;
+}
+#placeos .whitespace-normal {
+  white-space: normal;
 }
 #placeos .whitespace-nowrap {
   white-space: nowrap;
