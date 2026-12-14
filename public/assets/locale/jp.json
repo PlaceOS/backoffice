@@ -58,6 +58,7 @@
         "SETTINGS_LOAD_ERROR": "設定を読み込めませんでした。接続を確認して再試行してください。",
         "STARTUP_ERROR": "Backoffice を起動できませんでした。接続を確認して再試行してください。",
         "IMAGES": "画像",
+        "NEW": "新規",
         "NEW_ITEM": "新規アイテム",
         "ITEM_ADD": "{{ item }}を追加",
         "ITEM_ADD_SELECTED": "選択項目を追加",

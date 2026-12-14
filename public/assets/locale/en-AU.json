@@ -106,6 +106,7 @@
         "EDITOR_LOAD_ERROR": "Could not load the editor. Check your connection and retry.",
         "LOAD_ERROR": "Failed to load data. Error: {{ error }}",
         "IMAGES": "Images",
+        "NEW": "New",
         "NEW_ITEM": "New item",
         "ITEM_ADD": "Add {{ item }}",
         "ITEM_ADD_SELECTED": "Add selected",

@@ -55,26 +55,56 @@ interface GroupTreeItem {
             [attr.aria-label]="title()"
             (click)="$event.stopPropagation()"
         >
-            <div class="flex items-center gap-1 px-2 pt-1">
-                <app-form-field class="no-subscript flex-1">
-                    <icon prefix class="pointer-events-none text-2xl">
-                        search
-                    </icon>
+            <div class="flex items-center gap-1.5 px-2 pt-2">
+                <app-form-field
+                    class="no-subscript flex-1 [&>.field-box]:min-h-10 [&>.field-box]:gap-1.5 [&>.field-box]:px-2"
+                >
+                    <span prefix class="pointer-events-none w-5 justify-center">
+                        @if (loading() || group_hierarchy_loading()) {
+                            <app-spinner diameter="20" />
+                        } @else {
+                            <icon class="text-xl">search</icon>
+                        }
+                    </span>
                     <input
                         #search_input
                         [attr.aria-label]="'COMMON.SEARCH_FOR' | translate: { name: title() }"
                         [(ngModel)]="search"
                         (ngModelChange)="updateSearch($event)"
-                        [placeholder]="
-                            'COMMON.SEARCH_FOR' | translate: { name: title() }
-                        "
+                        [placeholder]="'COMMON.SEARCH' | translate"
                     />
-                    @if (loading() || group_hierarchy_loading()) {
-                        <app-spinner suffix diameter="24" />
-                    }
                 </app-form-field>
                 <!-- The search has focus on load, so offer the skip next -->
-                <skip-to-content />
+                <skip-to-content class="contents" />
+                <ng-content />
+            </div>
+            @if (route() === 'users') {
+                <settings-toggle
+                    class="px-1"
+                    [ngModel]="include_deleted()"
+                    (ngModelChange)="setIncludeDeleted($event)"
+                >
+                    {{ 'USERS.INCLUDE_DELETED' | translate }}
+                </settings-toggle>
+                <!-- Domains load for admins only -->
+                @if (domain_list().length) {
+                    <admin-domain-select
+                        class="block px-1"
+                        all
+                        field_class="no-subscript w-full"
+                        [key]="user_domain_key"
+                        (changed)="setUserDomain($event)"
+                    />
+                }
+            }
+            <div class="flex w-full flex-wrap items-center gap-x-2 px-2 text-sm">
+                @let t = total();
+                <span class="mr-auto opacity-70">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
+                @if (search().trim() || selected_filters().length) {
+                    <button type="button" class="min-h-8 underline" (click)="clearSearch()">
+                        {{ 'COMMON.CLEAR_SEARCH' | translate }}
+                    </button>
+                }
                 @if (filter_options()?.length) {
                     <!-- The select sits invisible on top of the button and takes all input -->
                     <div
@@ -84,13 +114,13 @@ interface GroupTreeItem {
                             icon
                             default
                             ripple
-                            class="h-12 w-12"
+                            class="h-8 w-8 min-w-8 shadow-none transform-none"
                             [class.border-info]="selected_filters().length"
                             [class.text-info]="selected_filters().length"
                             tabindex="-1"
                             aria-hidden="true"
                         >
-                            <icon class="m-2 text-2xl">filter_list</icon>
+                            <icon class="text-xl">filter_list</icon>
                         </button>
                         <app-form-field
                             class="no-subscript absolute top-1/2 -right-2 -translate-y-1/2 opacity-0"
@@ -114,34 +144,6 @@ interface GroupTreeItem {
                             </app-select>
                         </app-form-field>
                     </div>
-                }
-            </div>
-            @if (route() === 'users') {
-                <settings-toggle
-                    class="px-1"
-                    [ngModel]="include_deleted()"
-                    (ngModelChange)="setIncludeDeleted($event)"
-                >
-                    {{ 'USERS.INCLUDE_DELETED' | translate }}
-                </settings-toggle>
-                <!-- Domains load for admins only -->
-                @if (domain_list().length) {
-                    <admin-domain-select
-                        class="block px-1"
-                        all
-                        field_class="no-subscript w-full"
-                        [key]="user_domain_key"
-                        (changed)="setUserDomain($event)"
-                    />
-                }
-            }
-            <div class="flex w-full flex-wrap items-center justify-between gap-x-2 px-2 text-sm">
-                @let t = total();
-                <span class="opacity-70">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
-                @if (search().trim() || selected_filters().length) {
-                    <button type="button" class="min-h-8 underline" (click)="clearSearch()">
-                        {{ 'COMMON.CLEAR_SEARCH' | translate }}
-                    </button>
                 }
             </div>
             <div class="border-base-200 flex h-1/2 flex-1 flex-col border-t">

@@ -41,18 +41,19 @@ const LARGE_SCREEN = '(min-width: 64rem)';
             <div class="flex h-full w-px flex-1 flex-col overflow-hidden">
                 <div class="flex h-px flex-1">
                     <div
-                        class="border-base-200 hidden h-full w-96 max-w-[25vw] min-w-64 flex-col border-r lg:flex"
+                        class="border-base-200 hidden h-full w-96 max-w-[25vw] min-w-75 flex-col border-r lg:flex"
                     >
-                        @if (large_screen()) {
-                            <ng-container *ngTemplateOutlet="actions" />
-                        }
                         @defer (when large_screen()) {
                             <item-sidebar
                                 class="min-h-0 flex-1"
                                 [route]="name()"
                                 [title]="i18n_key() + '.PLURAL' | translate"
                                 [filter_options]="filter_options()"
-                            />
+                            >
+                                @if (large_screen()) {
+                                    <ng-container *ngTemplateOutlet="actions" />
+                                }
+                            </item-sidebar>
                         }
                     </div>
                     <main
@@ -166,16 +167,23 @@ const LARGE_SCREEN = '(min-width: 64rem)';
             }
         </div>
         <ng-template #actions>
-            <div class="flex shrink-0 items-center gap-2 p-2">
+            @let create_label = i18n_key() + '.NEW' | translate;
+            <div class="flex shrink-0 items-center gap-2 p-2 lg:gap-1.5 lg:p-0">
                 <button
                     btn
                     ripple
-                    class="min-w-0 flex-1 gap-2"
+                    class="min-w-0 flex-1 gap-2 lg:min-h-10 lg:gap-1 lg:px-2"
+                    [class.inverse]="large_screen()"
+                    [attr.aria-label]="create_label"
                     [disabled]="!canCreate()"
                     (click)="newItem()"
                 >
                     <icon class="text-xl">add</icon>
-                    {{ i18n_key() + '.NEW' | translate }}
+                    {{
+                        large_screen()
+                            ? ('COMMON.NEW' | translate)
+                            : create_label
+                    }}
                 </button>
                 @if (bulk()) {
                     <button
@@ -194,6 +202,21 @@ const LARGE_SCREEN = '(min-width: 64rem)';
             </div>
         </ng-template>
     `,
+    styles: [
+        `
+            item-sidebar button {
+                box-shadow: none;
+                transform: none;
+                color: var(--secondary);
+            }
+            item-sidebar button:hover {
+                background: var(--base-200);
+            }
+            :host-context(.theme-dark) item-sidebar button {
+                color: var(--base-content);
+            }
+        `,
+    ],
     imports: [
         NgTemplateOutlet,
         TooltipDirective,
