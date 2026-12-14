@@ -114,6 +114,16 @@ describe('SystemStateService', () => {
         service = TestBed.inject(SystemStateService);
     });
 
+    it('does not reorder another system if the selection changes during confirmation', async () => {
+        active.set(system);
+        vi.mocked(openConfirmModal).mockImplementation(async () => {
+            active.set(newItem(System, { id: 'sys-2' }));
+            return { reason: 'done', loading: vi.fn(), close: vi.fn() };
+        });
+        expect(await service.reorderZones(['zone-1'])).toBe(false);
+        expect(systems.update).not.toHaveBeenCalled();
+    });
+
     it('debugs a shared module through the open system', () => {
         const debug = TestBed.inject(PlaceDebugService);
         const bind = vi.fn();

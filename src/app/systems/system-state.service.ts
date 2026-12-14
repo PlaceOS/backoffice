@@ -17,6 +17,7 @@ import { calculateModuleIndex } from '../common/api';
 import { AsyncHandler } from '../common/async-handler.class';
 import { PlaceDebugService } from '../common/debug.service';
 import { escapeHtml, unique } from '../common/general';
+import { ItemDrafts } from '../common/item-drafts';
 import { openedTabs } from '../common/opened-tabs';
 import { loadMetadataBlocks, newItem, toBody } from '../common/placeos';
 import {
@@ -48,6 +49,7 @@ async function selectItemModal() {
 @Service()
 export class SystemStateService extends AsyncHandler {
     private _state = inject(ActiveItemService);
+    private readonly _drafts = inject(ItemDrafts);
     private _debug = inject(PlaceDebugService);
     private _dialog = inject(Dialog);
 
@@ -689,7 +691,8 @@ export class SystemStateService extends AsyncHandler {
      * Returns false when the user cancels or the save fails
      */
     public async reorderZones(order: string[]) {
-        const saved = this.active_item.zones;
+        const draft = this._drafts.current;
+        const { id, zones: saved } = this.active_item;
         if (
             order.length !== saved.length ||
             !saved.every((id) => order.includes(id))
@@ -703,6 +706,10 @@ export class SystemStateService extends AsyncHandler {
             icon: { type: 'icon', content: 'layers' },
         });
         if (details.reason !== 'done') return false;
+        if (draft !== this._drafts.current || id !== this.active_item.id) {
+            details.close();
+            return false;
+        }
         details.loading('Updating zone order...');
         const resp = await this._saveSystem({ zones: order }).catch((err) => {
             notifyError(
@@ -710,6 +717,10 @@ export class SystemStateService extends AsyncHandler {
             );
             return null;
         });
+        if (draft !== this._drafts.current || id !== this.active_item.id) {
+            details.close();
+            return false;
+        }
         if (resp) {
             notifySuccess(`Successfully reordered system zones.`);
             this._state.replaceItem(resp as unknown as Identity);
@@ -780,6 +791,8 @@ export class SystemStateService extends AsyncHandler {
      * @returns Whether the zones were added
      */
     public async addZones(zone_list: Zone[]) {
+        const draft = this._drafts.current;
+        const id = this.active_item.id;
         const zones = unique([
             ...this.active_item.zones,
             ...zone_list.map((_) => _.id),
@@ -791,7 +804,12 @@ export class SystemStateService extends AsyncHandler {
                 )}`,
             );
         });
-        if (!system) return false;
+        if (
+            !system ||
+            draft !== this._drafts.current ||
+            id !== this.active_item.id
+        )
+            return false;
         this._state.replaceItem(system as unknown as Identity);
         notifySuccess(`Successfully added zone to system.`);
         return true;

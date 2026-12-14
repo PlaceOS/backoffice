@@ -1,12 +1,6 @@
-import {
-    Component,
-    computed,
-    effect,
-    inject,
-    signal,
-    untracked,
-} from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { type Zone } from '@placeos/ts-client';
+import { ItemDrafts } from '../common/item-drafts';
 import { querySupportZones as queryZones } from '../common/support-access';
 
 import { moveItemInArray } from '@angular/cdk/drag-drop';
@@ -205,7 +199,7 @@ import { SystemStateService } from './system-state.service';
 export class SystemZonesComponent {
     private _service = inject(SystemStateService);
 
-    public readonly order_changed = signal(false);
+    private readonly _drafts = inject(ItemDrafts);
 
     /** Whether the user chose to see the saved zones, not the changes */
     public readonly show_original = signal(false);
@@ -213,13 +207,15 @@ export class SystemZonesComponent {
     public readonly original_zones = this._service.zones;
 
     public readonly item_signal = this._service.item;
-    private readonly _item_id = computed(() => this.item_signal()?.id);
 
-    public changed: Record<string, boolean> = {};
     /** Zones that the user added, which are not saved yet */
-    public readonly pending_zones = signal<Zone[]>([]);
+    public get pending_zones() {
+        return this._drafts.current.pending_zones;
+    }
     /** Zone ids in the new order. Empty when the order did not change */
-    public readonly zone_order = signal<string[]>([]);
+    public get zone_order() {
+        return this._drafts.current.zone_order;
+    }
     /** Whether zones for active item are loading */
     public readonly loading = this._service.loading;
     /**
@@ -249,7 +245,7 @@ export class SystemZonesComponent {
     /** Whether the zone is new or moved, and not saved yet */
     public isUnsaved(zone: Zone) {
         return (
-            !!this.changed[zone.id] ||
+            !!this._drafts.current.moved[zone.id] ||
             this.pending_zones().some((_) => _.id === zone.id)
         );
     }
@@ -273,7 +269,7 @@ export class SystemZonesComponent {
     });
 
     public readonly has_changes = computed(
-        () => this.pending_zones().length > 0 || this.order_changed(),
+        () => this.pending_zones().length > 0 || this.zone_order().length > 0,
     );
 
     /** Whether the table shows the saved zones. Ends when no changes are left */
@@ -300,9 +296,13 @@ export class SystemZonesComponent {
 
     /** Adds the pending zones to the system. False when the save fails */
     public readonly savePendingZones = async () => {
-        if (!this.pending_zones().length) return true;
-        if (!(await this._service.addZones(this.pending_zones()))) return false;
-        this.pending_zones.set([]);
+        const draft = this._drafts.current;
+        const pending = draft.pending_zones();
+        if (!pending.length) return true;
+        if (!(await this._service.addZones(pending))) return false;
+        draft.pending_zones.update((zones) =>
+            zones.filter((zone) => !pending.includes(zone)),
+        );
         return true;
     };
 
@@ -312,35 +312,35 @@ export class SystemZonesComponent {
      */
     public readonly saveZoneOrder = async () => {
         const saved: readonly string[] = this._service.active_item?.zones ?? [];
-        const order = this.zone_order().filter((id) => saved.includes(id));
+        const draft = this._drafts.current;
+        const original = draft.zone_order();
+        const order = original.filter((id) => saved.includes(id));
         order.push(...saved.filter((id) => !order.includes(id)));
         const unchanged = saved.every((id, index) => order[index] === id);
         // Keep the draft when the user cancels or the save fails
         if (!unchanged && !(await this._service.reorderZones(order))) return;
-        this.order_changed.set(false);
-        this.changed = {};
-        this.zone_order.set([]);
+        if (draft.zone_order() !== original) return;
+        draft.moved = {};
+        draft.zone_order.set([]);
     };
 
     public async saveChanges() {
-        if (!(await this.savePendingZones())) return;
+        const draft = this._drafts.current;
+        const order = draft.zone_order();
+        if (
+            !(await this.savePendingZones()) ||
+            draft !== this._drafts.current ||
+            order !== draft.zone_order()
+        )
+            return;
         await this.saveZoneOrder();
     }
 
     public clearChanges() {
         this.show_original.set(false);
-        this.order_changed.set(false);
-        this.changed = {};
+        this._drafts.current.moved = {};
         this.zone_order.set([]);
         this.pending_zones.set([]);
-    }
-
-    constructor() {
-        // Tab is reused across systems. Drop unsaved changes on system change.
-        effect(() => {
-            this._item_id();
-            untracked(() => this.clearChanges());
-        });
     }
 
     public get item() {
@@ -350,8 +350,7 @@ export class SystemZonesComponent {
     public async reorder([previous, current]: [number, number]) {
         const zones = [...this.zones()];
         moveItemInArray(zones, previous, current);
-        this.changed[zones[current].id] = true;
+        this._drafts.current.moved[zones[current].id] = true;
         this.zone_order.set(zones.map(({ id }) => id));
-        this.order_changed.set(true);
     }
 }

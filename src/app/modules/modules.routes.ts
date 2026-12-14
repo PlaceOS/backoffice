@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
+import { confirmItemChange } from '../common/item-drafts';
 import { authorisedAdminGuard } from '../ui/guards/authorised.guard';
 
 export const ROUTES: Routes = [
     {
         path: ':id',
+        canDeactivate: [confirmItemChange],
         loadComponent: () =>
             import('./modules.component').then((m) => m.ModulesComponent),
         children: [

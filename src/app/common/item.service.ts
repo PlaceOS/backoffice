@@ -18,6 +18,7 @@ import {
     QueryResponse,
     staticPage,
 } from '../common/types';
+import { ItemDrafts } from './item-drafts';
 // Modals load on demand to keep them out of the first page load
 import { Dialog } from '@angular/cdk/dialog';
 import { AdminDataService } from '../admin/admin-data.service';
@@ -116,6 +117,7 @@ export type ResourceType =
 @Service()
 export class ActiveItemService extends AsyncHandler {
     private _router = inject(Router);
+    private readonly _drafts = inject(ItemDrafts);
     private _settings = inject(SettingsService);
     private _hotkey = inject(HotkeysService);
     private _dialog = inject(Dialog);
@@ -235,9 +237,15 @@ export class ActiveItemService extends AsyncHandler {
         );
     }
 
-    public switchGroup(id: string) {
-        if (id === selected_support_group_id() || !selectSupportGroup(id))
+    public async switchGroup(id: string) {
+        if (id === selected_support_group_id()) return;
+        if (
+            this._drafts.current.hasChanges() &&
+            !(await this._drafts.confirmDiscard())
+        )
             return;
+        if (!selectSupportGroup(id)) return;
+        this._drafts.select('', '');
         this._scope_version++;
         this._item_abort?.abort();
         this._list_abort?.abort();
@@ -620,6 +628,8 @@ export class ActiveItemService extends AsyncHandler {
                             : actions.remove(item)
                     )
                         .then(() => {
+                            if (this.active_item?.id === item.id)
+                                this._drafts.select('', '');
                             this._active_item.set(null);
                             this.removeItem(item);
                             this._router.navigate([
@@ -723,10 +733,9 @@ export class ActiveItemService extends AsyncHandler {
             });
             ref.componentInstance.event.subscribe((e: DialogEvent) => {
                 if (e.reason === 'done' && e.metadata?.[0]) {
-                    // Clear first so the copy is shown with its own settings
                     const copy = e.metadata[0] as unknown as Identity;
-                    this._active_item.set(null);
-                    this.replaceItem(copy);
+                    this._items_changed.update((count) => count + 1);
+                    this.setSearch(this._search());
                     this._router.navigate([`/${this._type}`, copy.id, 'about']);
                 }
             });
@@ -793,6 +802,7 @@ export class ActiveItemService extends AsyncHandler {
 
     private async updateType() {
         const url = this._urlSegments();
+        this._drafts.select(url[0], url[1]);
         const old_type = this._type;
         this._type = (url[0] ?? '') as ResourceType;
         if (old_type !== this._type) {

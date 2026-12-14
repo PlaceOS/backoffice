@@ -288,6 +288,31 @@ test.describe('Systems', () => {
             }
         });
 
+        test('a zone draft survives tab changes and asks before leaving the system', async ({
+            page,
+        }) => {
+            await systems.gotoItem(ACTIVITY_SPACE, 'zones');
+            await page.getByPlaceholder('Search for zones...').fill('Level');
+            await page.getByRole('option').first().click();
+            const unsaved = systems.tabContent.getByText('Unsaved', {
+                exact: true,
+            });
+            await expect(unsaved).toBeVisible();
+            await systems.openTab('about');
+            await systems.openTab('zones');
+            await expect(unsaved).toBeVisible();
+            await systems.itemLink(FIRST_SPACE_NAME).click();
+            await expect(page.getByRole('dialog')).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(unsaved).toBeVisible();
+            await systems.itemLink(FIRST_SPACE_NAME).click();
+            await page
+                .getByRole('button', { name: 'Discard', exact: true })
+                .click();
+            await expect(systems.itemName).toHaveText('Think Tank');
+            await expect(unsaved).toHaveCount(0);
+        });
+
         test('AC-SYS-007-2: a zone link opens that zone', async ({ page }) => {
             await systems.gotoItem(ACTIVITY_SPACE, 'zones');
 
