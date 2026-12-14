@@ -1,8 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     booleanAttribute,
     Component,
     computed,
-    DestroyRef,
     inject,
     input,
     signal,
@@ -10,6 +10,7 @@ import {
 import { RouterModule } from '@angular/router';
 import { PlaceDebugService } from '../common/debug.service';
 import { ActiveItemService } from '../common/item.service';
+import { mediaQuery } from '../common/media-query';
 import { TooltipDirective } from './controls/tooltip.directive';
 import { DebugOutputComponent } from './debug-output.component';
 import { IconComponent } from './icon.component';
@@ -26,19 +27,6 @@ import { TranslatePipe } from './translate.pipe';
 /** Tailwind `lg` breakpoint, where the item list moves to the sidebar */
 const LARGE_SCREEN = '(min-width: 64rem)';
 
-/** Signal of whether a CSS media query matches. Call in an injection context. */
-function mediaQuery(query: string) {
-    // jsdom has no matchMedia
-    const media = window.matchMedia?.(query);
-    const matches = signal(!!media?.matches);
-    const update = () => matches.set(!!media?.matches);
-    media?.addEventListener('change', update);
-    inject(DestroyRef).onDestroy(() =>
-        media?.removeEventListener('change', update),
-    );
-    return matches.asReadonly();
-}
-
 /**
  * Page layout for an item feature: main menu, item list, details header,
  * tabs and the active tab. Projected content shows next to the add button.
@@ -52,20 +40,22 @@ function mediaQuery(query: string) {
             <sidebar-menu [(open)]="open_menu" class="sm:h-full" />
             <div class="flex h-full w-px flex-1 flex-col overflow-hidden">
                 <div class="flex h-px flex-1">
-                    <!-- Small screens show the list in item-selection, so do not load this -->
-                    @defer (when large_screen()) {
-                        <item-sidebar
-                            class="hidden lg:block"
-                            [route]="name()"
-                            [title]="i18n_key() + '.PLURAL' | translate"
-                            [filter_options]="filter_options()"
-                        />
-                    } @loading {
-                        <!-- Same size as the sidebar, so the page does not move when it loads -->
-                        <div
-                            class="border-base-200 bg-base-100 hidden h-full w-[24rem] max-w-[25vw] min-w-64 rounded-sm shadow-sm sm:border-r lg:block"
-                        ></div>
-                    }
+                    <div
+                        class="border-base-200 hidden h-full w-96 max-w-[25vw] min-w-75 flex-col border-r lg:flex"
+                    >
+                        @defer (when large_screen()) {
+                            <item-sidebar
+                                class="min-h-0 flex-1"
+                                [route]="name()"
+                                [title]="i18n_key() + '.PLURAL' | translate"
+                                [filter_options]="filter_options()"
+                            >
+                                @if (large_screen()) {
+                                    <ng-container *ngTemplateOutlet="actions" />
+                                }
+                            </item-sidebar>
+                        }
+                    </div>
                     <main
                         id="main-content"
                         tabindex="-1"
@@ -95,6 +85,34 @@ function mediaQuery(query: string) {
                         >
                             @if (loading()) {
                                 <item-details-skeleton />
+                            } @else if (failed_item_id(); as id) {
+                                <div
+                                    class="m-auto max-w-full overflow-auto p-6 text-center"
+                                >
+                                    <p role="alert" class="mb-4 wrap-anywhere">
+                                        {{
+                                            'COMMON.ITEM_LOAD_ERROR'
+                                                | translate: { id }
+                                        }}
+                                    </p>
+                                    <div
+                                        class="flex flex-wrap justify-center gap-2"
+                                    >
+                                        <a
+                                            btn
+                                            class="clear"
+                                            [routerLink]="['/', name(), '-']"
+                                        >
+                                            {{
+                                                'COMMON.BACK_TO_LIST'
+                                                    | translate
+                                            }}
+                                        </a>
+                                        <button btn ripple (click)="retry(id)">
+                                            {{ 'COMMON.RETRY' | translate }}
+                                        </button>
+                                    </div>
+                                </div>
                             } @else if (display_item()?.id) {
                                 <!-- Tabs and menus load once an item shows. They fade in over the skeleton. -->
                                 @defer (on immediate) {
@@ -123,39 +141,21 @@ function mediaQuery(query: string) {
                                 } @placeholder {
                                     <item-details-skeleton />
                                 }
+                            } @else if (large_screen()) {
+                                <p class="m-auto p-6 text-center opacity-75">
+                                    {{
+                                        'COMMON.SELECT_FOR_DETAILS' | translate
+                                    }}
+                                </p>
                             }
                         </div>
-                        <button
-                            icon
-                            primary
-                            class="absolute bottom-2 left-2 z-30 h-12 w-12 lg:-left-9"
-                            [appTooltip]="i18n_key() + '.NEW' | translate"
-                            [attr.aria-label]="i18n_key() + '.NEW' | translate"
-                            appTooltipPosition="right"
-                            ripple
-                            [disabled]="!canCreate()"
-                            (click)="newItem()"
-                        >
-                            <icon class="text-3xl">add</icon>
-                        </button>
-                        @if (bulk()) {
-                            <button
-                                icon
-                                primary
-                                class="absolute bottom-16 left-2 z-30 h-10 w-10 lg:-left-8"
-                                [appTooltip]="i18n_key() + '.BULK' | translate"
-                                [attr.aria-label]="
-                                    i18n_key() + '.BULK' | translate
-                                "
-                                appTooltipPosition="right"
-                                ripple
-                                [disabled]="!canCreate()"
-                                (click)="bulkAdd()"
+                        @if (!large_screen()) {
+                            <div
+                                class="bg-base-100 border-base-200 z-30 shrink-0 border-t"
                             >
-                                <icon class="text-2xl">playlist_add</icon>
-                            </button>
+                                <ng-container *ngTemplateOutlet="actions" />
+                            </div>
                         }
-                        <ng-content />
                     </main>
                 </div>
                 @if (debug() && debug_position() === 'below') {
@@ -166,8 +166,59 @@ function mediaQuery(query: string) {
                 <app-debug-output side class="h-full max-w-120" />
             }
         </div>
+        <ng-template #actions>
+            @let create_label = i18n_key() + '.NEW' | translate;
+            <div class="flex shrink-0 items-center gap-2 p-2 lg:gap-1.5 lg:p-0">
+                <button
+                    btn
+                    ripple
+                    class="min-w-0 flex-1 gap-2 lg:min-h-10 lg:gap-1 lg:px-2"
+                    [class.inverse]="large_screen()"
+                    [attr.aria-label]="create_label"
+                    [disabled]="!canCreate()"
+                    (click)="newItem()"
+                >
+                    <icon class="text-xl">add</icon>
+                    {{
+                        large_screen()
+                            ? ('COMMON.NEW' | translate)
+                            : create_label
+                    }}
+                </button>
+                @if (bulk()) {
+                    <button
+                        icon
+                        default
+                        ripple
+                        [appTooltip]="i18n_key() + '.BULK' | translate"
+                        [attr.aria-label]="i18n_key() + '.BULK' | translate"
+                        [disabled]="!canCreate()"
+                        (click)="bulkAdd()"
+                    >
+                        <icon>playlist_add</icon>
+                    </button>
+                }
+                <ng-content />
+            </div>
+        </ng-template>
     `,
+    styles: [
+        `
+            item-sidebar button {
+                box-shadow: none;
+                transform: none;
+                color: var(--secondary);
+            }
+            item-sidebar button:hover {
+                background: var(--base-200);
+            }
+            :host-context(.theme-dark) item-sidebar button {
+                color: var(--base-content);
+            }
+        `,
+    ],
     imports: [
+        NgTemplateOutlet,
         TooltipDirective,
         DebugOutputComponent,
         IconComponent,
@@ -202,6 +253,8 @@ export class ItemShellComponent {
     public readonly open_menu = signal(false);
     public readonly large_screen = mediaQuery(LARGE_SCREEN);
     public readonly scroll = signal(0);
+    public readonly failed_item_id = this._service.failed_item_id;
+    public readonly retry = (id: string) => this._service.setItem(id);
     public readonly loading = this._service.loading;
     public readonly display_item = computed(
         () => this.item() ?? (this._service.item() as unknown as DisplayItem),

@@ -12,7 +12,11 @@ import { System } from '@placeos/ts-client';
 import { querySupportZones as queryZones } from '../common/support-access';
 
 import { ACTIONS } from '../common/actions';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { i18n } from '../common/locale.service';
 import { TIMEZONES_IANA } from '../common/timezones';
 import { DialogEvent } from '../common/types';
@@ -46,6 +50,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
     selector: 'system-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading"
             [loading]="loading()"
             (save)="submit()"
@@ -545,6 +550,7 @@ export class SystemFormComponent {
         generateSystemFormModel(this._data.item),
     );
     public readonly form = form(this.formModel, applySystemFormSchema);
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     public heading = i18n(
         `${this._name}.${this._data.item.id ? 'EDIT' : 'NEW'}`,
@@ -585,6 +591,7 @@ export class SystemFormComponent {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },

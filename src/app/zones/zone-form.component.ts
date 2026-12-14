@@ -16,7 +16,11 @@ import { subtreeFilter } from '../common/hierarchy';
 import { querySupportZones as queryZones } from '../common/support-access';
 
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { i18n } from '../common/locale.service';
 import { TIMEZONES_IANA } from '../common/timezones';
 import { DialogEvent } from '../common/types';
@@ -42,6 +46,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
     selector: 'zone-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading"
             [loading]="loading()"
             (save)="submit()"
@@ -327,6 +332,7 @@ export class ZoneFormComponent implements OnInit {
 
     public readonly formModel = signal(generateZoneFormModel(this._data.item));
     public readonly form = form(this.formModel, applyZoneFormSchema);
+    public readonly validation = signal('');
     public readonly timezones = TIMEZONES_IANA;
     public readonly timezone = computed(
         () => `${this.formModel().timezone || ''}`,
@@ -376,6 +382,7 @@ export class ZoneFormComponent implements OnInit {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },

@@ -257,6 +257,9 @@ export class ChipListComponent implements ControlValueAccessor {
     }
 
     private _set(value: string[]) {
+        this._element.nativeElement.dispatchEvent(
+            new Event('change', { bubbles: true }),
+        );
         this.value.set(value);
         this._onChange(value);
     }

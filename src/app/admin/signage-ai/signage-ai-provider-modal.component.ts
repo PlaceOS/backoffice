@@ -38,6 +38,7 @@ const SIGNAGE_AI_CREDENTIAL_FIELDS: Record<
     selector: 'app-signage-ai-provider-modal',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="
                 (item?.id ? 'ADMIN.AI_PROVIDER_EDIT' : 'ADMIN.AI_PROVIDER_NEW')
                     | translate
@@ -214,12 +215,20 @@ const SIGNAGE_AI_CREDENTIAL_FIELDS: Record<
                     </div>
                 </div>
                 <div class="flex gap-2">
-                    <settings-toggle class="flex-1" [formField]="form.enabled">{{
-                        'ADMIN.AI_PROVIDER_ENABLED' | translate
-                    }}</settings-toggle>
-                    <settings-toggle class="flex-1" [formField]="form.is_default">{{
-                        'ADMIN.AI_PROVIDER_IS_DEFAULT' | translate
-                    }}</settings-toggle>
+                    <settings-toggle
+                        class="flex-1"
+                        [formField]="form.enabled"
+                        >{{
+                            'ADMIN.AI_PROVIDER_ENABLED' | translate
+                        }}</settings-toggle
+                    >
+                    <settings-toggle
+                        class="flex-1"
+                        [formField]="form.is_default"
+                        >{{
+                            'ADMIN.AI_PROVIDER_IS_DEFAULT' | translate
+                        }}</settings-toggle
+                    >
                 </div>
             </form>
         </fullscreen-modal-shell>
@@ -273,6 +282,7 @@ export class SignageAIProviderModalComponent {
             when: ({ valueOf }) => valueOf(path.provider) === 'GOOGLE_VERTEX',
         });
     });
+    public readonly validation = signal('');
 
     private readonly _credential_fields = computed(
         () => SIGNAGE_AI_CREDENTIAL_FIELDS[this.form_model().provider],
@@ -286,12 +296,13 @@ export class SignageAIProviderModalComponent {
 
     public async save() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return reportInvalidForm(this.form);
+        if (this.form().invalid())
+            return this.validation.set(reportInvalidForm(this.form));
 
         const model = this.form_model();
         const credentials = this._credentials(model);
         if (!model.id && !Object.keys(credentials).length) {
-            notifyError(i18n('ADMIN.AI_PROVIDER_CREDENTIALS_REQUIRED'));
+            this.validation.set(i18n('ADMIN.AI_PROVIDER_CREDENTIALS_REQUIRED'));
             return;
         }
 

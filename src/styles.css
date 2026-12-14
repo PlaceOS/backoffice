@@ -1613,7 +1613,7 @@ input[type='checkbox'][role='switch'] {
 }
 
 .tabs .tab {
-    flex: 1;
+    flex: 1 0 max-content;
     min-height: 3rem;
     padding: 0 1.5rem;
     font-size: 0.875rem;
@@ -1811,9 +1811,9 @@ input[type='checkbox'][role='switch'] {
     button[icon]:is([default], [primary]),
     a[icon]:is([default], [primary])
 ) {
-    --lift: 2px;
+    --lift: 1px;
     --hover-raise: 1px;
-    transform: translateY(calc(2px - var(--lift)));
+    transform: translateY(calc(1px - var(--lift)));
     /* The seam is a thin line between the face and the base. It shows the
        edge of the face on dark fills, where a darker base can not */
     box-shadow:
@@ -1827,7 +1827,7 @@ input[type='checkbox'][role='switch'] {
         background-color var(--motion-snap);
 
     &:hover {
-        --lift: calc(2px + var(--hover-raise));
+        --lift: calc(1px + var(--hover-raise));
     }
 
     &:active {
@@ -1837,7 +1837,7 @@ input[type='checkbox'][role='switch'] {
     /* A trigger with an open menu stays still at rest. The menu is placed
        from the trigger's box after this applies, so it keeps its gap */
     &[aria-expanded='true'] {
-        --lift: 2px;
+        --lift: 1px;
         transition: none;
     }
 

@@ -17,6 +17,7 @@ import { PlaceStorage, saveStorage } from './storage.fn';
     selector: 'storage-provider-modal',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="
                 (storage?.id ? 'ADMIN.STORAGE_EDIT' : 'ADMIN.STORAGE_NEW')
                     | translate
@@ -273,11 +274,13 @@ export class StorageProviderModalComponent {
             when: () => !this._data.item?.id,
         });
     });
+    public readonly validation = signal('');
     public readonly loading = signal('');
 
     public async save() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return reportInvalidForm(this.form);
+        if (this.form().invalid())
+            return this.validation.set(reportInvalidForm(this.form));
         this.loading.set('Saving storage provider...');
         const { access_secret, ...model } = this.formModel();
         // An edit without a new secret keeps the stored one

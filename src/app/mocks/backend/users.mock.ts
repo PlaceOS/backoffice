@@ -61,11 +61,27 @@ registerMockEndpoint({
 });
 
 /** Add basic API handlers for users */
-generateBasicHandlers<MockUser>(`${API}/users`, USER_DATA.map(withNames), {
-    filter: FILTER_FN,
-    prepare: withNames,
-    id_prefix: 'user-',
-});
+const users = generateBasicHandlers<MockUser>(
+    `${API}/users`,
+    USER_DATA.map(withNames),
+    {
+        filter: FILTER_FN,
+        prepare: withNames,
+        id_prefix: 'user-',
+    },
+);
+
+// Old sessions also contain the placeholder URLs. Keep user-supplied images.
+const placeholders = new Set<string>(UI_MOCKS.users.map((user) => user.image));
+const hasPlaceholder = (user: MockUser) =>
+    typeof user.image === 'string' && placeholders.has(user.image);
+if (users().some(hasPlaceholder)) {
+    users.update((list) =>
+        list.map((user) =>
+            hasPlaceholder(user) ? { ...user, image: '' } : user,
+        ),
+    );
+}
 
 /** Restore a deleted user */
 registerMockEndpoint({

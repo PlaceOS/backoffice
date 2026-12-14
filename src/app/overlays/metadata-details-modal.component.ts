@@ -43,7 +43,12 @@ export interface MetadataDetailsModalData {
             </button>
         </header>
         @if (form) {
-            <main class="flex w-lg flex-col p-4">
+            <main class="flex w-lg flex-col p-4" (input)="validation.set('')">
+                @if (validation()) {
+                    <p role="alert" class="text-sm text-(--error-text)">
+                        {{ validation() }}
+                    </p>
+                }
                 <label
                     for="property-name"
                     [class.error]="
@@ -138,6 +143,7 @@ export class MetadataDetailsModalComponent implements OnInit {
                 : undefined,
         );
     });
+    public readonly validation = signal('');
     public ngOnInit(): void {
         this.formModel.set({
             name: this._data.value.name || '',
@@ -149,7 +155,8 @@ export class MetadataDetailsModalComponent implements OnInit {
 
     public async updateDetails() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return reportInvalidForm(this.form);
+        if (this.form().invalid())
+            return this.validation.set(reportInvalidForm(this.form));
         this._data.update({ ...this._data.value, ...this.formModel() });
         this._dialog_ref.close();
     }

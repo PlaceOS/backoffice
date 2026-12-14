@@ -14,7 +14,10 @@ import { disabled, form, FormField } from '@angular/forms/signals';
 import { domains, Group, groups } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { ACTIONS } from '../common/actions';
-import { onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { cleanObject } from '../common/general';
 import { subtreeFilter } from '../common/hierarchy';
 import { i18n } from '../common/locale.service';
@@ -44,6 +47,7 @@ import {
     selector: 'group-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading"
             [loading]="loading()"
             (save)="submit()"
@@ -220,6 +224,7 @@ export class GroupFormComponent implements OnInit {
         // Domain is fixed once the group exists, matching the user form
         disabled(path.authority_id, () => !!this._data.item.id);
     });
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     public heading = i18n(
         `${this._name}.${this._data.item.id ? 'EDIT' : 'NEW'}`,
@@ -316,6 +321,7 @@ export class GroupFormComponent implements OnInit {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },

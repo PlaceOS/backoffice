@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { System, Zone } from '@placeos/ts-client';
 import { describe, expect, it, vi } from 'vitest';
+import { ItemDrafts } from '../../app/common/item-drafts';
 import { newItem } from '../../app/common/placeos';
 import { SystemStateService } from '../../app/systems/system-state.service';
 import { SystemZonesComponent } from '../../app/systems/system-zones.component';
@@ -42,12 +43,16 @@ describe('SystemZonesComponent', () => {
         await fixture.whenStable();
         expect(component.zone_order()).toEqual(['zone-2', 'zone-1']);
 
+        const drafts = TestBed.inject(ItemDrafts);
+        drafts.select('systems', 'sys-2');
         item.set(newItem(System, { id: 'sys-2' }));
         await fixture.whenStable();
 
         expect(component.pending_zones()).toEqual([]);
         expect(component.zone_order()).toEqual([]);
         expect(component.has_changes()).toBe(false);
+        component.addPendingZone(newItem(Zone, { id: 'zone-3' }));
+        expect(drafts.current.pending_zones()[0].id).toBe('zone-3');
     });
 
     it('keeps the new zone order when the save does not complete', async () => {

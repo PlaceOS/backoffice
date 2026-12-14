@@ -10,7 +10,11 @@ import {
 import { FormField, form } from '@angular/forms/signals';
 import { Trigger } from '@placeos/ts-client';
 import { ACTIONS } from '../common/actions';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { i18n } from '../common/locale.service';
 import { DialogEvent } from '../common/types';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
@@ -29,6 +33,7 @@ import {
     selector: 'trigger-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading()"
             [loading]="loading()"
             (save)="submit()"
@@ -174,6 +179,7 @@ export class TriggerFormComponent implements OnInit {
         generateTriggerFormModel(this._data.item),
     );
     public readonly form = form(this.formModel, applyTriggerFormSchema);
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     public readonly heading = signal('');
 
@@ -194,6 +200,7 @@ export class TriggerFormComponent implements OnInit {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },

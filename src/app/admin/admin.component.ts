@@ -1,10 +1,12 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, OnInit, computed, inject } from '@angular/core';
 
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { extensionsForItem } from '../common/api';
 import { PlaceDebugService } from '../common/debug.service';
 import { ActiveItemService } from '../common/item.service';
 import { i18n } from '../common/locale.service';
+import { mediaQuery } from '../common/media-query';
 import {
     canReconcile,
     isClusterOnlySectionHidden,
@@ -24,10 +26,62 @@ import { TranslatePipe } from '../ui/translate.pipe';
         >
             <sidebar-menu [(open)]="open_menu" class="sm:h-full" />
             <div class="flex h-full w-px flex-1 flex-col overflow-hidden">
+                @if (!desktop()) {
+                    <div
+                        class="border-base-200 flex items-center gap-2 border-b p-2 sm:hidden"
+                    >
+                        <button
+                            icon
+                            ripple
+                            (click)="open_menu = true"
+                            [attr.aria-label]="'COMMON.MENU' | translate"
+                        >
+                            <icon>menu</icon>
+                        </button>
+                        <button
+                            btn
+                            ripple
+                            class="inverse min-w-0 flex-1 gap-2"
+                            [cdkMenuTriggerFor]="sections"
+                        >
+                            <span class="flex-1 truncate text-left">{{
+                                'COMMON.MANAGE' | translate
+                            }}</span>
+                            <icon>expand_more</icon>
+                        </button>
+                        <ng-template #sections>
+                            <div
+                                cdkMenu
+                                class="max-h-[75dvh] w-72 max-w-[calc(100vw-2rem)] overflow-auto"
+                            >
+                                @for (item of tab_list(); track item.id) {
+                                    <button
+                                        cdkMenuItem
+                                        (cdkMenuItemTriggered)="
+                                            openSection(item)
+                                        "
+                                        [attr.aria-current]="
+                                            currentSection(item) ? 'page' : null
+                                        "
+                                        [class.bg-base-200]="
+                                            currentSection(item)
+                                        "
+                                    >
+                                        <icon
+                                            class="mr-2 text-2xl"
+                                            [icon]="item.icon"
+                                        />
+                                        {{ item.name }}
+                                    </button>
+                                }
+                            </div>
+                        </ng-template>
+                    </div>
+                }
                 <div class="z-0 flex h-1/2 flex-1">
                     <nav
                         admin-nav
-                        class="border-base-200 relative z-10 h-full space-y-2 overflow-auto border-r px-2 pt-10 sm:w-56 sm:py-4"
+                        class="border-base-200 relative z-10 hidden h-full w-56 space-y-2 overflow-auto border-r px-2 py-4 sm:block"
                         [attr.aria-label]="'COMMON.MANAGE' | translate"
                     >
                         @for (item of tab_list(); track item.id) {
@@ -58,15 +112,6 @@ import { TranslatePipe } from '../ui/translate.pipe';
                     >
                         <router-outlet />
                     </main>
-                    <button
-                        icon
-                        ripple
-                        class="absolute top-2 left-4 z-40 mr-2 sm:hidden"
-                        (click)="open_menu = true"
-                        [attr.aria-label]="'COMMON.MENU' | translate"
-                    >
-                        <icon>menu</icon>
-                    </button>
                 </div>
                 @if (debug_position() === 'below') {
                     <app-debug-output below />
@@ -88,6 +133,9 @@ import { TranslatePipe } from '../ui/translate.pipe';
         `,
     ],
     imports: [
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         TranslatePipe,
         DebugOutputComponent,
         IconComponent,
@@ -96,10 +144,28 @@ import { TranslatePipe } from '../ui/translate.pipe';
     ],
 })
 export class PlaceComponent implements OnInit {
+    private readonly _router = inject(Router);
+
+    public currentSection(item: ItemTab) {
+        return this._router.isActive('/admin/' + item.id, {
+            paths: 'subset',
+            queryParams: 'ignored',
+            matrixParams: 'ignored',
+            fragment: 'ignored',
+        });
+    }
+
+    public openSection(item: ItemTab) {
+        void this._router.navigate(['/admin/' + item.id], {
+            queryParams: item.query,
+        });
+    }
+
     private _settings = inject(SettingsService);
     private _service = inject(ActiveItemService);
     private _debug = inject(PlaceDebugService);
 
+    public readonly desktop = mediaQuery('(min-width: 40rem)');
     public open_menu = false;
     public readonly debug_position = this._debug.position;
 

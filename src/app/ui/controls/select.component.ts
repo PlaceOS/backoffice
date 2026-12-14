@@ -360,7 +360,13 @@ export class SelectComponent<T = unknown>
     }
 
     private _setValue(value: T) {
+        const changed = !Object.is(this.value(), value);
         this.value.set(value);
+        if (changed) {
+            this._element.nativeElement.dispatchEvent(
+                new Event('change', { bubbles: true }),
+            );
+        }
         this._onChange(value);
         this.selectionChange.emit({ value });
     }

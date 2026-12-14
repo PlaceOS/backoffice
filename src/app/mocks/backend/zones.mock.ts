@@ -14,11 +14,12 @@ const FILTER_FN = (item: Record<string, unknown>, q: HashMap) => {
     }
     let match = true;
     if (q.q) {
-        match =
-            match &&
-            `${item.name || ''}`
+        const query = String(q.q).toLowerCase();
+        match = [item.name, item.display_name].some((name) =>
+            String(name || '')
                 .toLowerCase()
-                .indexOf(((q.q as string) || '').toLowerCase()) >= 0;
+                .includes(query),
+        );
     }
     if (q.parent_id) {
         // Matches the API: a comma separated list of parents, plus the

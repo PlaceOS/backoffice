@@ -18,6 +18,7 @@ import {
     QueryResponse,
     staticPage,
 } from '../common/types';
+import { ItemDrafts } from './item-drafts';
 // Modals load on demand to keep them out of the first page load
 import { Dialog } from '@angular/cdk/dialog';
 import { AdminDataService } from '../admin/admin-data.service';
@@ -116,6 +117,7 @@ export type ResourceType =
 @Service()
 export class ActiveItemService extends AsyncHandler {
     private _router = inject(Router);
+    private readonly _drafts = inject(ItemDrafts);
     private _settings = inject(SettingsService);
     private _hotkey = inject(HotkeysService);
     private _dialog = inject(Dialog);
@@ -126,8 +128,10 @@ export class ActiveItemService extends AsyncHandler {
     private _loading = signal(false);
     /** Whether item list should show on mobile */
     private _show_options = signal(false);
-    /** Whether item list should show on mobile */
-    private _search = signal('');
+    /** Search controls stay in sync across the two layouts. */
+    public readonly search_text = signal('');
+    public readonly selected_filters = signal<string[]>([]);
+    public readonly failed_item_id = signal('');
     private _include_deleted = signal(false);
     private _list_version = 0;
     public readonly include_deleted = this._include_deleted.asReadonly();
@@ -235,9 +239,15 @@ export class ActiveItemService extends AsyncHandler {
         );
     }
 
-    public switchGroup(id: string) {
-        if (id === selected_support_group_id() || !selectSupportGroup(id))
+    public async switchGroup(id: string) {
+        if (id === selected_support_group_id()) return;
+        if (
+            this._drafts.current.hasChanges() &&
+            !(await this._drafts.confirmDiscard())
+        )
             return;
+        if (!selectSupportGroup(id)) return;
+        this._drafts.select('', '');
         this._scope_version++;
         this._item_abort?.abort();
         this._list_abort?.abort();
@@ -245,7 +255,9 @@ export class ActiveItemService extends AsyncHandler {
         this._next_query.set(null);
         this._list.set([]);
         this._count.set(0);
-        this._search.set('');
+        this.search_text.set('');
+        this.selected_filters.set([]);
+        this.failed_item_id.set('');
         this._loading.set(false);
         this._loading_list.set(false);
         const section = canAccessSection(this.type)
@@ -265,18 +277,18 @@ export class ActiveItemService extends AsyncHandler {
         if (this.type !== 'users' || include === this._include_deleted())
             return;
         this._include_deleted.set(include);
-        this.setSearch(this._search());
+        this.setSearch();
     }
 
     /** Show only the users of `domain` in the list. `null` or `{}` shows all users */
     public setUserDomain(domain: Domain | null) {
         this._admin_data.setDomain(USER_DOMAIN_KEY, domain);
-        if (this.type === 'users') this.setSearch(this._search());
+        if (this.type === 'users') this.setSearch();
     }
 
-    public setSearch(str: string) {
+    public setSearch(str = this.search_text()) {
         this._list_version++;
-        this._search.set(str);
+        this.search_text.set(str);
         this._loading_list.set(true);
         this._next_query.set(null);
         this._list.set([]);
@@ -311,6 +323,7 @@ export class ActiveItemService extends AsyncHandler {
         if (!hasSupportRole() && !hasSupportSubsystem()) return;
         // The `-` placeholder selects no item. Close the open one. The new
         // request id above makes a load in flight drop its response.
+        this.failed_item_id.set('');
         if (id.length <= 2) {
             this._active_item.set(null);
             this._settings_error.set(false);
@@ -340,14 +353,11 @@ export class ActiveItemService extends AsyncHandler {
             const [item, settings] = await Promise.all([
                 actions
                     .show(id, signal)
-                    .then((loaded) => withEmptyLists(actions.schema, loaded))
-                    .catch(() => {
-                        if (!signal.aborted) notifyError(`Error loading ${id}`);
-                    }),
+                    .then((loaded) => withEmptyLists(actions.schema, loaded)),
                 SETTINGS_TYPES.has(this._type)
                     ? this.loadSettings(id, signal)
                     : null,
-            ]);
+            ]).catch(() => [null, null] as const);
             if (
                 signal.aborted ||
                 scope_version !== this._scope_version ||
@@ -363,6 +373,10 @@ export class ActiveItemService extends AsyncHandler {
             }
             this._unapplied_settings.clear();
             this._loading_item_id = '';
+            if (!item) {
+                this._item_abort.abort();
+                this.failed_item_id.set(id);
+            }
             this._active_item.set(
                 (item && settings
                     ? { ...(item as PlaceResource), settings }
@@ -419,7 +433,7 @@ export class ActiveItemService extends AsyncHandler {
             this._settings.post('disable_uploads', false);
             this._items_changed.update((count) => count + 1);
             // Query the list again from its first page, so new items show
-            this.setSearch(this._search());
+            this.setSearch();
         });
     }
 
@@ -620,6 +634,8 @@ export class ActiveItemService extends AsyncHandler {
                             : actions.remove(item)
                     )
                         .then(() => {
+                            if (this.active_item?.id === item.id)
+                                this._drafts.select('', '');
                             this._active_item.set(null);
                             this.removeItem(item);
                             this._router.navigate([
@@ -723,10 +739,9 @@ export class ActiveItemService extends AsyncHandler {
             });
             ref.componentInstance.event.subscribe((e: DialogEvent) => {
                 if (e.reason === 'done' && e.metadata?.[0]) {
-                    // Clear first so the copy is shown with its own settings
                     const copy = e.metadata[0] as unknown as Identity;
-                    this._active_item.set(null);
-                    this.replaceItem(copy);
+                    this._items_changed.update((count) => count + 1);
+                    this.setSearch();
                     this._router.navigate([`/${this._type}`, copy.id, 'about']);
                 }
             });
@@ -793,6 +808,7 @@ export class ActiveItemService extends AsyncHandler {
 
     private async updateType() {
         const url = this._urlSegments();
+        this._drafts.select(url[0], url[1]);
         const old_type = this._type;
         this._type = (url[0] ?? '') as ResourceType;
         if (old_type !== this._type) {
@@ -804,7 +820,9 @@ export class ActiveItemService extends AsyncHandler {
             log('Service', `Item type set to ${this._type}`);
             this._next_query.set(null);
             this._active_item.set(null);
-            this._search.set('');
+            this.search_text.set('');
+            this.selected_filters.set([]);
+            this.failed_item_id.set('');
             // The total of the old section. Load-more must not read it as the
             // total of the new list, as it then requests a failed page again.
             this._count.set(0);
@@ -830,7 +848,7 @@ export class ActiveItemService extends AsyncHandler {
     private updateList() {
         if (!this._next_query()) this._list_abort?.abort();
         const type = this._type;
-        const search = this._search();
+        const search = tagQuery(this.search_text(), this.selected_filters());
         const list_version = this._list_version;
         const scope_version = this._scope_version;
         this.timeout(

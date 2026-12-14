@@ -61,7 +61,7 @@ function fetchName(
             return zones
                 .show({ id, ...scope })
                 .then(orThrow)
-                .then((item) => item.name || '');
+                .then((item) => item.display_name || item.name || '');
         case 'sys':
             return systems
                 .show({ sys_id: id, ...scope })

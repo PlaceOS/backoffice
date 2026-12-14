@@ -48,8 +48,7 @@ test.describe('Navigation', () => {
                     await menuLink(page, route).click();
 
                     await expect(page).toHaveURL(sectionUrl(route));
-                    await expect(sidebarSearch(page)).toHaveAttribute(
-                        'placeholder',
+                    await expect(sidebarSearch(page)).toHaveAccessibleName(
                         `Search for ${title}...`,
                     );
                     await expect(menuLink(page, route)).toHaveClass(
@@ -75,8 +74,7 @@ test.describe('Navigation', () => {
         await page.goto('/#/not-a-real-page');
 
         await expect(page).toHaveURL(sectionUrl('systems'));
-        await expect(sidebarSearch(page)).toHaveAttribute(
-            'placeholder',
+        await expect(sidebarSearch(page)).toHaveAccessibleName(
             'Search for Systems...',
         );
     });
@@ -98,16 +96,14 @@ test.describe('Navigation', () => {
     test('browser back returns to the previous section', async ({ page }) => {
         await new FeaturePage(page, 'systems').goto();
         await menuLink(page, 'zones').click();
-        await expect(sidebarSearch(page)).toHaveAttribute(
-            'placeholder',
+        await expect(sidebarSearch(page)).toHaveAccessibleName(
             'Search for Zones...',
         );
 
         await page.goBack();
 
         await expect(page).toHaveURL(sectionUrl('systems'));
-        await expect(sidebarSearch(page)).toHaveAttribute(
-            'placeholder',
+        await expect(sidebarSearch(page)).toHaveAccessibleName(
             'Search for Systems...',
         );
     });

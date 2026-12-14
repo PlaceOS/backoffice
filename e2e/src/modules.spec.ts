@@ -26,6 +26,8 @@ test.describe('Modules', () => {
     test.describe('US-MOD-001: View Modules List', () => {
         test('AC-MOD-001-2: search filters the list', async () => {
             await modules.goto();
+            // The last row can be outside the virtual scroll range.
+            await modules.search('Samsung');
             await expect(
                 modules.itemLink('Samsung MD & DM Series LCD'),
             ).toBeVisible();
@@ -80,9 +82,9 @@ test.describe('Modules', () => {
 
             await modules.saveButton.click();
 
-            await expect(
-                modules.notification('Check these fields: System, Driver id'),
-            ).toBeVisible();
+            await expect(modules.dialog.getByRole('alert')).toContainText(
+                'Check these fields: System, Driver id',
+            );
             await expect(modules.dialog).toBeVisible();
         });
 

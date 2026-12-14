@@ -10,7 +10,11 @@ import {
 import { form, FormField } from '@angular/forms/signals';
 import { Broker, brokers } from '@placeos/ts-client';
 import { AuthType, orThrow } from '@placeos/ts-client/compat';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { i18n } from '../common/locale.service';
 import { toBody } from '../common/placeos';
 import { DialogEvent } from '../common/types';
@@ -31,6 +35,7 @@ import {
     selector: 'broker-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading"
             [loading]="loading()"
             (save)="submit()"
@@ -354,6 +359,7 @@ export class BrokerFormComponent {
         generateBrokerFormModel(this._data.item),
     );
     public readonly form = form(this.formModel, applyBrokerFormSchema);
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     public heading = i18n(
         `${this._name}_${this._data.item.id ? 'EDIT' : 'NEW'}`,
@@ -386,6 +392,7 @@ export class BrokerFormComponent {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },

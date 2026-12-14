@@ -25,9 +25,13 @@ import {
 import { PlaceRepositoryType, orThrow } from '@placeos/ts-client/compat';
 import { ACTIONS } from '../common/actions';
 import { AsyncHandler } from '../common/async-handler.class';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    invalidFormMessage,
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { i18n } from '../common/locale.service';
-import { notifyError } from '../common/notifications';
 import { DialogEvent, Identity } from '../common/types';
 import { isValidUrl } from '../common/validation';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
@@ -56,6 +60,7 @@ interface RepositoryCommit extends Partial<GitRepositoryCommit> {
     selector: 'repository-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading()"
             [loading]="saving()"
             (save)="submit()"
@@ -586,6 +591,7 @@ export class RepositoryFormComponent extends AsyncHandler implements OnInit {
             );
         });
     });
+    public readonly validation = signal('');
 
     public readonly is_interface = computed(
         () => this.formModel().repo_type === PlaceRepositoryType.Interface,
@@ -621,6 +627,7 @@ export class RepositoryFormComponent extends AsyncHandler implements OnInit {
             this.form,
             {
                 loading: this.saving,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },
@@ -628,7 +635,7 @@ export class RepositoryFormComponent extends AsyncHandler implements OnInit {
             () => {
                 // A disabled branch field skips validation, e.g. when branches fail to load
                 if (!this.formModel().branch) {
-                    notifyError(i18n(`${this._name}.BRANCH_REQUIRED`));
+                    this.validation.set(i18n(`${this._name}.BRANCH_REQUIRED`));
                     return undefined;
                 }
                 const item = this._data.item;
@@ -745,6 +752,13 @@ export class RepositoryFormComponent extends AsyncHandler implements OnInit {
                     !list.includes(this.formModel().branch))
             ) {
                 this.formModel.update((model) => ({ ...model, branch }));
+                if (this.validation()) {
+                    this.validation.set(
+                        this.form().invalid()
+                            ? invalidFormMessage(this.form)
+                            : '',
+                    );
+                }
             }
         } finally {
             this.loading_branches.set(false);

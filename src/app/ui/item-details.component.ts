@@ -35,9 +35,14 @@ export interface ItemAction {
 @Component({
     selector: 'item-details',
     template: `
-        <div class="flex items-center justify-between px-4 py-2">
-            <div class="flex flex-col space-y-2">
-                <div name class="text-2xl select-text">
+        <div class="flex items-center justify-between gap-2 px-4 py-2">
+            <div
+                class="flex max-h-[24dvh] min-w-0 flex-col gap-1.5 overflow-auto wrap-anywhere"
+            >
+                <div
+                    name
+                    class="shrink-0 text-xl font-medium select-text sm:text-2xl"
+                >
                     {{
                         item()?.display_name ||
                             item()?.custom_name ||
@@ -45,8 +50,11 @@ export interface ItemAction {
                             '&lt;Unnamed&gt;'
                     }}
                 </div>
-                <div class="flex items-center space-x-2">
-                    <button class="mono text-xs opacity-60" (click)="copyID()">
+                <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+                    <button
+                        class="mono max-w-full truncate text-xs opacity-75"
+                        (click)="copyID()"
+                    >
                         {{ item()?.id }}
                     </button>
                     @if (driver_type) {
@@ -119,7 +127,7 @@ export interface ItemAction {
             </button>
         </div>
         <ng-template #action_menu>
-            <div cdkMenu class="min-w-88">
+            <div cdkMenu class="w-88 max-w-[calc(100vw-2rem)]">
                 @if (canMutate(4)) {
                     <button
                         cdkMenuItem

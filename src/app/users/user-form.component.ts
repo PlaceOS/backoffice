@@ -15,7 +15,12 @@ import { isSubsystemUser } from '../common/support-access';
 
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ACTIONS } from '../common/actions';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    invalidFormMessage,
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { i18n } from '../common/locale.service';
 import { authority } from '../common/placeos';
 import { DialogEvent } from '../common/types';
@@ -33,6 +38,7 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
     selector: 'user-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading"
             [loading]="loading()"
             (save)="submit()"
@@ -44,13 +50,22 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                     (submit)="$event.preventDefault()"
                 >
                     <div class="field">
-                        <label for="user-domain" id="user-domain-label">{{
-                            'DOMAINS.SINGULAR' | translate
-                        }}</label>
+                        <label for="user-domain" id="user-domain-label"
+                            >{{ 'DOMAINS.SINGULAR' | translate }}
+                            @if (
+                                form.authority_id().required() &&
+                                !form.authority_id().disabled()
+                            ) {
+                                <span aria-hidden="true">*</span>
+                            }
+                        </label>
                         <app-form-field class="h-12">
                             <app-select
                                 id="user-domain"
                                 aria-labelledby="user-domain-label"
+                                [attr.aria-required]="
+                                    form.authority_id().required()
+                                "
                                 [formField]="form.authority_id"
                                 [placeholder]="
                                     'ADMIN.SELECT_DOMAIN' | translate
@@ -197,8 +212,8 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                             />
                         }
                     </div>
-                    <div class="fieldset">
-                        @if (form.staff_id) {
+                    <div class="grid gap-x-4 sm:grid-cols-2">
+                        @if (form.password) {
                             <div class="field">
                                 <label
                                     for="new-password"
@@ -208,6 +223,9 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                     "
                                 >
                                     {{ 'COMMON.PASSWORD' | translate }}
+                                    @if (form.password().required()) {
+                                        <span aria-hidden="true">*</span>
+                                    }
                                 </label>
                                 <app-form-field>
                                     <input
@@ -257,10 +275,21 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                     "
                                 >
                                     {{ 'USERS.PASSWORD_CONFIRM' | translate }}
+                                    @if (
+                                        form.password().required() ||
+                                        form.password().value()
+                                    ) {
+                                        <span aria-hidden="true">*</span>
+                                    }
                                 </label>
                                 <app-form-field>
                                     <input
                                         id="confirm-password"
+                                        autocomplete="new-password"
+                                        [attr.aria-required]="
+                                            form.password().required() ||
+                                            !!form.password().value()
+                                        "
                                         [type]="
                                             show_confirm() ? 'text' : 'password'
                                         "
@@ -381,6 +410,7 @@ export class UserFormComponent {
         this.formModel,
         userFormSchema(this._data.item, isSubsystemUser()),
     );
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     public heading = i18n(
         `${this._name}.${this._data.item.id ? 'EDIT' : 'NEW'}`,
@@ -412,6 +442,14 @@ export class UserFormComponent {
                     ...value,
                     authority_id: domains[0].id,
                 }));
+                // A submit can precede the default domain. Keep other errors visible.
+                if (this.validation()) {
+                    this.validation.set(
+                        this.form().invalid()
+                            ? invalidFormMessage(this.form)
+                            : '',
+                    );
+                }
             }
         });
     }
@@ -421,6 +459,7 @@ export class UserFormComponent {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { confirmItemChange } from '../common/item-drafts';
 import {
     authorisedAdminGuard,
     authorisedUserGuard,
@@ -7,6 +8,7 @@ import {
 export const ROUTES: Routes = [
     {
         path: ':id',
+        canDeactivate: [confirmItemChange],
         loadComponent: () =>
             import('./zones.component').then((m) => m.ZonesComponent),
         children: [

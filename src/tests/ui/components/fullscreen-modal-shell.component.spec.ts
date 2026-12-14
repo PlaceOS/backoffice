@@ -36,6 +36,7 @@ class TestTranslatePipe implements PipeTransform {
     ],
     template: `
         <fullscreen-modal-shell [loading]="loading()">
+            <div select-search><input type="search" /></div>
             <app-chip-list [value]="['Tag']" />
             <app-select value="a">
                 <app-option value="a">A</app-option>
@@ -122,9 +123,23 @@ describe('FullscreenModalShellComponent', () => {
         expect(ref.close).toHaveBeenCalled();
     });
 
+    it('keeps the summary available while filtering the options', async () => {
+        const { fixture, element, shell } = createForm();
+        shell.validation.set('Check name');
+        await fixture.whenStable();
+        const filter = element.querySelector('[select-search] input');
+        filter.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(shell.validation()).toBe('Check name');
+        expect(
+            element.querySelector<HTMLElement>('[role="alert"]').tabIndex,
+        ).toBe(0);
+    });
+
     it('asks before closing after a chip was removed', async () => {
         const { element, shell } = createForm();
+        shell.validation.set('Check name');
         element.querySelector<HTMLElement>('.chip-action').click();
+        expect(shell.validation()).toBe('');
         await shell.close();
         expect(openConfirmModal).toHaveBeenCalled();
         expect(ref.close).not.toHaveBeenCalled();
@@ -133,10 +148,12 @@ describe('FullscreenModalShellComponent', () => {
     it('asks before closing after a select was changed by keyboard', async () => {
         const { element, shell } = createForm();
         const select = element.querySelector<HTMLElement>('app-select');
+        shell.validation.set('Check name');
         select.focus();
         select.dispatchEvent(
             new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
         );
+        expect(shell.validation()).toBe('Check name');
         await shell.close();
         expect(openConfirmModal).toHaveBeenCalled();
     });

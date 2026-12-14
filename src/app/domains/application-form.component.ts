@@ -15,7 +15,11 @@ import { orThrow } from '@placeos/ts-client/compat';
 
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Md5 } from 'ts-md5';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { i18n } from '../common/locale.service';
 import { toBody } from '../common/placeos';
 import { DialogEvent, PlaceResource } from '../common/types';
@@ -33,6 +37,7 @@ import {
     selector: 'application-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading()"
             [loading]="loading()"
             (save)="submit()"
@@ -196,6 +201,7 @@ export class ApplicationFormComponent implements OnInit {
         generateApplicationFormModel(this._data.item),
     );
     public readonly form = form(this.formModel, applyApplicationFormSchema);
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     public readonly heading = signal('');
     public readonly client_id = signal('');
@@ -239,6 +245,7 @@ export class ApplicationFormComponent implements OnInit {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },

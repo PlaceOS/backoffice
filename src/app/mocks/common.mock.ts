@@ -176,6 +176,22 @@ export function endpointToStorageKey(endpoint: string): string {
     return endpoint.replace(/\//g, '_').replace(/^_/, '');
 }
 
+// The mock router asks for headers after it awaits the body. Keep the count
+// with that request so a concurrent write cannot change it.
+export function countedList<T>(load: (request: MockHttpRequest) => T[]) {
+    const counts = new WeakMap<MockHttpRequest, number>();
+    return {
+        callback: (request: MockHttpRequest) => {
+            const rows = load(request);
+            counts.set(request, rows.length);
+            return rows;
+        },
+        headers: (request: MockHttpRequest) => ({
+            'x-total-count': String(counts.get(request)),
+        }),
+    };
+}
+
 export interface BasicHandlerOptions<T> {
     /** Selects the items for the query parameters of a request */
     filter?: FilterFn<T>;
@@ -225,12 +241,13 @@ export function generateBasicHandlers<T = MockItem>(
     registerMockEndpoint({
         path: endpoint,
         method: 'GET',
-        callback: (event) =>
-            [...list()]
+        ...countedList((event) =>
+            list()
+                .filter((item) => filter(item, event.query_params))
                 .sort((a, b) =>
                     `${a.name || ''}`.localeCompare(`${b.name || ''}`),
-                )
-                .filter((item) => filter(item, event.query_params)),
+                ),
+        ),
     });
 
     registerMockEndpoint({

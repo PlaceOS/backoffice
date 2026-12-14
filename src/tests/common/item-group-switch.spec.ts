@@ -324,16 +324,9 @@ it('keeps each saved settings level on the active item', async () => {
     service.ngOnDestroy();
 });
 
-it('keeps the latest item when an older detail response arrives last', async () => {
+async function systemsService() {
     vi.useFakeTimers();
     mocks.query.mockResolvedValue({ data: [], total: 0, next: null });
-    const responses = new Map<
-        string,
-        (item: { id: string; name: string }) => void
-    >();
-    mocks.show.mockImplementation(
-        (id: string) => new Promise((resolve) => responses.set(id, resolve)),
-    );
     const user = signal({ sys_admin: false, support: false });
     TestBed.configureTestingModule({
         providers: [
@@ -361,6 +354,34 @@ it('keeps the latest item when an older detail response arrives last', async () 
     });
     const service = TestBed.inject(ActiveItemService);
     await vi.advanceTimersByTimeAsync(350);
+    return service;
+}
+
+it('shows a record failure while the settings request is still pending', async () => {
+    const service = await systemsService();
+    mocks.settings.mockImplementationOnce(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        return settingsReply([]);
+    });
+    mocks.show.mockRejectedValueOnce(new Error('Missing'));
+    const load = service.setItem('sys-missing');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(service.failed_item_id()).toBe('sys-missing');
+    expect(service.loading()).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000);
+    await load;
+    service.ngOnDestroy();
+});
+
+it('keeps the latest item when an older detail response arrives last', async () => {
+    const service = await systemsService();
+    const responses = new Map<
+        string,
+        (item: { id: string; name: string }) => void
+    >();
+    mocks.show.mockImplementation(
+        (id: string) => new Promise((resolve) => responses.set(id, resolve)),
+    );
     // Both detail requests are in flight before either answers
     const first = service.setItem('sys-1');
     await vi.advanceTimersByTimeAsync(1);

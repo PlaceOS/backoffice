@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
+import { confirmItemChange } from '../common/item-drafts';
 
 export const ROUTES: Routes = [
     {
         path: ':id',
+        canDeactivate: [confirmItemChange],
         loadComponent: () =>
             import('./drivers.component').then((m) => m.DriversComponent),
         children: [

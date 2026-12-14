@@ -1,9 +1,9 @@
-import { reportInvalidForm } from '../common/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { Edge, EdgeCreateBody, edges } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
+import { reportInvalidForm } from '../common/forms';
 import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
 import { toBody } from '../common/placeos';
@@ -19,6 +19,7 @@ export interface EdgeModalData {
     selector: 'edge-modal',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="
                 (edge ? 'ADMIN.EDGE_EDIT' : 'ADMIN.EDGE_NEW') | translate
             "
@@ -28,7 +29,8 @@ export interface EdgeModalData {
             <form (submit)="$event.preventDefault()">
                 <div class="flex flex-1 flex-col">
                     <label for="edge-name">
-                        {{ 'COMMON.FIELD_NAME' | translate }}<span aria-hidden="true">*</span>
+                        {{ 'COMMON.FIELD_NAME' | translate
+                        }}<span aria-hidden="true">*</span>
                     </label>
                     <app-form-field>
                         <input
@@ -47,11 +49,9 @@ export interface EdgeModalData {
                     <label for="edge-description">{{
                         'COMMON.FIELD_DESCRIPTION' | translate
                     }}</label>
-                    <app-form-field
-                        class="min-h-80">
+                    <app-form-field class="min-h-80">
                         <textarea
                             id="edge-description"
-
                             class="min-h-80"
                             [formField]="form.description"
                             [placeholder]="
@@ -93,6 +93,7 @@ export class EdgeModalComponent implements OnInit {
     public readonly form = form(this.formModel, (path) => {
         required(path.name);
     });
+    public readonly validation = signal('');
 
     public readonly loading = signal('');
 
@@ -105,7 +106,8 @@ export class EdgeModalComponent implements OnInit {
 
     public async save() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return reportInvalidForm(this.form);
+        if (this.form().invalid())
+            return this.validation.set(reportInvalidForm(this.form));
         this.loading.set('Saving edge node...');
         const edge = { ...this.edge, ...this.formModel() };
         const method = edge.id

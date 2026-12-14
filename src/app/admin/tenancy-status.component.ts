@@ -19,8 +19,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
         @if (available()) {
             <section
                 data-testid="tenancy-status"
-                class="border-base-200 inline-grid gap-2 rounded-sm border p-4"
-                [style.gridTemplateColumns]="'10rem auto'"
+                class="border-base-200 grid grid-cols-1 gap-2 rounded-sm border p-4 wrap-anywhere sm:grid-cols-[10rem_minmax(0,1fr)]"
             >
                 <div class="text-sm font-medium">
                     {{ 'TENANCY.ENFORCEMENT' | translate }}
@@ -61,7 +60,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                     {{ selected()?.name || ('ORGANISATIONS.ALL' | translate) }}
                 </div>
                 @if (selection_required()) {
-                    <div class="col-span-2 flex items-center gap-2 text-sm">
+                    <div class="flex items-center gap-2 text-sm sm:col-span-2">
                         <icon class="text-warning">warning</icon>
                         {{
                             'ORGANISATIONS.SELECTION_REQUIRED_DETAILS'

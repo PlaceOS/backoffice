@@ -37,6 +37,7 @@ vi.mock('../../../app/users/users.service', () => ({
 }));
 
 import { Settings } from '@placeos/ts-client';
+import { ItemDrafts } from '../../../app/common/item-drafts';
 import { ActiveItemService } from '../../../app/common/item.service';
 import { newItem } from '../../../app/common/placeos';
 import { SettingsFormComponent } from '../../../app/ui/forms/settings-form.component';
@@ -79,6 +80,18 @@ describe('SettingsFormComponent', () => {
                 BackofficeUsersService,
             ],
         });
+    });
+
+    it('validates the new draft when the editor stays open', () => {
+        const component = createForm();
+        component.updateSetting(0, 'first: [');
+        expect(component.has_errors()).toBe(true);
+
+        TestBed.inject(ItemDrafts).select('systems', 'sys-2');
+        component.updateSetting(0, 'second: value');
+        expect(component.has_errors()).toBe(false);
+        component.updateSetting(0, 'second: [');
+        expect(component.has_errors()).toBe(true);
     });
 
     it('saves only the changed levels', () => {

@@ -21,7 +21,6 @@ import {
 import { type Domain } from '@placeos/ts-client';
 import { onSaveHotkey, reportInvalidForm } from '../../common/forms';
 import { i18n } from '../../common/locale.service';
-import { notifyError } from '../../common/notifications';
 import { DialogEvent } from '../../common/types';
 import { FormFieldComponent } from '../../ui/controls/form-field.component';
 import { OptionComponent } from '../../ui/controls/option.component';
@@ -63,6 +62,7 @@ const ISSUE_ICONS = { error: 'error', warning: 'warning', info: 'info' };
     selector: 'device-proxy-modal',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="
                 (editing
                     ? 'ADMIN.DEVICE_PROXIES_EDIT'
@@ -457,6 +457,7 @@ export class DeviceProxyModalComponent {
         maxLength(path.slug, SLUG_MAX_LENGTH);
         pattern(path.slug, SLUG_PATTERN);
     });
+    public readonly validation = signal('');
 
     /** The device route of this proxy, as an example for the slug */
     public readonly example_path = computed(() =>
@@ -587,8 +588,10 @@ export class DeviceProxyModalComponent {
             if (blocked) return;
             this.event.emit({ reason: 'done', metadata: this.body() });
         });
-        if (this.form().invalid()) return reportInvalidForm(this.form);
-        if (blocked) notifyError(i18n('ADMIN.DEVICE_PROXIES_FIX_ERRORS'));
+        if (this.form().invalid())
+            return this.validation.set(reportInvalidForm(this.form));
+        if (blocked)
+            this.validation.set(i18n('ADMIN.DEVICE_PROXIES_FIX_ERRORS'));
     }
 
     /** The request body of the save */

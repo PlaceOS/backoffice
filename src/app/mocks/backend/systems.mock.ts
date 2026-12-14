@@ -2,6 +2,7 @@ import { registerMockEndpoint } from '@placeos/ts-client/compat';
 import { HashMap } from '../../common/types';
 import {
     API,
+    countedList,
     endpointData,
     generateBasicHandlers,
     generateID,
@@ -19,11 +20,12 @@ const FILTER_FN = (item: Record<string, unknown>, q: HashMap) => {
     }
     let match = true;
     if (q.q) {
-        match =
-            match &&
-            `${item.name || ''}`
+        const query = String(q.q).toLowerCase();
+        match = [item.name, item.display_name].some((name) =>
+            String(name || '')
                 .toLowerCase()
-                .indexOf(((q.q as string) || '').toLowerCase()) >= 0;
+                .includes(query),
+        );
     }
     if (q.zone_id) {
         match = match && ((item.zones as string[]) || []).includes(q.zone_id);
@@ -123,12 +125,12 @@ registerMockEndpoint({
 registerMockEndpoint({
     path: `${API}/systems/:id/triggers`,
     method: 'GET',
-    callback: (event) => {
+    ...countedList((event) => {
         const { id } = findSystem(event.route_params.id);
         return TRIGGER_INSTANCES()
             .filter(({ control_system_id }) => control_system_id === id)
             .map(expandInstance);
-    },
+    }),
 });
 
 registerMockEndpoint({

@@ -14,6 +14,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Settings, settings as settings_v7 } from '@placeos/ts-client';
 import { EncryptionLevel, orThrow } from '@placeos/ts-client/compat';
+import { ItemDrafts } from '../../common/item-drafts';
 
 import { AsyncHandler } from '../../common/async-handler.class';
 import { HotkeysService } from '../../common/hotkeys.service';
@@ -244,24 +245,17 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
     public readonly merge = input<boolean>(undefined);
     /** List of settings to merge into the main settings */
     public readonly merge_settings = input<readonly Settings[]>(undefined);
-    /** Form fields for settings */
-    public readonly form = signal<HashMap>({
-        settings0: '',
-        settings1: '',
-        settings2: '',
-        settings3: '',
-        settings4: '',
-    });
-    public readonly dirty = signal<HashMap<boolean>>({});
-    /** Item the form was last loaded for */
+    private readonly _drafts = inject(ItemDrafts);
+    public get form() {
+        return this._drafts.current.form;
+    }
+    public get dirty() {
+        return this._drafts.current.dirty;
+    }
+    public get saving() {
+        return this._drafts.current.saving;
+    }
     private _form_id?: string;
-    /** Whether a setting is being saved */
-    public readonly saving = signal<[boolean, boolean, boolean, boolean]>([
-        false,
-        false,
-        false,
-        false,
-    ]);
     /** Currently displayed encryption level. `NeverDisplay + 1` shows the merged settings */
     public readonly encryption_level = signal<number>(undefined);
     /** Settings available to display on the UI */
@@ -323,7 +317,7 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
         HashMap,
         HashMap<{ yaml: string } | null>
     >({
-        source: this.form,
+        source: () => this.form(),
         computation: (form, previous) => {
             const errors: HashMap<{ yaml: string } | null> = {};
             for (const key in form) {
@@ -459,6 +453,7 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
             return notifyError(i18n('COMMON.SETTINGS_MASKED_ERROR'));
         }
         if (!this._canSave(level)) return;
+        const draft = this._drafts.current;
         this._setSaving(level, true);
         const details = settingsBody(item, this.settingValue(level));
         (item.id
@@ -466,8 +461,10 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
             : settings_v7.create({ body: details }).then(orThrow)
         ).then(
             (new_settings: Settings) => {
+                if (draft !== this._drafts.current) return;
                 this._setSaving(level, false);
-                this._clearDirty([level]);
+                if (this.settingValue(level) === details.settings_string)
+                    this._clearDirty([level]);
                 this._setSettings(level, new_settings);
                 notifySuccess(
                     i18n('COMMON.SETTINGS_SAVE_SUCCESS', {
@@ -476,6 +473,7 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
                 );
             },
             async (err) => {
+                if (draft !== this._drafts.current) return;
                 this._setSaving(level, false);
                 notifyError(
                     i18n('COMMON.SETTINGS_SAVE_ERROR', {
@@ -492,6 +490,8 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
             return notifyError('Some of the settings are invalid');
         const promises = [];
         const saved_levels: number[] = [];
+        const draft = this._drafts.current;
+        const submitted = this.form();
         for (let i = 0; i < EncryptionLevel.NeverDisplay + 1; i++) {
             if (this.settingDirty(i) && this._hasMaskedValues(i)) {
                 notifyError(i18n('COMMON.SETTINGS_MASKED_ERROR'));
@@ -513,8 +513,12 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
             // When all requests settle, apply each level that saved. It keeps
             // its new id, so a retry of a failed level does not create it again.
             Promise.allSettled(promises).then(async (results) => {
+                if (draft !== this._drafts.current) return;
                 const saved = saved_levels.filter(
-                    (_, index) => results[index].status === 'fulfilled',
+                    (level, index) =>
+                        results[index].status === 'fulfilled' &&
+                        this.settingValue(level) ===
+                            submitted[`settings${level}`],
                 );
                 this._clearDirty(saved);
                 results.forEach((result, index) => {
@@ -560,14 +564,8 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
     }
 
     private _setSaving(level: number, state: boolean) {
-        this.saving.update(
-            (s) =>
-                s.map((v, i) => (i === level ? state : v)) as [
-                    boolean,
-                    boolean,
-                    boolean,
-                    boolean,
-                ],
+        this.saving.update((values) =>
+            values.map((value, index) => (index === level ? state : value)),
         );
     }
 
@@ -592,7 +590,8 @@ export class SettingsFormComponent extends AsyncHandler implements OnInit {
      * the settings now belong to a different item.
      */
     private _reloadForm() {
-        if (this._form_id !== this.id()) this.dirty.set({});
+        if (this._form_id !== undefined && this._form_id !== this.id())
+            this.dirty.set({});
         this._form_id = this.id();
         this.used_settings.set(this._processSettings(this.settings() || []));
         const used = this.used_settings();
