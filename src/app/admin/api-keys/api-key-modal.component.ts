@@ -48,6 +48,7 @@ export interface APIKeyModalData {
     selector: 'api-key-modal',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="
                 (editing ? 'ADMIN.APP_KEYS_EDIT' : 'ADMIN.APP_KEYS_NEW')
                     | translate
@@ -351,6 +352,7 @@ export class APIKeyModalComponent extends AsyncHandler implements OnInit {
         required(p.scopes);
         minLength(p.scopes, 1);
     });
+    public readonly validation = signal('');
 
     public readonly loading = signal('');
     public readonly search_term = signal('');
@@ -491,7 +493,7 @@ export class APIKeyModalComponent extends AsyncHandler implements OnInit {
             this.event.emit({ reason: 'done', metadata });
         });
         if (this.form().invalid()) {
-            return reportInvalidForm(this.form);
+            return this.validation.set(reportInvalidForm(this.form));
         }
     }
 

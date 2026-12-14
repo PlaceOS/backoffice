@@ -5,7 +5,6 @@ import { repositories } from '@placeos/ts-client';
 import { mockReply, PlaceRepositoryType } from '@placeos/ts-client/compat';
 import { EMPTY } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { notifyError } from '../../app/common/notifications';
 import { RepositoryFormComponent } from '../../app/repositories/repository-form.component';
 const { fromV1Mock } = await vi.hoisted(
     () => import('@placeos/ts-client/compat'),
@@ -97,16 +96,28 @@ describe('RepositoryFormComponent', () => {
         expect(repositories.branches).toHaveBeenCalledTimes(2);
     });
 
-    it('does not save without a branch when the branch list is empty', async () => {
-        const component = fixture.componentInstance;
-        component.branch_list.set([]);
-        component.formModel.update((model) => ({ ...model, branch: '' }));
+    it.each([{ branches: [] }, { branches: ['main'] }])(
+        'clears the branch error when the default loads with $branches',
+        async ({ branches }) => {
+            const component = fixture.componentInstance;
+            component.branch_list.set(branches);
+            component.formModel.update((model) => ({ ...model, branch: '' }));
 
-        await component.submit();
+            await component.submit();
 
-        expect(repositories.update).not.toHaveBeenCalled();
-        expect(notifyError).toHaveBeenCalledWith('REPOS.BRANCH_REQUIRED');
-    });
+            expect(repositories.update).not.toHaveBeenCalled();
+            expect(component.validation()).toBe(
+                branches.length
+                    ? 'COMMON.INVALID_FIELDS'
+                    : 'REPOS.BRANCH_REQUIRED',
+            );
+            component.markCredentialsBlur();
+            await vi.waitFor(() =>
+                expect(component.formModel().branch).toBe('main'),
+            );
+            expect(component.validation()).toBe('');
+        },
+    );
 
     it('keeps selected options at the top when filtering', async () => {
         const component = fixture.componentInstance;

@@ -23,7 +23,11 @@ import {
 
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ACTIONS } from '../common/actions';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { i18n } from '../common/locale.service';
 import { DialogEvent } from '../common/types';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
@@ -43,6 +47,7 @@ import {
     selector: 'module-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading"
             [loading]="loading()"
             (save)="submit()"
@@ -368,6 +373,7 @@ export class ModuleFormComponent implements OnInit {
         generateModuleFormModel(this._data.item),
     );
     public readonly form = form(this.formModel, applyModuleFormSchema);
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     /** Selected driver. Only changes when a new driver is picked. */
     private readonly _selected_driver = computed(() => this.formModel().driver);
@@ -503,6 +509,7 @@ export class ModuleFormComponent implements OnInit {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },

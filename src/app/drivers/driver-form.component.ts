@@ -29,7 +29,11 @@ import {
 
 import * as yaml from 'js-yaml';
 import { ACTIONS } from '../common/actions';
-import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
+import {
+    mergeFormItem,
+    onSaveHotkey,
+    submitFormDialog,
+} from '../common/forms';
 import { ActiveItemService } from '../common/item.service';
 import { i18n } from '../common/locale.service';
 import { notifyError } from '../common/notifications';
@@ -59,6 +63,7 @@ type CommitOption = { id: string; name: string; extra: string | null };
     selector: 'driver-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading()"
             [loading]="saving()"
             (save)="submit()"
@@ -323,6 +328,7 @@ export class DriverFormComponent implements OnInit {
         generateDriverFormModel(this._data.item),
     );
     public readonly form = form(this.formModel, applyDriverFormSchema);
+    public readonly validation = signal('');
     public readonly saving = signal<string | null>(null);
     public readonly heading = signal('');
 
@@ -526,6 +532,7 @@ export class DriverFormComponent implements OnInit {
             this.form,
             {
                 loading: this.saving,
+                validation: this.validation,
                 event: this.event,
                 close: () => {
                     if (!this.settings_retry()) this._dialog_ref.close();

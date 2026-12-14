@@ -92,7 +92,7 @@ describe('DeviceProxyModalComponent', () => {
         ]);
         await component.save();
         expect(events).toHaveLength(0);
-        expect(mocks.notifyError).toHaveBeenCalled();
+        expect(component.validation()).toBe('ADMIN.DEVICE_PROXIES_FIX_ERRORS');
 
         component.setSecret(0, 'value', 'x-auth-apikey');
         component.setSecret(1, 'value', 'KEY');
@@ -162,9 +162,7 @@ describe('DeviceProxyModalComponent', () => {
         await component.save();
 
         expect(events).toHaveLength(0);
-        expect(mocks.notifyError).toHaveBeenCalledWith(
-            'ADMIN.DEVICE_PROXIES_FIX_ERRORS',
-        );
+        expect(component.validation()).toBe('ADMIN.DEVICE_PROXIES_FIX_ERRORS');
     });
 
     it('saves an edit when the stored script has an error, but did not change', async () => {

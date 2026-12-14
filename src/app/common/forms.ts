@@ -14,6 +14,7 @@ import { DialogEvent } from './types';
 
 /** Readable name for a form field key, e.g. `service_account` to "Service account" */
 export function fieldLabel(key: string): string {
+    if (key === 'authority_id') return i18n('DOMAINS.SINGULAR');
     const words = key.replace(/_/g, ' ').trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -48,6 +49,7 @@ export function mergeFormItem<T extends object>(
 export interface FormDialog {
     /** Saving label. Null when idle. */
     loading: WritableSignal<string | null>;
+    validation: WritableSignal<string>;
     event: { emit: (event: DialogEvent) => void };
     close: () => void;
 }
@@ -84,25 +86,25 @@ export async function submitFormDialog<T extends object, R>(
             );
         }
     });
-    if (form().invalid()) reportInvalidForm(form);
+    if (form().invalid()) dialog.validation.set(reportInvalidForm(form));
 }
 
-/**
- * Tell the user that a submit failed validation: list the invalid fields in a
- * toast and focus the first one, so keyboard and screen reader users land on
- * its error. Call after `submit()` when the form is invalid.
- * @param extra Names of other invalid fields that are not in `form`
- */
+/** Focus the first invalid field and return a summary for this dialog. */
 export function reportInvalidForm<T extends object>(
     form: FieldTree<T>,
     extra: string[] = [],
 ) {
-    notifyError(
-        i18n('COMMON.INVALID_FIELDS', {
-            field_list: [...getInvalidSignalFields(form), ...extra].join(', '),
-        }),
-    );
     focusFirstInvalid(form);
+    return invalidFormMessage(form, extra);
+}
+
+export function invalidFormMessage<T extends object>(
+    form: FieldTree<T>,
+    extra: string[] = [],
+) {
+    return i18n('COMMON.INVALID_FIELDS', {
+        field_list: [...getInvalidSignalFields(form), ...extra].join(', '),
+    });
 }
 
 /**

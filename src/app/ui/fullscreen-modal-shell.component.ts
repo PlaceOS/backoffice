@@ -5,7 +5,9 @@ import {
     ElementRef,
     inject,
     input,
+    model,
     output,
+    signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, merge } from 'rxjs';
@@ -30,15 +32,20 @@ const NAVIGATION_KEYS = new Set([
 
 @Component({
     selector: 'fullscreen-modal-shell,[fs-modal-shell]',
+    host: { class: 'block h-dvh w-screen overflow-hidden' },
     template: `
         <div
-            class="bg-base-200 flex h-dvh w-screen flex-col items-center overflow-auto"
+            class="bg-base-200 relative flex h-dvh w-screen flex-col items-center overflow-hidden"
+            [style.height.px]="viewport()?.height"
+            [style.width.px]="viewport()?.width"
+            [style.top.px]="viewport()?.offsetTop"
+            [style.left.px]="viewport()?.offsetLeft"
         >
             <div
-                class="border-base-300 bg-base-100 fixed top-0 mx-auto h-dvh w-160 max-w-full border-x"
+                class="border-base-300 bg-base-100 absolute top-0 mx-auto h-full w-160 max-w-full border-x"
             ></div>
             <header
-                class="border-base-300 bg-base-100 sticky top-0 z-10 mx-auto flex w-160 max-w-full items-center justify-between border-x border-b px-6 py-4"
+                class="border-base-300 bg-base-100 z-10 mx-auto flex w-160 max-w-full shrink-0 items-center justify-between border-x border-b"
             >
                 <h2 appDialogTitle class="text-xl font-medium">
                     {{ heading() }}
@@ -55,22 +62,27 @@ const NAVIGATION_KEYS = new Set([
                 }
             </header>
             <main
-                class="z-0 mx-auto flex min-h-1/2 w-156 max-w-full flex-1 flex-col p-2"
+                class="z-0 mx-auto min-h-0 w-156 max-w-full flex-1 overflow-auto p-2"
             >
                 <ng-content />
-                @if (!loading() && !hide_confirm()) {
-                    <!-- Room for the fixed footer (about 5rem tall) -->
-                    <div class="min-h-24 w-full"></div>
-                }
             </main>
             @if (!loading() && !hide_confirm()) {
                 <footer
-                    class="border-base-300 bg-base-100 fixed bottom-0 left-1/2 z-10 mx-auto flex w-160 max-w-full -translate-x-1/2 items-center justify-end border-x border-t px-6 py-4"
+                    class="border-base-300 bg-base-100 z-10 mx-auto flex w-160 max-w-full shrink-0 items-center justify-end gap-3 border-x border-t"
                 >
+                    @if (validation()) {
+                        <p
+                            role="alert"
+                            tabindex="0"
+                            class="min-w-0 flex-1 overflow-auto text-sm wrap-anywhere text-(--error-text)"
+                        >
+                            {{ validation() }}
+                        </p>
+                    }
                     <button
                         btn
                         ripple
-                        class="min-w-32 pr-2"
+                        class="shrink-0"
                         [disabled]="disable_confirm()"
                         [attr.aria-keyshortcuts]="
                             confirm_text() ? null : 'Alt+Shift+S'
@@ -86,7 +98,10 @@ const NAVIGATION_KEYS = new Set([
                             </div>
                             <div class="flex-1"></div>
                             @if (!confirm_text()) {
-                                <div class="keycap" aria-hidden="true">
+                                <div
+                                    class="keycap"
+                                    aria-hidden="true"
+                                >
                                     Alt ⇧ S
                                 </div>
                             }
@@ -96,7 +111,7 @@ const NAVIGATION_KEYS = new Set([
             }
             @if (loading()) {
                 <div
-                    class="bg-base-100/80 fixed inset-0 z-20 flex flex-col items-center justify-center space-y-2 p-12"
+                    class="bg-base-100/80 absolute inset-0 z-20 flex flex-col items-center justify-center space-y-2 p-12"
                 >
                     <app-spinner [diameter]="32" />
                     <p class="text-center">{{ loading() }}</p>
@@ -104,6 +119,48 @@ const NAVIGATION_KEYS = new Set([
             }
         </div>
     `,
+    styles: [
+        `
+            :host > div {
+                container-type: size;
+            }
+            header,
+            footer {
+                padding: 1rem 1.5rem;
+            }
+            footer p {
+                max-height: 20cqh;
+            }
+            @container (width >= 40rem) {
+                footer button {
+                    min-width: 8rem;
+                    padding-right: 0.5rem;
+                }
+            }
+            @container (width < 40rem) {
+                footer {
+                    padding: 0.75rem;
+                }
+                footer .keycap {
+                    display: none;
+                }
+            }
+            @container (height < 24rem) {
+                header,
+                footer {
+                    padding: 0.25rem 0.5rem;
+                }
+                header h2 {
+                    overflow: hidden;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                }
+                footer p {
+                    max-height: min(3rem, 32cqh);
+                }
+            }
+        `,
+    ],
     imports: [
         SpinnerComponent,
         DialogTitleDirective,
@@ -126,7 +183,8 @@ export class FullscreenModalShellComponent {
      */
     private _isEdit(event: Event) {
         const target = event.target as Element | null;
-        if (!target?.closest?.('main')) return false;
+        if (!target?.closest?.('main') || target.closest('[select-search]'))
+            return false;
         if (event instanceof KeyboardEvent) {
             return !NAVIGATION_KEYS.has(event.key);
         }
@@ -136,6 +194,11 @@ export class FullscreenModalShellComponent {
         return true;
     }
 
+    public readonly validation = model('');
+    protected readonly viewport = signal<Pick<
+        VisualViewport,
+        'height' | 'width' | 'offsetTop' | 'offsetLeft'
+    > | null>(null);
     /** Text shown over the form while it saves. Closing is blocked meanwhile */
     public readonly loading = input('');
     public readonly heading = input('Fullscreen Modal');
@@ -149,12 +212,27 @@ export class FullscreenModalShellComponent {
         // Capture phase, so handlers that stop an event still count as edits
         const host: HTMLElement = inject(ElementRef).nativeElement;
         const mark = (event: Event) => {
-            if (this._isEdit(event)) this.touched = true;
+            if (!this._isEdit(event)) return;
+            this.touched = true;
+            if (event.type === 'input' || event.type === 'change')
+                this.validation.set('');
         };
         for (const type of EDIT_EVENTS) {
             host.addEventListener(type, mark, true);
         }
+        // A phone keyboard can cover the bottom of a 100dvh dialog.
+        const viewport = window.visualViewport;
+        const resize = () => {
+            if (!viewport) return;
+            const { height, width, offsetTop, offsetLeft } = viewport;
+            this.viewport.set({ height, width, offsetTop, offsetLeft });
+        };
+        resize();
+        viewport?.addEventListener('resize', resize);
+        viewport?.addEventListener('scroll', resize);
         inject(DestroyRef).onDestroy(() => {
+            viewport?.removeEventListener('resize', resize);
+            viewport?.removeEventListener('scroll', resize);
             for (const type of EDIT_EVENTS) {
                 host.removeEventListener(type, mark, true);
             }

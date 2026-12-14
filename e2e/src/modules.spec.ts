@@ -82,9 +82,9 @@ test.describe('Modules', () => {
 
             await modules.saveButton.click();
 
-            await expect(
-                modules.notification('Check these fields: System, Driver id'),
-            ).toBeVisible();
+            await expect(modules.dialog.getByRole('alert')).toContainText(
+                'Check these fields: System, Driver id',
+            );
             await expect(modules.dialog).toBeVisible();
         });
 

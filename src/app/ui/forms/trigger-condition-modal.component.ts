@@ -41,6 +41,7 @@ export interface TriggerConditionData {
     selector: 'trigger-condition-modal',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="
                 (is_new ? 'TRIGGERS.CONDITION_NEW' : 'TRIGGERS.CONDITION_EDIT')
                     | translate
@@ -122,6 +123,7 @@ export class TriggerConditionModalComponent {
         this.formModel,
         applyTriggerConditionFormSchema,
     );
+    public readonly validation = signal('');
     /** Store for updated conditions */
     public conditions: TriggerConditions;
 
@@ -148,7 +150,8 @@ export class TriggerConditionModalComponent {
 
     public async save() {
         await submit(this.form, async () => undefined);
-        if (this.form().invalid()) return reportInvalidForm(this.form);
+        if (this.form().invalid())
+            return this.validation.set(reportInvalidForm(this.form));
         this.loading.set('Saving trigger condition...');
         void (this.formModel().condition_type === 'compare'
             ? this.updateComparisons()

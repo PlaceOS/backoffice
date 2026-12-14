@@ -32,6 +32,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
     selector: 'system-trigger-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading"
             [loading]="loading()"
             (save)="submit()"
@@ -204,6 +205,7 @@ export class SystemTriggerFormComponent extends AsyncHandler implements OnInit {
         generateTriggerSettingsFormModel(this._data.item),
     );
     public readonly form = form(this.formModel);
+    public readonly validation = signal('');
     public readonly loading = signal('');
     public heading = i18n(`TRIGGERS.${this._data.item.id ? 'EDIT' : 'NEW'}`);
     public readonly trigger_state = this.formModel.asReadonly();
@@ -251,7 +253,7 @@ export class SystemTriggerFormComponent extends AsyncHandler implements OnInit {
         if (this.loading()) return;
         await submit(this.form, async () => undefined);
         if (this.form().invalid()) {
-            return reportInvalidForm(this.form);
+            return this.validation.set(reportInvalidForm(this.form));
         }
         const item = this._data.item;
         const form_item = item.id

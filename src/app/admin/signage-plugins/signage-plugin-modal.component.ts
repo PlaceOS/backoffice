@@ -49,6 +49,7 @@ export interface SignagePluginModalData {
     selector: 'signage-plugin-modal',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="
                 (edit
                     ? 'ADMIN.SIGNAGE_PLUGINS_EDIT'
@@ -279,6 +280,7 @@ export class SignagePluginModalComponent
         generateSignagePluginFormModel(this._data.item),
     );
     public readonly form = form(this.formModel, applySignagePluginFormSchema);
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     public readonly plugin_uri = computed(() => this.formModel().uri);
 
@@ -360,7 +362,9 @@ export class SignagePluginModalComponent
         // Validate the schema-generated defaults form if present
         const schema_form = this._schema_form_el();
         if (schema_form && !schema_form.isValid()) {
-            return notifyError(i18n('ADMIN.SIGNAGE_PLUGINS_DEFAULTS_INVALID'));
+            return this.validation.set(
+                i18n('ADMIN.SIGNAGE_PLUGINS_DEFAULTS_INVALID'),
+            );
         }
         await submit(this.form, async () => {
             this.loading.set(i18n('ADMIN.SIGNAGE_PLUGINS_SAVING'));
@@ -399,7 +403,7 @@ export class SignagePluginModalComponent
             }
         });
         if (this.form().invalid()) {
-            return reportInvalidForm(this.form);
+            return this.validation.set(reportInvalidForm(this.form));
         }
     }
 

@@ -112,7 +112,21 @@ describe('saving zones', () => {
         expect(mocks.updateZone).not.toHaveBeenCalled();
         expect(mocks.addZone).not.toHaveBeenCalled();
         expect(dialog.close).not.toHaveBeenCalled();
-        expect(mocks.notifyError).toHaveBeenCalled();
+        await fixture.whenStable();
+        expect(
+            fixture.nativeElement.querySelector('[role="alert"]'),
+        ).toBeTruthy();
+        expect(mocks.notifyError).not.toHaveBeenCalled();
+        fixture.componentInstance.formModel.update((value) => ({ ...value }));
+        await fixture.whenStable();
+        expect(fixture.componentInstance.validation()).toBeTruthy();
+        const input = fixture.nativeElement.querySelector('#zone-name');
+        input.value = 'Floor 2';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await fixture.whenStable();
+        expect(
+            fixture.nativeElement.querySelector('[role="alert"]'),
+        ).toBeNull();
     });
 
     it('keeps edits after a failed save and permits retry', async () => {

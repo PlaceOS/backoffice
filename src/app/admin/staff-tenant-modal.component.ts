@@ -125,6 +125,7 @@ export interface StaffTenantModalData {
     selector: 'staff-tenant-modal',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="
                 (tenant ? 'ADMIN.TENANTS_EDIT' : 'ADMIN.TENANTS_NEW')
                     | translate
@@ -674,6 +675,7 @@ export class StaffTenantModalComponent {
                 : undefined;
         });
     });
+    public readonly validation = signal('');
 
     public readonly hour_options = HOUR_OPTIONS;
 
@@ -783,7 +785,9 @@ export class StaffTenantModalComponent {
             .filter((field) => !this.formModel().credentials[field.key])
             .map((field) => FIELD_NAME_MAPPING[field.key] || field.key);
         if (this.form().invalid() || invalid_credentials.length) {
-            return reportInvalidForm(this.form, invalid_credentials);
+            return this.validation.set(
+                reportInvalidForm(this.form, invalid_credentials),
+            );
         }
         this.loading.set('Saving staff API tenant...');
         const model = this.formModel();

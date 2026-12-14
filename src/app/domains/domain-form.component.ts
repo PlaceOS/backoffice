@@ -5,7 +5,6 @@ import { Domain } from '@placeos/ts-client';
 import { ACTIONS } from '../common/actions';
 import { mergeFormItem, onSaveHotkey, submitFormDialog } from '../common/forms';
 import { i18n } from '../common/locale.service';
-import { notifyError } from '../common/notifications';
 import { DialogEvent } from '../common/types';
 import { isValidDomain } from '../common/validation';
 import { ChipListComponent } from '../ui/controls/chip-list.component';
@@ -21,6 +20,7 @@ import {
     selector: 'domain-form',
     template: `
         <fullscreen-modal-shell
+            [(validation)]="validation"
             [heading]="heading"
             [loading]="loading()"
             (save)="submit()"
@@ -198,6 +198,7 @@ export class DomainFormComponent {
         generateDomainFormModel(this._data.item),
     );
     public readonly form = form(this.formModel, applyDomainFormSchema);
+    public readonly validation = signal('');
     public readonly loading = signal<string | null>(null);
     public heading = i18n(
         `${this._name}.${this._data.item.id ? 'EDIT' : 'NEW'}`,
@@ -212,7 +213,8 @@ export class DomainFormComponent {
         const email_domains = list.filter(
             (item) => current.includes(item) || isValidDomain(item),
         );
-        if (email_domains.length < list.length) notifyError('Invalid email');
+        if (email_domains.length < list.length)
+            this.validation.set('Invalid email domain');
         this.formModel.update((value) => ({ ...value, email_domains }));
     }
 
@@ -225,6 +227,7 @@ export class DomainFormComponent {
             this.form,
             {
                 loading: this.loading,
+                validation: this.validation,
                 event: this.event,
                 close: () => this._dialog_ref.close(),
             },
