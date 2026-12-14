@@ -11,12 +11,14 @@ import { TranslatePipe } from './translate.pipe';
 @Component({
     selector: 'item-timestamps',
     template: `
-        <div class="flex items-center text-sm font-medium">
-            {{ 'COMMON.CREATED_AT' | translate }}
-        </div>
-        <ng-container
-            *ngTemplateOutlet="value; context: { $implicit: created_at() }"
-        />
+        @if (created_at()) {
+            <div class="flex items-center text-sm font-medium">
+                {{ 'COMMON.CREATED_AT' | translate }}
+            </div>
+            <ng-container
+                *ngTemplateOutlet="value; context: { $implicit: created_at() }"
+            />
+        }
         @if (updated_at()) {
             <div class="flex items-center text-sm font-medium">
                 {{ 'COMMON.UPDATED_AT' | translate }}
