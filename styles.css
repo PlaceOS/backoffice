@@ -1358,6 +1358,9 @@ input:where([type=button], [type=reset], [type=submit]),
 [hidden]:where(:not([hidden=until-found])) {
   display: none !important;
 }
+#placeos .\@container {
+  container-type: inline-size;
+}
 #placeos .pointer-events-auto {
   pointer-events: auto;
 }
@@ -1537,10 +1540,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .bottom-12 {
   bottom: calc(0.25rem * 12);
   bottom: calc(var(--spacing) * 12);
-}
-#placeos .bottom-16 {
-  bottom: calc(0.25rem * 16);
-  bottom: calc(var(--spacing) * 16);
 }
 #placeos .-left-0\.5 {
   left: calc(0.25rem * -0.5);
@@ -1791,6 +1790,9 @@ input:where([type=button], [type=reset], [type=submit]),
   margin-right: calc(0.25rem * 4) !important;
   margin-right: calc(var(--spacing) * 4) !important;
 }
+#placeos .mr-auto {
+  margin-right: auto;
+}
 #placeos .mb-1 {
   margin-bottom: calc(0.25rem * 1);
   margin-bottom: calc(var(--spacing) * 1);
@@ -1988,8 +1990,8 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .h-\[calc\(100dvh-7rem\)\] {
   height: calc(100dvh - 7rem);
 }
-#placeos .h-\[calc\(100dvh-12rem\)\] {
-  height: calc(100dvh - 12rem);
+#placeos .h-\[calc\(100dvh-9\.5rem\)\] {
+  height: calc(100dvh - 9.5rem);
 }
 #placeos .h-dvh {
   height: 100dvh;
@@ -2007,6 +2009,9 @@ input:where([type=button], [type=reset], [type=submit]),
   max-height: calc(0.25rem * 80);
   max-height: calc(var(--spacing) * 80);
 }
+#placeos .max-h-\[24dvh\] {
+  max-height: 24dvh;
+}
 #placeos .max-h-\[50vh\] {
   max-height: 50vh;
 }
@@ -2016,15 +2021,15 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .max-h-\[65vh\] {
   max-height: 65vh;
 }
+#placeos .max-h-\[75dvh\] {
+  max-height: 75dvh;
+}
 #placeos .max-h-full {
   max-height: 100%;
 }
 #placeos .min-h-0 {
   min-height: calc(0.25rem * 0);
   min-height: calc(var(--spacing) * 0);
-}
-#placeos .min-h-1\/2 {
-  min-height: calc(1/2 * 100%);
 }
 #placeos .min-h-7 {
   min-height: calc(0.25rem * 7);
@@ -2053,10 +2058,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .min-h-16 {
   min-height: calc(0.25rem * 16);
   min-height: calc(var(--spacing) * 16);
-}
-#placeos .min-h-24 {
-  min-height: calc(0.25rem * 24);
-  min-height: calc(var(--spacing) * 24);
 }
 #placeos .min-h-28 {
   min-height: calc(0.25rem * 28);
@@ -2196,6 +2197,10 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .w-64 {
   width: calc(0.25rem * 64);
   width: calc(var(--spacing) * 64);
+}
+#placeos .w-72 {
+  width: calc(0.25rem * 72);
+  width: calc(var(--spacing) * 72);
 }
 #placeos .w-80 {
   width: calc(0.25rem * 80);
@@ -2412,9 +2417,9 @@ input:where([type=button], [type=reset], [type=submit]),
   min-width: calc(0.25rem * 72);
   min-width: calc(var(--spacing) * 72);
 }
-#placeos .min-w-88 {
-  min-width: calc(0.25rem * 88);
-  min-width: calc(var(--spacing) * 88);
+#placeos .min-w-75 {
+  min-width: calc(0.25rem * 75);
+  min-width: calc(var(--spacing) * 75);
 }
 #placeos .min-w-240 {
   min-width: calc(0.25rem * 240);
@@ -2519,6 +2524,9 @@ input:where([type=button], [type=reset], [type=submit]),
   transform:;
   transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
 }
+#placeos .transform-none {
+  transform: none;
+}
 #placeos .animate-bounce {
   animation: bounce 1s infinite;
   animation: var(--animate-bounce);
@@ -2591,6 +2599,10 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .gap-1 {
   gap: calc(0.25rem * 1);
   gap: calc(var(--spacing) * 1);
+}
+#placeos .gap-1\.5 {
+  gap: calc(0.25rem * 1.5);
+  gap: calc(var(--spacing) * 1.5);
 }
 #placeos .gap-2 {
   gap: calc(0.25rem * 2);
@@ -3077,20 +3089,6 @@ input:where([type=button], [type=reset], [type=submit]),
     }
   }
 }
-#placeos .bg-base-content\/10 {
-  background-color: hsl(0, 0%, 0%);
-  background-color: var(--base-content);
-}
-@supports (color: color-mix(in lab, red, red)) {
-  #placeos .bg-base-content\/10 {
-    background-color: color-mix(in oklab, hsl(0, 0%, 0%) 10%, transparent);
-  }
-  @supports (color: color-mix(in lch, red, blue)) {
-    #placeos .bg-base-content\/10 {
-      background-color: color-mix(in oklab, var(--base-content) 10%, transparent);
-    }
-  }
-}
 #placeos .bg-black {
   background-color: #000000;
 }
@@ -3348,10 +3346,6 @@ input:where([type=button], [type=reset], [type=submit]),
   padding-top: calc(0.25rem * 6);
   padding-top: calc(var(--spacing) * 6);
 }
-#placeos .pt-10 {
-  padding-top: calc(0.25rem * 10);
-  padding-top: calc(var(--spacing) * 10);
-}
 #placeos .pr-0 {
   padding-right: calc(0.25rem * 0);
   padding-right: calc(var(--spacing) * 0);
@@ -3581,6 +3575,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .break-words {
   word-wrap: break-word;
 }
+#placeos .wrap-anywhere {
+  word-wrap: anywhere;
+}
 #placeos .wrap-break-word {
   word-wrap: break-word;
 }
@@ -3777,6 +3774,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .opacity-70 {
   opacity: 0.7;
 }
+#placeos .opacity-75 {
+  opacity: 0.75;
+}
 #placeos .opacity-80 {
   opacity: 0.8;
 }
@@ -3821,6 +3821,21 @@ input:where([type=button], [type=reset], [type=submit]),
     var(--tw-ring-shadow),
     0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    var(--tw-inset-shadow),
+    var(--tw-inset-ring-shadow),
+    var(--tw-ring-offset-shadow),
+    var(--tw-ring-shadow),
+    var(--tw-shadow);
+}
+#placeos .shadow-none {
+  --tw-shadow: 0 0 rgba(0,0,0,0);
+  box-shadow:
+    var(--tw-inset-shadow),
+    var(--tw-inset-ring-shadow),
+    var(--tw-ring-offset-shadow),
+    var(--tw-ring-shadow),
+    0 0 rgba(0, 0, 0, 0);
   box-shadow:
     var(--tw-inset-shadow),
     var(--tw-inset-ring-shadow),
@@ -4202,6 +4217,11 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media (min-width: 40rem) {
+  #placeos .sm\:col-span-2 {
+    grid-column: span 2 / span 2;
+  }
+}
+@media (min-width: 40rem) {
   #placeos .sm\:mx-auto {
     margin-left: auto;
     margin-right: auto;
@@ -4232,6 +4252,11 @@ input:where([type=button], [type=reset], [type=submit]),
 @media (min-width: 40rem) {
   #placeos .sm\:hidden {
     display: none;
+  }
+}
+@media (min-width: 40rem) {
+  #placeos .sm\:inline-flex {
+    display: inline-flex;
   }
 }
 @media (min-width: 40rem) {
@@ -4276,12 +4301,6 @@ input:where([type=button], [type=reset], [type=submit]),
   #placeos .sm\:w-52 {
     width: calc(0.25rem * 52);
     width: calc(var(--spacing) * 52);
-  }
-}
-@media (min-width: 40rem) {
-  #placeos .sm\:w-56 {
-    width: calc(0.25rem * 56);
-    width: calc(var(--spacing) * 56);
   }
 }
 @media (min-width: 40rem) {
@@ -4334,6 +4353,11 @@ input:where([type=button], [type=reset], [type=submit]),
 @media (min-width: 40rem) {
   #placeos .sm\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 40rem) {
+  #placeos .sm\:grid-cols-\[10rem_minmax\(0\,1fr\)\] {
+    grid-template-columns: 10rem minmax(0, 1fr);
   }
 }
 @media (min-width: 40rem) {
@@ -4399,20 +4423,6 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media (min-width: 40rem) {
-  #placeos .sm\:border-r {
-    border-right-style: var(--tw-border-style);
-    border-right-width: 1px;
-  }
-}
-@media (min-width: 40rem) {
-  #placeos .sm\:py-4 {
-    padding-top: calc(0.25rem * 4);
-    padding-bottom: calc(0.25rem * 4);
-    padding-top: calc(var(--spacing) * 4);
-    padding-bottom: calc(var(--spacing) * 4);
-  }
-}
-@media (min-width: 40rem) {
   #placeos .sm\:pl-2 {
     padding-left: calc(0.25rem * 2);
     padding-left: calc(var(--spacing) * 2);
@@ -4460,20 +4470,8 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media (min-width: 64rem) {
-  #placeos .lg\:-left-8 {
-    left: calc(0.25rem * -8);
-    left: calc(var(--spacing) * -8);
-  }
-}
-@media (min-width: 64rem) {
-  #placeos .lg\:-left-9 {
-    left: calc(0.25rem * -9);
-    left: calc(var(--spacing) * -9);
-  }
-}
-@media (min-width: 64rem) {
-  #placeos .lg\:block {
-    display: block;
+  #placeos .lg\:flex {
+    display: flex;
   }
 }
 @media (min-width: 64rem) {
@@ -4482,8 +4480,40 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media (min-width: 64rem) {
+  #placeos .lg\:min-h-10 {
+    min-height: calc(0.25rem * 10);
+    min-height: calc(var(--spacing) * 10);
+  }
+}
+@media (min-width: 64rem) {
   #placeos .lg\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  #placeos .lg\:gap-1 {
+    gap: calc(0.25rem * 1);
+    gap: calc(var(--spacing) * 1);
+  }
+}
+@media (min-width: 64rem) {
+  #placeos .lg\:gap-1\.5 {
+    gap: calc(0.25rem * 1.5);
+    gap: calc(var(--spacing) * 1.5);
+  }
+}
+@media (min-width: 64rem) {
+  #placeos .lg\:p-0 {
+    padding: calc(0.25rem * 0);
+    padding: calc(var(--spacing) * 0);
+  }
+}
+@media (min-width: 64rem) {
+  #placeos .lg\:px-2 {
+    padding-left: calc(0.25rem * 2);
+    padding-right: calc(0.25rem * 2);
+    padding-left: calc(var(--spacing) * 2);
+    padding-right: calc(var(--spacing) * 2);
   }
 }
 @media print {
@@ -4496,6 +4526,20 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos error.\[error\]\:visible {
   visibility: visible;
+}
+#placeos .\[\&\>\.field-box\]\:min-h-10 > .field-box {
+  min-height: calc(0.25rem * 10);
+  min-height: calc(var(--spacing) * 10);
+}
+#placeos .\[\&\>\.field-box\]\:gap-1\.5 > .field-box {
+  gap: calc(0.25rem * 1.5);
+  gap: calc(var(--spacing) * 1.5);
+}
+#placeos .\[\&\>\.field-box\]\:px-2 > .field-box {
+  padding-left: calc(0.25rem * 2);
+  padding-right: calc(0.25rem * 2);
+  padding-left: calc(var(--spacing) * 2);
+  padding-right: calc(var(--spacing) * 2);
 }
 #placeos .\[\&\>iframe\]\:h-full > iframe {
   height: 100%;
@@ -6069,7 +6113,7 @@ input[type=checkbox][role=switch]:focus-visible {
   overflow-x: auto;
 }
 .tabs .tab {
-  flex: 1;
+  flex: 1 0 max-content;
   min-height: 3rem;
   padding: 0 1.5rem;
   font-size: 0.875rem;
@@ -6210,14 +6254,14 @@ button[icon][default],
 button[icon][primary],
 a[icon][default],
 a[icon][primary] {
-  --lift: 2px;
+  --lift: 1px;
   --hover-raise: 1px;
-  transform: translateY(calc(2px - 2px));
-  transform: translateY(calc(2px - var(--lift)));
+  transform: translateY(calc(1px - 1px));
+  transform: translateY(calc(1px - var(--lift)));
   box-shadow:
-    inset 0 calc(-1 * min(2px, 2px)) 0 0 var(--chonk),
-    inset 0 calc(-1 * min(2px, 2px) - min(2px, 1px)) 0 0 transparent,
-    0 max(0px, calc(2px - 2px)) 0 0 var(--chonk);
+    inset 0 calc(-1 * min(1px, 2px)) 0 0 var(--chonk),
+    inset 0 calc(-1 * min(1px, 2px) - min(1px, 1px)) 0 0 transparent,
+    0 max(0px, calc(1px - 2px)) 0 0 var(--chonk);
   box-shadow:
     inset 0 calc(-1 * min(var(--lift), 2px)) 0 0 var(--chonk),
     inset 0 calc(-1 * min(var(--lift), 2px) - min(var(--lift), 1px)) 0 0 var(--seam, transparent),
@@ -6237,7 +6281,7 @@ button[icon][default]:hover,
 button[icon][primary]:hover,
 a[icon][default]:hover,
 a[icon][primary]:hover {
-  --lift: calc(2px + var(--hover-raise));
+  --lift: calc(1px + var(--hover-raise));
 }
 button[btn]:not([icon]):active {
   --lift: 0px;
@@ -6263,7 +6307,7 @@ button[icon][default][aria-expanded=true],
 button[icon][primary][aria-expanded=true],
 a[icon][default][aria-expanded=true],
 a[icon][primary][aria-expanded=true] {
-  --lift: 2px;
+  --lift: 1px;
   transition: none;
 }
 button[btn]:not([icon]):focus-visible {

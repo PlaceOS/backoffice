@@ -58,6 +58,7 @@
         "SETTINGS_LOAD_ERROR": "No se pudo cargar la configuración. Compruebe la conexión y vuelva a intentarlo.",
         "STARTUP_ERROR": "Backoffice no pudo iniciarse. Compruebe su conexión y vuelva a intentarlo.",
         "IMAGES": "Imágenes",
+        "NEW": "Nuevo",
         "NEW_ITEM": "Nuevo elemento",
         "ITEM_ADD": "Agregar {{ item }}",
         "ITEM_ADD_SELECTED": "Agregar seleccionados",

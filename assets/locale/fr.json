@@ -58,6 +58,7 @@
         "SETTINGS_LOAD_ERROR": "Impossible de charger les paramètres. Vérifiez la connexion et réessayez.",
         "STARTUP_ERROR": "Backoffice n'a pas pu démarrer. Vérifiez votre connexion et réessayez.",
         "IMAGES": "Images",
+        "NEW": "Nouveau",
         "NEW_ITEM": "Nouvel élément",
         "ITEM_ADD": "Ajouter {{ item }}",
         "ITEM_ADD_SELECTED": "Ajouter la sélection",

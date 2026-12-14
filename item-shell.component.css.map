@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["item-shell.component.ts"],
+  "sourcesContent": ["\n            item-sidebar button {\n                box-shadow: none;\n                transform: none;\n                color: var(--secondary);\n            }\n            item-sidebar button:hover {\n                background: var(--base-200);\n            }\n            :host-context(.theme-dark) item-sidebar button {\n                color: var(--base-content);\n            }\n        "],
+  "mappings": ";AACY,aAAA;AACI,cAAA;AACA,aAAA;AACA,SAAA,IAAA;AACJ;AACA,aAAA,MAAA;AACI,cAAA,IAAA;AACJ;AACA,cAAA,CAAA,YAAA,aAAA;AACI,SAAA,IAAA;AACJ;",
+  "names": []
+}
