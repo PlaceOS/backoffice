@@ -52,10 +52,10 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                 class="border-base-300 flex max-w-[calc(100vw-1rem)] flex-1 items-center rounded-lg border sm:max-w-lg sm:flex-auto"
             >
                 <icon class="ml-2 text-2xl">search</icon>
-                <p class="w-1/2 flex-1 p-2 text-left text-lg opacity-30">
+                <p class="w-1/2 flex-1 p-2 text-left text-lg opacity-70">
                     {{ 'COMMON.VIEW_TYPE' | translate: { name: title() } }}
                 </p>
-                <span class="keycap mr-2 text-xs" aria-hidden="true"
+                <span class="keycap mr-2 hidden text-xs sm:inline-flex" aria-hidden="true"
                     >Alt ⇧ K</span
                 >
             </button>
@@ -68,12 +68,9 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                 aria-hidden="true"
                 (click)="close()"
             ></div>
-            <!-- It stops above the add buttons of the shell (bottom 7.5rem), which
-                 stay usable: with no item open, they are the way to make the
-                 first item. On a short screen the panel gets smaller and scrolls,
-                 and the results keep their minimum height. -->
+            <!-- Leave room for the shell's creation toolbar below the picker. -->
             <div
-                class="animate-dialog-enter bg-base-100 border-base-300 absolute top-[calc(100%+0.5rem)] left-1/2 flex h-[calc(100dvh-12rem)] w-lg max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col space-y-2 overflow-y-auto rounded-sm border shadow-sm"
+                class="animate-dialog-enter bg-base-100 border-base-300 absolute top-[calc(100%+0.5rem)] left-1/2 flex h-[calc(100dvh-9.5rem)] w-lg max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col space-y-2 overflow-y-auto rounded-sm border shadow-sm"
             >
                     <div
                         class="border-base-300 relative flex items-center border-b"
@@ -180,7 +177,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                             </div>
                         } @else {
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-30"
+                                class="bg-base-200 p-2 text-center text-sm opacity-70"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
@@ -248,7 +245,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                         } @else if (!loading()) {
                             <!-- The search box shows a spinner while the list loads -->
                             <div
-                                class="flex flex-col items-center justify-center p-8 opacity-30"
+                                class="flex flex-col items-center justify-center p-8 opacity-70"
                             >
                                 <p>
                                     {{

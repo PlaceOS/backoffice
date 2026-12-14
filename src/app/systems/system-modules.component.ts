@@ -61,11 +61,24 @@ import { SystemStateService } from './system-state.service';
                 </section>
             }
             <h3
-                class="bg-base-200 mx-auto mb-2 w-[calc(100%-2rem)] rounded-sm p-4 text-lg font-medium"
+                class="bg-base-200 mx-auto mb-2 flex w-[calc(100%-2rem)] items-center justify-between gap-2 rounded-sm py-2 pr-2 pl-4 text-lg font-medium"
             >
                 {{ 'SYSTEMS.MODULE_LIST' | translate }}
+                <button
+                    icon
+                    default
+                    ripple
+                    class="shrink-0"
+                    [appTooltip]="
+                        'SYSTEMS.SORT_MODULES_BY_CLASS_TOOLTIP' | translate
+                    "
+                    appTooltipPosition="left"
+                    (click)="sortByType()"
+                >
+                    <icon class="text-2xl">sort</icon>
+                </button>
             </h3>
-            <section add-module class="flex w-full flex-wrap space-x-2 px-4">
+            <section add-module class="flex w-full flex-wrap gap-2 px-4">
                 <item-search-field
                     class="h-12 w-full grow sm:w-auto sm:flex-1"
                     label="module"
@@ -173,10 +186,11 @@ import { SystemStateService } from './system-state.service';
                                 key: 'name',
                                 name: 'SYSTEMS.MODULE_FIELD_NAME' | translate,
                                 content: name_template,
-                                size: 'minmax(14rem, 1fr)',
+                                size: '1fr',
                             },
                             {
                                 key: 'type',
+                                priority: 0,
                                 name: 'SYSTEMS.MODULE_FIELD_TYPE' | translate,
                                 content: type_template,
                                 size: '9.5rem',
@@ -198,6 +212,7 @@ import { SystemStateService } from './system-state.service';
                             },
                             {
                                 key: 'actions',
+                                priority: -1,
                                 sticky: 'end',
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
@@ -213,7 +228,6 @@ import { SystemStateService } from './system-state.service';
                         "
                     />
                 </div>
-                <div class="h-16 w-full"></div>
                 <ng-template #state_template let-row="row" let-index="index">
                     <!-- Colour alone does not show the state, so name it -->
                     @let status = moduleStatus(row);
@@ -245,12 +259,14 @@ import { SystemStateService } from './system-state.service';
                         class="flex max-w-full flex-col items-start overflow-hidden px-4 py-2 leading-snug"
                     >
                         <a
-                            class="max-w-full truncate font-medium underline"
+                            class="max-w-full font-medium wrap-anywhere underline"
                             [routerLink]="['/modules', row.id]"
                         >
                             {{ row.driver?.name || row.name }}
                         </a>
-                        <div class="flex max-w-full items-center gap-2">
+                        <div
+                            class="flex max-w-full flex-wrap items-center gap-1.5"
+                        >
                             <span class="truncate font-mono text-xs opacity-60">
                                 {{ binding_of()[row.id] }}
                             </span>
@@ -395,20 +411,6 @@ import { SystemStateService } from './system-state.service';
                         </button>
                     </div>
                 </ng-template>
-                <button
-                    fab
-                    icon
-                    primary
-                    ripple
-                    class="fixed right-4 bottom-4 z-50 h-12 w-12"
-                    [appTooltip]="
-                        'SYSTEMS.SORT_MODULES_BY_CLASS_TOOLTIP' | translate
-                    "
-                    appTooltipPosition="left"
-                    (click)="sortByType()"
-                >
-                    <icon class="text-2xl">sort</icon>
-                </button>
             </section>
         }
     `,

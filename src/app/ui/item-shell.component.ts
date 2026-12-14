@@ -1,14 +1,15 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     booleanAttribute,
     Component,
     computed,
-    DestroyRef,
     inject,
     input,
     signal,
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { PlaceDebugService } from '../common/debug.service';
+import { mediaQuery } from '../common/media-query';
 import { ActiveItemService } from '../common/item.service';
 import { TooltipDirective } from './controls/tooltip.directive';
 import { DebugOutputComponent } from './debug-output.component';
@@ -26,19 +27,6 @@ import { TranslatePipe } from './translate.pipe';
 /** Tailwind `lg` breakpoint, where the item list moves to the sidebar */
 const LARGE_SCREEN = '(min-width: 64rem)';
 
-/** Signal of whether a CSS media query matches. Call in an injection context. */
-function mediaQuery(query: string) {
-    // jsdom has no matchMedia
-    const media = window.matchMedia?.(query);
-    const matches = signal(!!media?.matches);
-    const update = () => matches.set(!!media?.matches);
-    media?.addEventListener('change', update);
-    inject(DestroyRef).onDestroy(() =>
-        media?.removeEventListener('change', update),
-    );
-    return matches.asReadonly();
-}
-
 /**
  * Page layout for an item feature: main menu, item list, details header,
  * tabs and the active tab. Projected content shows next to the add button.
@@ -52,20 +40,21 @@ function mediaQuery(query: string) {
             <sidebar-menu [(open)]="open_menu" class="sm:h-full" />
             <div class="flex h-full w-px flex-1 flex-col overflow-hidden">
                 <div class="flex h-px flex-1">
-                    <!-- Small screens show the list in item-selection, so do not load this -->
-                    @defer (when large_screen()) {
-                        <item-sidebar
-                            class="hidden lg:block"
-                            [route]="name()"
-                            [title]="i18n_key() + '.PLURAL' | translate"
-                            [filter_options]="filter_options()"
-                        />
-                    } @loading {
-                        <!-- Same size as the sidebar, so the page does not move when it loads -->
-                        <div
-                            class="border-base-200 bg-base-100 hidden h-full w-[24rem] max-w-[25vw] min-w-64 rounded-sm shadow-sm sm:border-r lg:block"
-                        ></div>
-                    }
+                    <div
+                        class="border-base-200 hidden h-full w-96 max-w-[25vw] min-w-64 flex-col border-r lg:flex"
+                    >
+                        @if (large_screen()) {
+                            <ng-container *ngTemplateOutlet="actions" />
+                        }
+                        @defer (when large_screen()) {
+                            <item-sidebar
+                                class="min-h-0 flex-1"
+                                [route]="name()"
+                                [title]="i18n_key() + '.PLURAL' | translate"
+                                [filter_options]="filter_options()"
+                            />
+                        }
+                    </div>
                     <main
                         id="main-content"
                         tabindex="-1"
@@ -125,37 +114,13 @@ function mediaQuery(query: string) {
                                 }
                             }
                         </div>
-                        <button
-                            icon
-                            primary
-                            class="absolute bottom-2 left-2 z-30 h-12 w-12 lg:-left-9"
-                            [appTooltip]="i18n_key() + '.NEW' | translate"
-                            [attr.aria-label]="i18n_key() + '.NEW' | translate"
-                            appTooltipPosition="right"
-                            ripple
-                            [disabled]="!canCreate()"
-                            (click)="newItem()"
-                        >
-                            <icon class="text-3xl">add</icon>
-                        </button>
-                        @if (bulk()) {
-                            <button
-                                icon
-                                primary
-                                class="absolute bottom-16 left-2 z-30 h-10 w-10 lg:-left-8"
-                                [appTooltip]="i18n_key() + '.BULK' | translate"
-                                [attr.aria-label]="
-                                    i18n_key() + '.BULK' | translate
-                                "
-                                appTooltipPosition="right"
-                                ripple
-                                [disabled]="!canCreate()"
-                                (click)="bulkAdd()"
+                        @if (!large_screen()) {
+                            <div
+                                class="bg-base-100 border-base-200 z-30 shrink-0 border-t"
                             >
-                                <icon class="text-2xl">playlist_add</icon>
-                            </button>
+                                <ng-container *ngTemplateOutlet="actions" />
+                            </div>
                         }
-                        <ng-content />
                     </main>
                 </div>
                 @if (debug() && debug_position() === 'below') {
@@ -166,8 +131,37 @@ function mediaQuery(query: string) {
                 <app-debug-output side class="h-full max-w-120" />
             }
         </div>
+        <ng-template #actions>
+            <div class="flex shrink-0 items-center gap-2 p-2">
+                <button
+                    btn
+                    ripple
+                    class="min-w-0 flex-1 gap-2"
+                    [disabled]="!canCreate()"
+                    (click)="newItem()"
+                >
+                    <icon class="text-xl">add</icon>
+                    {{ i18n_key() + '.NEW' | translate }}
+                </button>
+                @if (bulk()) {
+                    <button
+                        icon
+                        default
+                        ripple
+                        [appTooltip]="i18n_key() + '.BULK' | translate"
+                        [attr.aria-label]="i18n_key() + '.BULK' | translate"
+                        [disabled]="!canCreate()"
+                        (click)="bulkAdd()"
+                    >
+                        <icon>playlist_add</icon>
+                    </button>
+                }
+                <ng-content />
+            </div>
+        </ng-template>
     `,
     imports: [
+        NgTemplateOutlet,
         TooltipDirective,
         DebugOutputComponent,
         IconComponent,

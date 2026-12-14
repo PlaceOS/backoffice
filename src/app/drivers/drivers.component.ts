@@ -15,8 +15,7 @@ import { DriverStateService } from './driver-state.service';
             @if (updates_available()) {
                 <button
                     icon
-                    primary
-                    class="absolute bottom-16 left-1 z-30 h-10 w-10 lg:-left-8"
+                    default
                     [appTooltip]="'DRIVERS.UPDATE' | translate"
                     appTooltipPosition="right"
                     ripple

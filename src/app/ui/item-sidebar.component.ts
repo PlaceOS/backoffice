@@ -56,11 +56,11 @@ interface GroupTreeItem {
     template: `
         <!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <nav
-            class="border-base-200 bg-base-100 flex h-full w-[24rem] max-w-[25vw] min-w-64 flex-col space-y-2 overflow-hidden rounded-sm shadow-sm sm:border-r"
+            class="bg-base-100 flex h-full w-full flex-col space-y-2 overflow-hidden"
             [attr.aria-label]="title()"
             (click)="$event.stopPropagation()"
         >
-            <div class="flex items-center gap-1 px-1 pt-1">
+            <div class="flex items-center gap-1 px-2 pt-1">
                 <app-form-field class="no-subscript flex-1">
                     <icon prefix class="pointer-events-none text-2xl">
                         search
@@ -243,14 +243,14 @@ interface GroupTreeItem {
                                 </cdk-tree-node>
                             </cdk-tree>
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-30"
+                                class="bg-base-200 p-2 text-center text-sm opacity-70"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
                         </div>
                     } @else if (!group_hierarchy_loading()) {
                         <div
-                            class="flex flex-col items-center justify-center p-8 opacity-30"
+                            class="flex flex-col items-center justify-center p-8 opacity-70"
                         >
                             <p>
                                 {{
@@ -286,7 +286,7 @@ interface GroupTreeItem {
                             </div>
                         } @else {
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-30"
+                                class="bg-base-200 p-2 text-center text-sm opacity-70"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
@@ -307,7 +307,7 @@ interface GroupTreeItem {
                                     ? ('COMMON.UPDATE_AVAILABLE' | translate)
                                     : ''
                             "
-                            [class.bg-base-200]="idx % 2 === 1"
+                            [class.bg-base-200/50]="idx % 2 === 1"
                             class="border-base-100 hover:border-info relative m-1 flex h-16 w-92 max-w-[calc(100%-0.5rem)] flex-col justify-center rounded-sm border px-2 py-1"
                         >
                             <div class="flex min-w-0 items-center gap-2">
@@ -326,7 +326,7 @@ interface GroupTreeItem {
                                 @if (item.extra) {
                                     <div
                                         extra
-                                        class="mono border-base-300 mt-1 max-w-full truncate rounded-sm border p-1 text-[0.625rem] opacity-60"
+                                        class="mono mt-1 max-w-full truncate text-xs opacity-70"
                                     >
                                         {{ item.extra }}
                                     </div>
@@ -395,7 +395,7 @@ interface GroupTreeItem {
                 } @else if (!loading()) {
                     <!-- The search box shows a spinner while the list loads -->
                     <div
-                        class="flex flex-col items-center justify-center p-8 opacity-30"
+                        class="flex flex-col items-center justify-center p-8 opacity-70"
                     >
                         <p>
                             {{
@@ -414,9 +414,6 @@ interface GroupTreeItem {
         `
             :host {
                 height: 100%;
-            }
-            scroll-item:nth-child(2n) > a {
-                background-color: var(--base-200);
             }
             .active {
                 background-color: var(--secondary) !important;

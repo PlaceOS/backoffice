@@ -112,8 +112,11 @@ describe('ItemShellComponent on a phone', () => {
         /** Button of the shell with the icon `name` */
         const iconButton = (name: string) =>
             [
-                ...element.querySelectorAll<HTMLButtonElement>('main > button'),
-            ].find((button) => button.textContent.trim() === name);
+                ...element.querySelectorAll<HTMLButtonElement>('main button'),
+            ].find(
+                (button) =>
+                    button.querySelector('icon')?.textContent.trim() === name,
+            );
         const trigger = () =>
             element.querySelector<HTMLButtonElement>(
                 'item-selection button[aria-keyshortcuts]',

@@ -90,6 +90,7 @@ export interface TriggerInstanceState {
                         },
                         {
                             key: 'actions',
+                            priority: 0,
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
@@ -130,12 +131,14 @@ export interface TriggerInstanceState {
                         class="flex max-w-full flex-col items-start overflow-hidden px-4 py-2 leading-snug"
                     >
                         <a
-                            class="max-w-full truncate font-medium underline"
+                            class="max-w-full font-medium wrap-anywhere underline"
                             [routerLink]="['/triggers', row.trigger_id]"
                         >
                             {{ row.name }}
                         </a>
-                        <div class="font-mono text-xs opacity-60">
+                        <div
+                            class="max-w-full font-mono text-xs wrap-anywhere opacity-75"
+                        >
                             {{ row.trigger_id }}
                         </div>
                     </div>
