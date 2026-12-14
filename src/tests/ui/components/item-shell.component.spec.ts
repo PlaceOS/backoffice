@@ -36,6 +36,10 @@ function fakeService() {
         list: signal<unknown[]>([]),
         list_items: () => [],
         list_failed: signal(false),
+        failed_item_id: signal(''),
+        setItem: vi.fn(),
+        search_text: signal(''),
+        selected_filters: signal<string[]>([]),
         loading_list: signal(false),
         count: signal(0),
         include_deleted: signal(false),
@@ -187,6 +191,18 @@ describe('ItemShellComponent on a phone', () => {
         expect(search()).toBeNull();
         expect(isInert(details())).toBe(false);
         expect(document.activeElement).toBe(trigger());
+    });
+
+    it('exposes Retry on a failed record without covering it with the picker', async () => {
+        service.failed_item_id.set('sys-missing');
+        const { element, search } = await render();
+        expect(search()).toBeNull();
+        const alert = element.querySelector('[role="alert"]');
+        expect(alert.textContent).toContain('sys-missing');
+        const retry = alert.parentElement.querySelector('button');
+        expect(isInert(retry)).toBe(false);
+        retry.click();
+        expect(service.setItem).toHaveBeenCalledWith('sys-missing');
     });
 
     it('keeps the picker open with no item, as it is the page', async () => {

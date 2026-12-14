@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { PlaceDebugService } from '../common/debug.service';
-import { mediaQuery } from '../common/media-query';
 import { ActiveItemService } from '../common/item.service';
+import { mediaQuery } from '../common/media-query';
 import { TooltipDirective } from './controls/tooltip.directive';
 import { DebugOutputComponent } from './debug-output.component';
 import { IconComponent } from './icon.component';
@@ -84,6 +84,34 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                         >
                             @if (loading()) {
                                 <item-details-skeleton />
+                            } @else if (failed_item_id(); as id) {
+                                <div
+                                    class="m-auto max-w-full overflow-auto p-6 text-center"
+                                >
+                                    <p role="alert" class="mb-4 wrap-anywhere">
+                                        {{
+                                            'COMMON.ITEM_LOAD_ERROR'
+                                                | translate: { id }
+                                        }}
+                                    </p>
+                                    <div
+                                        class="flex flex-wrap justify-center gap-2"
+                                    >
+                                        <a
+                                            btn
+                                            class="clear"
+                                            [routerLink]="['/', name(), '-']"
+                                        >
+                                            {{
+                                                'COMMON.BACK_TO_LIST'
+                                                    | translate
+                                            }}
+                                        </a>
+                                        <button btn ripple (click)="retry(id)">
+                                            {{ 'COMMON.RETRY' | translate }}
+                                        </button>
+                                    </div>
+                                </div>
                             } @else if (display_item()?.id) {
                                 <!-- Tabs and menus load once an item shows. They fade in over the skeleton. -->
                                 @defer (on immediate) {
@@ -112,6 +140,12 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                                 } @placeholder {
                                     <item-details-skeleton />
                                 }
+                            } @else if (large_screen()) {
+                                <p class="m-auto p-6 text-center opacity-75">
+                                    {{
+                                        'COMMON.SELECT_FOR_DETAILS' | translate
+                                    }}
+                                </p>
                             }
                         </div>
                         @if (!large_screen()) {
@@ -196,6 +230,8 @@ export class ItemShellComponent {
     public readonly open_menu = signal(false);
     public readonly large_screen = mediaQuery(LARGE_SCREEN);
     public readonly scroll = signal(0);
+    public readonly failed_item_id = this._service.failed_item_id;
+    public readonly retry = (id: string) => this._service.setItem(id);
     public readonly loading = this._service.loading;
     public readonly display_item = computed(
         () => this.item() ?? (this._service.item() as unknown as DisplayItem),

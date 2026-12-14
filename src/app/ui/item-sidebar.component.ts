@@ -19,21 +19,15 @@ import {
     type Domain,
     type Group,
     groups as groups_v7,
-    type Module,
-    type Repository,
     type System,
     type Zone,
 } from '@placeos/ts-client';
-import { orThrowPage, PlaceDriverRole } from '@placeos/ts-client/compat';
+import { orThrowPage } from '@placeos/ts-client/compat';
 import { AdminDataService } from '../admin/admin-data.service';
 import { AdminDomainSelectComponent } from '../admin/admin-domain-select.component';
 import { AsyncHandler } from '../common/async-handler.class';
 import { refocusIfLost } from '../common/focus';
-import {
-    ActiveItemService,
-    tagQuery,
-    USER_DOMAIN_KEY,
-} from '../common/item.service';
+import { ActiveItemService, USER_DOMAIN_KEY } from '../common/item.service';
 import { reportLoadError } from '../common/load-error';
 import { FormFieldComponent } from './controls/form-field.component';
 import { OptionComponent } from './controls/option.component';
@@ -41,6 +35,7 @@ import { SelectComponent } from './controls/select.component';
 import { SpinnerComponent } from './controls/spinner.component';
 import { TooltipDirective } from './controls/tooltip.directive';
 import { IconComponent } from './icon.component';
+import { ItemListLabelComponent } from './item-list-label.component';
 import { SettingsToggleComponent } from './settings-toggle.component';
 import { SkipToContentComponent } from './skip-to-content.component';
 import { TranslatePipe } from './translate.pipe';
@@ -67,6 +62,7 @@ interface GroupTreeItem {
                     </icon>
                     <input
                         #search_input
+                        [attr.aria-label]="'COMMON.SEARCH_FOR' | translate: { name: title() }"
                         [(ngModel)]="search"
                         (ngModelChange)="updateSearch($event)"
                         [placeholder]="
@@ -89,8 +85,8 @@ interface GroupTreeItem {
                             default
                             ripple
                             class="h-12 w-12"
-                            [class.border-info]="selected_filters.length"
-                            [class.text-info]="selected_filters.length"
+                            [class.border-info]="selected_filters().length"
+                            [class.text-info]="selected_filters().length"
                             tabindex="-1"
                             aria-hidden="true"
                         >
@@ -103,7 +99,7 @@ interface GroupTreeItem {
                                 multiple
                                 [attr.aria-label]="'COMMON.FILTER' | translate"
                                 [(ngModel)]="selected_filters"
-                                (ngModelChange)="updateSearch(search)"
+                                (ngModelChange)="updateSearch(search())"
                             >
                                 @for (
                                     option of filter_options();
@@ -139,12 +135,17 @@ interface GroupTreeItem {
                     />
                 }
             }
-            <p class="w-full px-2 text-sm opacity-60">
+            <div class="flex w-full flex-wrap items-center justify-between gap-x-2 px-2 text-sm">
                 @let t = total();
-                {{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}
-            </p>
+                <span class="opacity-70">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
+                @if (search().trim() || selected_filters().length) {
+                    <button type="button" class="min-h-8 underline" (click)="clearSearch()">
+                        {{ 'COMMON.CLEAR_SEARCH' | translate }}
+                    </button>
+                }
+            </div>
             <div class="border-base-200 flex h-1/2 flex-1 flex-col border-t">
-                @if (route() === 'groups' && !search.trim()) {
+                @if (route() === 'groups' && !search().trim()) {
                     @if (group_tree_items().length) {
                         <div class="h-full overflow-auto">
                             <cdk-tree
@@ -305,33 +306,12 @@ interface GroupTreeItem {
                                 item.update_available &&
                                 item.commit !== item.update_info.commit
                                     ? ('COMMON.UPDATE_AVAILABLE' | translate)
-                                    : ''
+                                    : route() === 'zones' ? item.id : ''
                             "
                             [class.bg-base-200/50]="idx % 2 === 1"
                             class="border-base-100 hover:border-info relative m-1 flex h-16 w-92 max-w-[calc(100%-0.5rem)] flex-col justify-center rounded-sm border px-2 py-1"
                         >
-                            <div class="flex min-w-0 items-center gap-2">
-                                <p class="min-w-0 flex-1 truncate">
-                                    {{ item.name }}
-                                </p>
-                                @if (route() === 'users' && item.deleted) {
-                                    <span
-                                        class="bg-error text-error-content shrink-0 rounded-full px-2 py-0.5 text-xs"
-                                    >
-                                        {{ 'USERS.DELETED' | translate }}
-                                    </span>
-                                }
-                            </div>
-                            <div class="flex w-full">
-                                @if (item.extra) {
-                                    <div
-                                        extra
-                                        class="mono mt-1 max-w-full truncate text-xs opacity-70"
-                                    >
-                                        {{ item.extra }}
-                                    </div>
-                                }
-                            </div>
+                            <item-list-label [item]="item" [route]="route()" />
                             @if (
                                 item.update_available &&
                                 item.commit !== item.update_info.commit
@@ -342,11 +322,11 @@ interface GroupTreeItem {
                                     new_releases
                                 </icon>
                             }
-                            @if (item.zone_issues) {
+                            @if (zoneIssue(item)) {
                                 <div
                                     class="bg-warning text-warning-content absolute -top-1 -right-1 flex h-8 w-8 rotate-12 items-center justify-center rounded-full text-2xl"
                                     [appTooltip]="
-                                        (item.zone_issues === 'system'
+                                        (route() === 'systems'
                                             ? 'SYSTEMS.MISCONFIGURED'
                                             : 'ZONES.MISCONFIGURED'
                                         ) | translate
@@ -355,7 +335,7 @@ interface GroupTreeItem {
                                     <icon> brightness_alert </icon>
                                     <span class="sr-only">
                                         {{
-                                            (item.zone_issues === 'system'
+                                            (route() === 'systems'
                                                 ? 'SYSTEMS.MISCONFIGURED'
                                                 : 'ZONES.MISCONFIGURED'
                                             ) | translate
@@ -399,7 +379,7 @@ interface GroupTreeItem {
                     >
                         <p>
                             {{
-                                (search
+                                (search().trim() || selected_filters().length
                                     ? 'COMMON.SEARCH_EMPTY'
                                     : 'COMMON.LIST_EMPTY'
                                 ) | translate: { name: title() }
@@ -431,6 +411,7 @@ interface GroupTreeItem {
         SelectComponent,
         FormFieldComponent,
         CdkTreeModule,
+        ItemListLabelComponent,
         TranslatePipe,
         IconComponent,
         RouterModule,
@@ -495,20 +476,9 @@ export class ItemSidebarComponent
 
     public last_total = 0;
     public last_check = 0;
-    public search = '';
-    public selected_filters: string[] = [];
-    /** List of items for the active route */
-    public readonly items = computed(() =>
-        this._processItems(
-            this._service.type,
-            this._service.list() as ({
-                id?: string;
-                name?: string;
-                display_name?: string;
-                custom_name?: string;
-            } & Record<string, unknown>)[],
-        ),
-    );
+    public readonly search = this._service.search_text;
+    public readonly selected_filters = this._service.selected_filters;
+    public readonly items = this._service.list;
     /** Whether list of items for the active route are loading */
     public readonly loading = this._service.loading_list;
     /** Total number of items in the last request */
@@ -588,7 +558,13 @@ export class ItemSidebarComponent
 
     public updateSearch(str: string) {
         this._resetLoadMore();
-        this._service.setSearch(tagQuery(str, this.selected_filters));
+        this._service.setSearch(str);
+    }
+
+    public clearSearch() {
+        this.selected_filters.set([]);
+        this.updateSearch('');
+        this.focusInput();
     }
 
     public displayName(item: { display_name?: string; name?: string }) {
@@ -646,69 +622,22 @@ export class ItemSidebarComponent
         ); // 150ms debounce for smooth feel
     }
 
-    /** Add the display name and details of each item of the `type` section */
-    private _processItems(
-        type: string,
-        list: ({
-            id?: string;
-            name?: string;
-            display_name?: string;
-            custom_name?: string;
-        } & Record<string, unknown>)[],
-    ) {
-        // The list has the items of the active section, so `type` gives their type
-        for (const item of list) {
-            const fields = item as Record<string, unknown>;
-            if (type === 'modules') {
-                const mod = item as unknown as Module;
-                // The module list has the system name only
-                const name = mod.control_system?.name;
-                const detail =
-                    mod.role === PlaceDriverRole.Service
-                        ? mod.uri
-                        : mod.role === PlaceDriverRole.Logic
-                          ? name
-                              ? `${name} | ${mod.control_system_id} `
-                              : mod.control_system_id
-                          : mod.ip;
-                fields.display_name =
-                    mod.custom_name || mod.name || '<Unnamed>';
-                fields.extra = detail;
-            } else if (type === 'repositories') {
-                const repo = item as unknown as Repository;
-                fields.display_name = repo.name || '<Unnamed>';
-                fields.extra = repo.repo_type;
-            } else if (type === 'systems') {
-                const system = item as unknown as System;
-                fields.display_name =
-                    system.display_name || system.name || '<Unnamed>';
-                fields.zone_issues =
-                    (system.email || system.map_id) &&
-                    (system.zones?.length ?? 0) < 3
-                        ? 'system'
-                        : '';
-            } else if (type === 'zones') {
-                const zone = item as unknown as Zone;
-                const tags = zone.tags || [];
-                fields.display_name =
-                    zone.display_name || zone.name || '<Unnamed>';
-                fields.zone_issues =
-                    (tags.includes('level') ||
-                        tags.includes('building') ||
-                        tags.includes('region')) &&
-                    !zone.parent_id
-                        ? 'zone'
-                        : '';
-            } else {
-                fields.display_name =
-                    item.display_name ||
-                    item.custom_name ||
-                    item.name ||
-                    '<Unnamed>';
-                fields.extra = item.id;
-            }
+    public zoneIssue(item: System | Zone) {
+        if (this.route() === 'systems') {
+            const system = item as System;
+            return (
+                (system.email || system.map_id) &&
+                (system.zones?.length ?? 0) < 3
+            );
         }
-        return list;
+        if (this.route() !== 'zones') return false;
+        const zone = item as Zone;
+        return (
+            !zone.parent_id &&
+            zone.tags?.some((tag) =>
+                ['level', 'building', 'region'].includes(tag),
+            )
+        );
     }
 
     private async loadGroupHierarchy() {
