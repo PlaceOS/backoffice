@@ -17,7 +17,7 @@ export interface ViewResponseModalData {
             [heading]="title || ('COMMON.VIEW_RESPONSE' | translate)"
             [hide_confirm]="true"
         >
-            <div class="flex min-h-full flex-1 flex-col">
+            <div class="flex h-full flex-1 flex-col">
                 <settings-form-field
                     class="min-h-0 flex-1"
                     [ngModel]="content_string()"
