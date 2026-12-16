@@ -47,12 +47,17 @@ import { TranslatePipe } from '../ui/translate.pipe';
             }
             <section class="mb-4 flex space-x-2">
                 <div class="w-1/3 flex-1">
-                    <div class="record-fields">
+                    <dl
+                        class="record-fields"
+                        item-timestamps
+                        [created_at]="item()?.created_at"
+                        [updated_at]="item()?.updated_at"
+                    >
                         @if (item()?.parent_id) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'ZONES.PARENT_ID' | translate }}
-                            </div>
-                            <div>
+                            </dt>
+                            <dd>
                                 <a
                                     class="mono text-sm underline select-text"
                                     [routerLink]="[
@@ -69,65 +74,65 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                         ({{ item()?.parent_id }})
                                     }
                                 </a>
-                            </div>
+                            </dd>
                         }
                         @if (item()?.location) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'ZONES.LOCATION' | translate }}
-                            </div>
-                            <div class="select-text">
+                            </dt>
+                            <dd class="select-text">
                                 {{ item()?.location }}
-                            </div>
+                            </dd>
                         }
                         @if (item()?.code) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'ZONES.CODE' | translate }}
-                            </div>
-                            <div class="select-text">{{ item()?.code }}</div>
+                            </dt>
+                            <dd class="select-text">{{ item()?.code }}</dd>
                         }
                         @if (item()?.type) {
-                            <div class="record-label">
-                                {{ 'ZONES.TYPE' | translate }}&nbsp;
-                            </div>
-                            <div class="select-text">{{ item()?.type }}</div>
+                            <dt>{{ 'ZONES.TYPE' | translate }}&nbsp;</dt>
+                            <dd class="select-text">{{ item()?.type }}</dd>
                         }
                         @if (item()?.count) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'ZONES.COUNT' | translate }}
-                            </div>
-                            <div class="select-text">{{ item()?.count }}</div>
+                            </dt>
+                            <dd class="select-text">{{ item()?.count }}</dd>
                         }
                         @if (item()?.capacity) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'ZONES.CAPACITY' | translate }}
-                            </div>
-                            <div class="select-text">
+                            </dt>
+                            <dd class="select-text">
                                 {{ item()?.capacity }}
-                            </div>
+                            </dd>
                         }
                         @if (item()?.timezone) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'COMMON.TIMEZONE' | translate }}
-                            </div>
-                            <div class="mono text-sm select-text">
+                            </dt>
+                            <dd class="mono text-sm select-text">
                                 {{ item()?.timezone }}
-                            </div>
+                            </dd>
                         }
                         @if (item()?.map_id) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'ZONES.MAP_URL' | translate }}
-                            </div>
-                            <a
-                                class="truncate underline select-text"
-                                [href]="item()?.map_id"
-                                >{{ item()?.map_id }}</a
-                            >
+                            </dt>
+                            <dd>
+                                <a
+                                    class="underline select-text"
+                                    [href]="item()?.map_id"
+                                    >{{ item()?.map_id }}</a
+                                >
+                            </dd>
                         }
                         @if (item()?.tags) {
-                            <div class="record-label" for="tags">
+                            <dt>
                                 {{ 'ZONES.TAGS' | translate }}
-                            </div>
-                            <div class="-mx-1 flex flex-1 flex-wrap">
+                            </dt>
+                            <dd class="-mx-1 flex flex-1 flex-wrap">
                                 @for (tag of tag_list(); track tag) {
                                     <div
                                         tag
@@ -141,13 +146,9 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                         {{ 'ZONES.TAGS_EMPTY' | translate }}
                                     </span>
                                 }
-                            </div>
+                            </dd>
                         }
-                        <item-timestamps
-                            [created_at]="item()?.created_at"
-                            [updated_at]="item()?.updated_at"
-                        />
-                    </div>
+                    </dl>
                 </div>
                 @if (systems().length) {
                     <div class="w-1/3 flex-1">

@@ -1,5 +1,5 @@
 import { registerMockEndpoint } from '@placeos/ts-client/compat';
-import { API, createMockStore, now } from '../common.mock';
+import { API, createMockStore, mockResponse, now } from '../common.mock';
 
 interface MockMetadata {
     id: string;
@@ -35,11 +35,7 @@ function listFor(parent_id: string, name?: string) {
                 item.parent_id === parent_id && (!name || item.name === name),
         ),
     );
-    const hold = 'PLACEOS.mocks.hold_metadata';
-    if (!sessionStorage.getItem(hold)) return result;
-    return new Promise<typeof result>((resolve) => {
-        window.addEventListener(hold, () => resolve(result), { once: true });
-    });
+    return mockResponse('metadata', result);
 }
 
 /** Add or change a block. The old version goes to the history */

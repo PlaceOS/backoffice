@@ -84,7 +84,7 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                         </item-selection>
                         <!-- The open phone picker covers this, so Tab must not reach it -->
                         <div
-                            class="flex h-1/2 flex-1 flex-col"
+                            class="flex h-1/2 min-h-0 flex-1 flex-col overflow-auto"
                             [inert]="!large_screen() && picker.show_view()"
                         >
                             @if (loading()) {
@@ -137,7 +137,7 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                                     <div
                                         #el
                                         page-transition
-                                        class="animate-fade-in relative z-0 h-1/2 w-full flex-1 overflow-auto"
+                                        class="animate-fade-in relative z-0 h-1/2 min-h-48 w-full flex-1 overflow-auto"
                                         (scroll)="scroll.set(el.scrollTop)"
                                     >
                                         <router-outlet />

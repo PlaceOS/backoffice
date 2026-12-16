@@ -39,7 +39,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
 
 @Component({
     selector: 'item-selection',
-    host: { '(keydown.escape)': 'onEscape()' },
+    host: { '(keydown.escape)': 'onEscape($event)' },
     template: `
         <div
             class="border-base-300 flex w-full items-center justify-center border-b p-2"
@@ -151,7 +151,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                     }
                     <div class="flex w-full flex-wrap items-center justify-between gap-x-2 px-4 text-sm">
                         @let t = total();
-                        <span class="text-muted">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
+                        <span role="status" class="text-muted">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
                         @if (search().trim() || selected_filters().length) {
                             <button type="button" class="min-h-8 underline" (click)="clearSearch()">
                                 {{ 'COMMON.CLEAR_SEARCH' | translate }}
@@ -163,6 +163,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                             <!-- Each 64px row has 4px above and below it. -->
                             <virtual-scroll
                                 [item_size]="72"
+                                [list_size]="total() || -1"
                                 [items]="items()"
                                 [item_template]="item_display"
                                 (scrolled)="atBottom($event)"
@@ -192,6 +193,8 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                                 #item_display
                                 let-item="item"
                             >
+                                <!-- The item-list-label component renders the link content. -->
+                                <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
                                 <a
                                     [routerLink]="
                                         subroute()
@@ -204,13 +207,15 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                                             : ['/', route(), item.id]
                                     "
                                     routerLinkActive="active"
-                                    [appTooltip]="route() === 'zones' ? item.id : ''"
+                                    item-list-label
+                                    #label
+                                    [item]="item"
+                                    [route]="route()"
+                                    [appTooltip]="label.tooltip()"
                                     ariaCurrentWhenActive="page"
-                                    class="mx-2 my-[4px] flex h-[64px] flex-col justify-center rounded-md px-3 text-left focus-visible:-outline-offset-2"
+                                    class="mx-2 my-[4px] h-[64px] rounded-md px-3 text-left focus-visible:-outline-offset-2"
                                     (click)="close()"
-                                >
-                                    <item-list-label [item]="item" [route]="route()" />
-                                </a>
+                                ></a>
                             </ng-template>
                         } @else if (list_failed()) {
                             <div
@@ -401,7 +406,8 @@ export class ItemSelectionComponent
         viewChild<ElementRef<HTMLButtonElement>>('trigger');
 
     /** Escape in the open picker closes it */
-    public onEscape() {
+    public onEscape(event: Event) {
+        if (event instanceof KeyboardEvent && event.repeat) return;
         if (!this.show_view() || !this.dismissible()) return;
         this.closeAndFocus(this._trigger().nativeElement);
     }

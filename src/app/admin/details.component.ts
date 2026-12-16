@@ -43,11 +43,11 @@ import { TenancyStatusComponent } from './tenancy-status.component';
                 </button>
             }
         </div>
-        <section class="record-fields mb-4">
-            <div class="record-label" for="version">
+        <dl class="record-fields mb-4">
+            <dt>
                 {{ 'COMMON.VERSION' | translate }}
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
+            </dt>
+            <dd class="flex flex-wrap items-center gap-2">
                 <button
                     ripple
                     type="button"
@@ -73,11 +73,11 @@ import { TenancyStatusComponent } from './tenancy-status.component';
                         {{ backoffice_tag }}
                     </code>
                 </button>
-            </div>
-            <div class="record-label" for="hash">
+            </dd>
+            <dt>
                 {{ 'COMMON.GIT_COMMIT' | translate }}
-            </div>
-            <div>
+            </dt>
+            <dd>
                 <button
                     ripple
                     type="button"
@@ -88,11 +88,11 @@ import { TenancyStatusComponent } from './tenancy-status.component';
                 >
                     <code name="hash">{{ backoffice_hash }}</code>
                 </button>
-            </div>
-            <div class="record-label" for="build-time">
+            </dd>
+            <dt>
                 {{ 'ADMIN.BUILD' | translate }}
-            </div>
-            <div>
+            </dt>
+            <dd>
                 <button
                     ripple
                     type="button"
@@ -105,8 +105,8 @@ import { TenancyStatusComponent } from './tenancy-status.component';
                 >
                     {{ backoffice_build }}
                 </button>
-            </div>
-        </section>
+            </dd>
+        </dl>
         @if (tenancy_available()) {
             <div class="mb-3 flex flex-wrap items-center gap-2">
                 <h3 class="section-heading">
@@ -160,32 +160,32 @@ import { TenancyStatusComponent } from './tenancy-status.component';
                         <h3 class="mono text-muted mb-2 wrap-anywhere">
                             {{ api.service }}
                         </h3>
-                        <div class="record-fields">
-                            <div class="record-label">
+                        <dl class="record-fields">
+                            <dt>
                                 {{ 'COMMON.GIT_COMMIT' | translate }}
-                            </div>
-                            <div>
+                            </dt>
+                            <dd>
                                 <code>{{ api.commit | slice: 0 : 8 }}</code>
-                            </div>
-                            <div class="record-label">
+                            </dd>
+                            <dt>
                                 {{ 'COMMON.VERSION' | translate }}
-                            </div>
-                            <div>
+                            </dt>
+                            <dd>
                                 <code>{{ api.version }}</code>
-                            </div>
-                            <div class="record-label">
+                            </dd>
+                            <dt>
                                 {{ 'ADMIN.PLATFORM' | translate }}
-                            </div>
-                            <div>
+                            </dt>
+                            <dd>
                                 <code>{{ api.platform_version }}</code>
-                            </div>
-                            <div class="record-label">
+                            </dd>
+                            <dt>
                                 {{ 'ADMIN.BUILT_AT' | translate }}
-                            </div>
-                            <div class="text-sm">
+                            </dt>
+                            <dd class="text-sm">
                                 {{ api.build_time | dateTime }}
-                            </div>
-                        </div>
+                            </dd>
+                        </dl>
                     </div>
                 }
             } @else {

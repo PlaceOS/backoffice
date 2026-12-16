@@ -23,6 +23,7 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
+import { i18n } from '../common/locale.service';
 import { Subscribable } from '../common/signals';
 import { CustomTooltipComponent } from './custom-tooltip.component';
 import { IconComponent } from './icon.component';
@@ -132,6 +133,9 @@ export function splitMiddle(text: string): [string, string] {
 @Component({
     selector: 'simple-table',
     template: `
+        @if (can_reorder()) {
+            <span #move_status class="sr-only" role="status"></span>
+        }
         <div
             role="table"
             data-density="compact"
@@ -934,6 +938,8 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
 
     private readonly _el = inject<ElementRef<HTMLElement>>(ElementRef);
     private _hover_row = -1;
+    private readonly _move_status =
+        viewChild<ElementRef<HTMLElement>>('move_status');
     /** Keyboard move waiting for the parent to update the data */
     private _pending_move: { index: number; row: string } | null = null;
 
@@ -992,6 +998,14 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
             if (!move) return;
             this._pending_move = null;
             if (JSON.stringify(rows[move.index]) !== move.row) return;
+            // Keep each move independent of success toasts. Replace the text node
+            // so two moves to the same position both update the live region.
+            this._move_status()?.nativeElement.replaceChildren(
+                i18n('COMMON.ROW_MOVED', {
+                    position: move.index + 1,
+                    count: rows.length,
+                }),
+            );
             afterNextRender(
                 () => {
                     const active = document.activeElement;
@@ -1105,6 +1119,11 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
         ];
         const cut = parts.some((_) => _.scrollWidth > _.clientWidth);
         element.title = cut ? element.textContent.trim() : '';
+    }
+
+    /** A cancelled or failed confirmation leaves the data unchanged. */
+    public cancelMove() {
+        this._pending_move = null;
     }
 
     /** Move a row up or down with the keyboard, like a drag and drop */

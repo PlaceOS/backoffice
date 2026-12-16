@@ -1,15 +1,20 @@
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
+    afterNextRender,
     Component,
     DestroyRef,
+    effect,
     ElementRef,
     inject,
+    Injector,
     input,
     model,
     output,
+    viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, merge } from 'rxjs';
+import { refocusIfLost } from '../common/focus';
 import { i18n } from '../common/locale.service';
 import { openConfirmModal } from '../overlays/confirm-modal.component';
 import { fitDialogToViewport } from './controls/dialog';
@@ -32,33 +37,31 @@ const NAVIGATION_KEYS = new Set([
 
 @Component({
     selector: 'fullscreen-modal-shell,[fs-modal-shell]',
-    host: { class: 'block h-full w-full overflow-hidden' },
+    host: { class: 'relative block h-full w-full overflow-hidden' },
     template: `
-        <div
-            class="bg-surface relative flex h-full w-full flex-col overflow-auto"
-        >
+        <div class="bg-surface flex h-full w-full flex-col overflow-auto">
             <header
                 class="border-divider flex shrink-0 items-center justify-between gap-3 border-b"
             >
                 <h2 appDialogTitle>
                     {{ heading() }}
                 </h2>
-                @if (!loading()) {
-                    <button
-                        icon
-                        ripple
-                        [attr.aria-label]="'COMMON.CLOSE' | translate"
-                        (click)="close()"
-                    >
-                        <icon>close</icon>
-                    </button>
-                }
+                <button
+                    icon
+                    ripple
+                    [inert]="!!loading()"
+                    [attr.aria-label]="'COMMON.CLOSE' | translate"
+                    (click)="close()"
+                >
+                    <icon>close</icon>
+                </button>
             </header>
-            <main class="min-h-0 p-4 sm:p-6">
+            <main class="min-h-0 p-4 sm:p-6" [inert]="!!loading()">
                 <ng-content />
             </main>
-            @if (!loading() && !hide_confirm()) {
+            @if (!hide_confirm()) {
                 <footer
+                    [inert]="!!loading()"
                     class="border-divider flex shrink-0 flex-wrap items-center justify-end gap-3 border-t"
                 >
                     @if (validation()) {
@@ -77,6 +80,7 @@ const NAVIGATION_KEYS = new Set([
                         btn
                         ripple
                         class="shrink-0"
+                        #confirm
                         [disabled]="disable_confirm()"
                         [attr.aria-keyshortcuts]="
                             confirm_text() ? null : 'Alt+Shift+S'
@@ -100,19 +104,27 @@ const NAVIGATION_KEYS = new Set([
                     </button>
                 </footer>
             }
-            @if (loading()) {
-                <div
-                    class="bg-base-100/80 absolute inset-0 z-20 flex flex-col items-center justify-center space-y-2 p-12"
-                >
-                    <app-spinner [diameter]="32" />
-                    <p class="text-center">{{ loading() }}</p>
-                </div>
-            }
         </div>
+        <!-- Keep progress centered in the drawer when the form scrolls to Save. -->
+        @if (loading()) {
+            <div
+                #progress
+                role="status"
+                tabindex="0"
+                (keydown.tab)="$event.preventDefault()"
+                (keydown.shift.tab)="$event.preventDefault()"
+                class="bg-base-100/80 absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 p-2"
+            >
+                <app-spinner [diameter]="32" />
+                <p class="max-w-full overflow-auto text-center wrap-anywhere">
+                    {{ loading() }}
+                </p>
+            </div>
+        }
     `,
     styles: [
         `
-            :host > div {
+            :host {
                 container: editor / size;
             }
             header,
@@ -184,6 +196,7 @@ export class FullscreenModalShellComponent {
     private _dialog_ref = inject(DialogRef, { optional: true });
     private _dialog = inject(Dialog);
     private _confirming = false;
+    private readonly _progress = viewChild<ElementRef<HTMLElement>>('progress');
 
     /** Set once the user edits a field, so closing asks before it drops them */
     public touched = false;
@@ -215,10 +228,32 @@ export class FullscreenModalShellComponent {
     /** Disable the save button, e.g. until required choices are made */
     public readonly disable_confirm = input(false);
     public readonly save = output();
+    private readonly _confirm =
+        viewChild<ElementRef<HTMLButtonElement>>('confirm');
 
     constructor() {
-        // Capture phase, so handlers that stop an event still count as edits
         const host: HTMLElement = inject(ElementRef).nativeElement;
+        const injector = inject(Injector);
+        let previous: HTMLElement | null = null;
+        effect(() => {
+            if (this.loading()) {
+                if (previous) return;
+                const active = document.activeElement;
+                // WebKit can leave focus outside the button on a pointer click.
+                previous =
+                    active instanceof HTMLElement && host.contains(active)
+                        ? active
+                        : (this._confirm()?.nativeElement ?? null);
+                afterNextRender(() => this._progress()?.nativeElement.focus(), {
+                    injector,
+                });
+            } else if (previous) {
+                const target = previous;
+                previous = null;
+                refocusIfLost(injector, () => target);
+            }
+        });
+        // Capture phase, so handlers that stop an event still count as edits
         const mark = (event: Event) => {
             if (!this._isEdit(event)) return;
             this.touched = true;

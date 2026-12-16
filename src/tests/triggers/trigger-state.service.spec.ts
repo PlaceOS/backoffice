@@ -89,7 +89,7 @@ describe('trigger actions and instances', () => {
     });
 
     it('saves the new function order and keeps the mailers', async () => {
-        await service.reorderAction('function', 0, 2);
+        expect(await service.reorderAction('function', 0, 2)).toBe(true);
         expect(triggers.update).toHaveBeenCalledExactlyOnceWith({
             id: 'template-1',
             body: expect.objectContaining({
@@ -100,6 +100,15 @@ describe('trigger actions and instances', () => {
             }),
         });
         expect(mocks.replaceItem).toHaveBeenCalledExactlyOnceWith(saved);
+    });
+
+    it('returns the same cancellation result when the trigger update fails', async () => {
+        mocks.confirm.mockResolvedValueOnce({ reason: 'cancel' });
+        expect(await service.reorderAction('function', 2, 1)).toBe(false);
+        expect(triggers.update).not.toHaveBeenCalled();
+        vi.mocked(triggers.update).mockRejectedValueOnce(new Error('Offline'));
+        expect(await service.reorderAction('function', 2, 1)).toBe(false);
+        expect(mocks.replaceItem).not.toHaveBeenCalled();
     });
 
     it('removes only the selected mailer', async () => {

@@ -2,7 +2,7 @@
 @import 'tailwindcss/preflight.css';
 @import 'tailwindcss/utilities.css';
 
-/* PlaceOS/design-system 1478d49. Keep tokens and messages in sync with the reference. */
+/* PlaceOS/design-system 0767723. Keep tokens and messages in sync with the reference. */
 @import './design-system/tokens.css';
 @import './design-system/messages.css';
 
@@ -441,14 +441,42 @@ table:not([role='grid']) {
 /* Record details, admin pages and editors */
 .record-fields {
     display: grid;
-    grid-template-columns: min(36%, 9rem) minmax(0, 1fr);
-    gap: 12px 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     min-width: 0;
-    padding: 16px;
+    padding-inline: 16px;
     border: 1px solid var(--divider);
     border-radius: 8px;
     background: var(--surface);
+    font-size: var(--control-text);
     overflow-wrap: anywhere;
+
+    > dt,
+    > dd {
+        padding-block: 12px;
+    }
+    > dt:not(:first-of-type),
+    > dd:not(:first-of-type) {
+        border-top: 1px solid var(--divider);
+    }
+    > dt {
+        padding-inline-end: 12px;
+        color: var(--muted);
+    }
+    > dd {
+        min-width: 0;
+        font-weight: 500;
+        text-align: end;
+        justify-content: flex-end;
+    }
+    > dd.flex-col {
+        align-items: end;
+        justify-content: start;
+    }
+    > dd :is(button, code) {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
 .record-label {

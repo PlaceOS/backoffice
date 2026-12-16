@@ -27,32 +27,37 @@ import { DriverStateService } from './driver-state.service';
         <div class="p-4">
             <section class="mb-4 grid gap-3 xl:grid-cols-2">
                 <div class="min-w-0">
-                    <div class="record-fields">
+                    <dl
+                        class="record-fields"
+                        item-timestamps
+                        [created_at]="item().created_at"
+                        [updated_at]="item().updated_at"
+                    >
                         @if (item().default_uri) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'DRIVERS.DEFAULT_URI' | translate }}
-                            </div>
-                            <div class="overflow-hidden underline select-all">
+                            </dt>
+                            <dd class="underline select-all">
                                 <a
-                                    class="mono block w-full truncate text-sm"
+                                    class="mono block w-full text-sm"
                                     [href]="item().default_uri"
                                     target="_blank"
                                     >{{ item().default_uri }}</a
                                 >
-                            </div>
+                            </dd>
                         }
                         @if (item().default_port) {
-                            <div class="record-label">
+                            <dt>
                                 {{ 'DRIVERS.DEFAULT_PORT' | translate }}
-                            </div>
-                            <div class="mono text-sm select-text">
+                            </dt>
+                            <dd class="mono text-sm select-text">
                                 {{ item().default_port }}
-                            </div>
+                            </dd>
                         }
-                        <div class="record-label">
+                        <dt>
                             {{ 'REPOS.SINGULAR' | translate }}
-                        </div>
-                        <div>
+                        </dt>
+                        <dd>
                             <a
                                 [routerLink]="[
                                     '/repositories',
@@ -67,25 +72,21 @@ import { DriverStateService } from './driver-state.service';
                                         | async) || item().repository_id
                                 }}</a
                             >
-                        </div>
-                        <div class="record-label">
+                        </dd>
+                        <dt>
                             {{ 'DRIVERS.MODULE_NAME' | translate }}
-                        </div>
-                        <div class="mono truncate text-sm select-text">
+                        </dt>
+                        <dd class="mono text-sm select-text">
                             {{ item()?.module_name }}
-                        </div>
-                        <item-timestamps
-                            [created_at]="item().created_at"
-                            [updated_at]="item().updated_at"
-                        />
-                    </div>
+                        </dd>
+                    </dl>
                 </div>
                 <div class="min-w-0">
-                    <div class="record-fields">
-                        <div class="record-label">
+                    <dl class="record-fields">
+                        <dt>
                             {{ 'COMMON.GIT_COMMIT' | translate }}
-                        </div>
-                        <div class="flex items-center overflow-hidden">
+                        </dt>
+                        <dd class="flex items-center">
                             <button
                                 ripple
                                 type="button"
@@ -99,54 +100,54 @@ import { DriverStateService } from './driver-state.service';
                                 (click)="copyCommit()"
                             >
                                 <code
-                                    class="inline-block max-w-full truncate text-xs select-all"
+                                    class="inline-block max-w-full text-xs select-all"
                                 >
                                     {{ item().commit }}
                                 </code>
                             </button>
-                        </div>
-                        <div class="record-label">
+                        </dd>
+                        <dt>
                             {{ 'DRIVERS.FILENAME' | translate }}
-                        </div>
-                        <div class="flex items-center overflow-hidden">
+                        </dt>
+                        <dd class="flex items-center">
                             <div
-                                class="mono truncate text-sm select-text"
+                                class="mono text-sm select-text"
                                 [appTooltip]="item().file_name"
                             >
                                 {{ item().file_name }}
                             </div>
-                        </div>
-                        <div
-                            class="mx-auto mt-2 flex items-center justify-between space-x-2"
+                        </dd>
+                    </dl>
+                    <div
+                        class="mx-auto mt-2 flex items-center justify-between space-x-2"
+                    >
+                        <button
+                            icon
+                            default
+                            ripple
+                            [appTooltip]="'COMMON.UPDATE' | translate"
+                            (click)="updateDriver()"
                         >
-                            <button
-                                icon
-                                default
-                                ripple
-                                [appTooltip]="'COMMON.UPDATE' | translate"
-                                (click)="updateDriver()"
-                            >
-                                <icon>update</icon>
-                            </button>
-                            <button
-                                icon
-                                default
-                                ripple
-                                [appTooltip]="'DRIVERS.RECOMPILE' | translate"
-                                (click)="recompile()"
-                            >
-                                <icon>build</icon>
-                            </button>
-                            <button
-                                icon
-                                default
-                                ripple
-                                [appTooltip]="'DRIVERS.RELOAD' | translate"
-                                (click)="reload()"
-                            >
-                                <icon>refresh</icon>
-                            </button>
-                        </div>
+                            <icon>update</icon>
+                        </button>
+                        <button
+                            icon
+                            default
+                            ripple
+                            [appTooltip]="'DRIVERS.RECOMPILE' | translate"
+                            (click)="recompile()"
+                        >
+                            <icon>build</icon>
+                        </button>
+                        <button
+                            icon
+                            default
+                            ripple
+                            [appTooltip]="'DRIVERS.RELOAD' | translate"
+                            (click)="reload()"
+                        >
+                            <icon>refresh</icon>
+                        </button>
                     </div>
                 </div>
             </section>

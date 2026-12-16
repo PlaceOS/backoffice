@@ -16,22 +16,27 @@ import { maskUriCredentials } from './repositories.utilities';
         <div class="h-full w-full overflow-auto p-4">
             <section class="mb-4 grid gap-3 xl:grid-cols-2">
                 <div class="min-w-0">
-                    <div class="record-fields">
-                        <div class="record-label">
+                    <dl
+                        class="record-fields"
+                        item-timestamps
+                        [created_at]="item().created_at"
+                        [updated_at]="item().updated_at"
+                    >
+                        <dt>
                             {{ 'REPOS.FIELD_TYPE' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{
                                 (is_interface()
                                     ? 'REPOS.INTERFACE_REPO'
                                     : 'REPOS.DRIVER_REPO'
                                 ) | translate
                             }}
-                        </div>
-                        <div class="record-label">
+                        </dd>
+                        <dt>
                             {{ 'REPOS.FOLDER_NAME' | translate }}
-                        </div>
-                        <div
+                        </dt>
+                        <dd
                             class="select-all"
                             [class.underline]="item().repo_type === 'interface'"
                             [class.pointer-events-none]="
@@ -49,54 +54,50 @@ import { maskUriCredentials } from './repositories.utilities';
                                     </span>
                                 }
                             </a>
-                        </div>
-                        <div class="record-label">
+                        </dd>
+                        <dt>
                             {{ 'REPOS.ROOT_PATH' | translate }}
-                        </div>
-                        <div
+                        </dt>
+                        <dd
                             class="flex items-center font-mono text-sm select-text"
                         >
                             {{ item().root_path }}
                             @if (item().root_path === '') {
                                 <span class="text-muted">Not set</span>
                             }
-                        </div>
-                        <item-timestamps
-                            [created_at]="item().created_at"
-                            [updated_at]="item().updated_at"
-                        />
-                    </div>
+                        </dd>
+                    </dl>
                 </div>
                 <div class="min-w-0">
-                    <div class="record-fields">
-                        <div class="record-label">
+                    <dl class="record-fields">
+                        <dt>
                             {{ 'REPOS.URI' | translate }}
-                        </div>
-                        <div class="overflow-hidden underline select-all">
+                        </dt>
+                        <dd class="underline select-all">
                             <a
-                                class="block w-full truncate"
+                                class="block w-full"
                                 [href]="repo_uri()"
                                 target="_blank"
                                 >{{ repo_uri() || 'No URI set' }}</a
                             >
-                        </div>
-                        <div class="record-label">
+                        </dd>
+                        <dt>
                             {{ 'COMMON.GIT_BRANCH' | translate }}
-                        </div>
-                        <div class="flex items-center overflow-hidden">
+                        </dt>
+                        <dd class="flex items-center">
                             <code
-                                class="inline-block max-w-full truncate text-xs select-text"
+                                class="inline-block max-w-full text-xs select-text"
                                 [appTooltip]="item().branch"
                             >
                                 {{ item().branch }}
                             </code>
-                        </div>
-                        <div class="record-label">
+                        </dd>
+                        <dt>
                             {{ 'COMMON.GIT_COMMIT' | translate }}
-                        </div>
-                        <div class="flex items-center overflow-hidden">
+                        </dt>
+                        <dd class="flex items-center">
                             <code
-                                class="inline-block max-w-full truncate text-xs select-text"
+                                class="inline-block max-w-full text-xs select-text"
                                 [appTooltip]="
                                     commit() && commit() !== item().commit_hash
                                         ? commit()
@@ -114,43 +115,40 @@ import { maskUriCredentials } from './repositories.utilities';
                                     </span>
                                 }
                             </code>
-                        </div>
-                        @if (commit_error()) {
-                            <div
-                                class="border-error bg-error/10 text-error col-span-2 flex items-start space-x-2 rounded-sm border p-2 text-xs"
-                            >
-                                <icon class="text-lg">error</icon>
-                                <div class="min-w-0 flex-1">
-                                    <div class="mt-0.75 font-medium">
-                                        {{
-                                            'REPOS.COMMIT_LOAD_ERROR'
-                                                | translate
-                                        }}
-                                    </div>
-                                    <div
-                                        class="mt-2 font-mono text-[0.625rem] break-words select-text"
-                                    >
-                                        {{ commit_error() }}
-                                    </div>
+                        </dd>
+                    </dl>
+                    @if (commit_error()) {
+                        <div
+                            class="border-error bg-error/10 text-error mt-2 flex items-start space-x-2 rounded-sm border p-2 text-xs"
+                        >
+                            <icon class="text-lg">error</icon>
+                            <div class="min-w-0 flex-1">
+                                <div class="mt-0.75 font-medium">
+                                    {{ 'REPOS.COMMIT_LOAD_ERROR' | translate }}
+                                </div>
+                                <div
+                                    class="mt-2 font-mono text-[0.625rem] break-words select-text"
+                                >
+                                    {{ commit_error() }}
                                 </div>
                             </div>
-                        }
-                        @if (is_interface()) {
-                            <button
-                                btn
-                                ripple
-                                class="col-span-2 w-full"
-                                [disabled]="pulling()"
-                                (click)="pullLatestCommit()"
-                            >
-                                @if (!pulling()) {
-                                    {{ 'COMMON.GIT_PULL_LATEST' | translate }}
-                                } @else {
-                                    <app-spinner diameter="32" />
-                                }
-                            </button>
-                        }
-                    </div>
+                        </div>
+                    }
+                    @if (is_interface()) {
+                        <button
+                            btn
+                            ripple
+                            class="mt-2 w-full"
+                            [disabled]="pulling()"
+                            (click)="pullLatestCommit()"
+                        >
+                            @if (!pulling()) {
+                                {{ 'COMMON.GIT_PULL_LATEST' | translate }}
+                            } @else {
+                                <app-spinner diameter="32" />
+                            }
+                        </button>
+                    }
                 </div>
             </section>
             @if (item()?.description) {

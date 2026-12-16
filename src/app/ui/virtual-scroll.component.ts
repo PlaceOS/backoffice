@@ -23,23 +23,31 @@ import {
                 class="w-full"
                 [style.height]="scroll_area() + 'px'"
             ></div>
-            @for (
-                item of items() | slice: offset_start() : offset_end();
-                track $index + offset_start();
-                let i = $index
-            ) {
-                <div
-                    class="absolute w-full"
-                    [style.top]="(offset_start() + i) * item_size() + 'px'"
-                >
-                    <ng-container
-                        *ngTemplateOutlet="
-                            item_template();
-                            context: { item, index: offset_start() + i }
+            @let size = list_size();
+            <div [attr.role]="size ? 'list' : null">
+                @for (
+                    item of items() | slice: offset_start() : offset_end();
+                    track $index + offset_start();
+                    let i = $index
+                ) {
+                    <div
+                        [attr.role]="size ? 'listitem' : null"
+                        [attr.aria-setsize]="size"
+                        [attr.aria-posinset]="
+                            size ? offset_start() + i + 1 : null
                         "
-                    />
-                </div>
-            }
+                        class="absolute w-full"
+                        [style.top]="(offset_start() + i) * item_size() + 'px'"
+                    >
+                        <ng-container
+                            *ngTemplateOutlet="
+                                item_template();
+                                context: { item, index: offset_start() + i }
+                            "
+                        />
+                    </div>
+                }
+            </div>
             <ng-content />
         </div>
     `,
@@ -56,6 +64,8 @@ import {
 })
 export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
     public readonly items = input<unknown[]>([]);
+    /** Omit for non-list content such as terminal lines. Use -1 for an unknown total. */
+    public readonly list_size = input<number>();
     public readonly item_size = input(0);
     public readonly item_template = input<TemplateRef<unknown>>(null);
     public readonly buffer = input(2);

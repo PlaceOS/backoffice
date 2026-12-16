@@ -62,11 +62,14 @@ export async function seedMockData(
 }
 
 /**
- * Hold mock metadata until release without changing the clock for the rest
+ * Hold a mock response until release without changing the clock for the rest
  * of the app. Call this before the page loads.
  */
-export async function holdMetadata(page: Page): Promise<() => Promise<void>> {
-    const hold = 'PLACEOS.mocks.hold_metadata';
+export async function holdResponse(
+    page: Page,
+    name: 'metadata' | 'update',
+): Promise<() => Promise<void>> {
+    const hold = 'PLACEOS.mocks.hold_' + name;
     await page.addInitScript(
         (key) => sessionStorage.setItem(key, 'true'),
         hold,
@@ -77,3 +80,5 @@ export async function holdMetadata(page: Page): Promise<() => Promise<void>> {
             window.dispatchEvent(new Event(key));
         }, hold);
 }
+
+export const holdMetadata = (page: Page) => holdResponse(page, 'metadata');

@@ -17,11 +17,11 @@ import { TranslatePipe } from '../ui/translate.pipe';
     imports: [IconComponent, TranslatePipe],
     template: `
         @if (available()) {
-            <section data-testid="tenancy-status" class="record-fields">
-                <div class="record-label">
+            <dl data-testid="tenancy-status" class="record-fields">
+                <dt>
                     {{ 'TENANCY.ENFORCEMENT' | translate }}
-                </div>
-                <div class="flex items-center gap-2 text-sm">
+                </dt>
+                <dd class="flex items-center gap-2 text-sm">
                     <icon
                         [class.text-success]="enforced()"
                         [class.text-warning]="!enforced()"
@@ -33,39 +33,36 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             : 'TENANCY.NOT_ENFORCED'
                         ) | translate
                     }}</span>
-                </div>
-                <div class="record-label">
+                </dd>
+                <dt>
                     {{ 'TENANCY.REACH' | translate }}
-                </div>
-                <div class="text-sm">{{ reach_key() | translate }}</div>
-                <div class="record-label">
+                </dt>
+                <dd class="text-sm">{{ reach_key() | translate }}</dd>
+                <dt>
                     {{ 'TENANCY.HOME_ORGANISATION' | translate }}
-                </div>
-                <div class="text-sm">
+                </dt>
+                <dd class="text-sm">
                     {{ home()?.name || ('TENANCY.NONE' | translate) }}
-                </div>
+                </dd>
                 @if (partner(); as partner) {
-                    <div class="record-label">
+                    <dt>
                         {{ 'TENANCY.PARTNER' | translate }}
-                    </div>
-                    <div class="text-sm">{{ partner.name }}</div>
+                    </dt>
+                    <dd class="text-sm">{{ partner.name }}</dd>
                 }
-                <div class="record-label">
+                <dt>
                     {{ 'TENANCY.SELECTED_ORGANISATION' | translate }}
-                </div>
-                <div class="text-sm">
+                </dt>
+                <dd class="text-sm">
                     {{ selected()?.name || ('ORGANISATIONS.ALL' | translate) }}
+                </dd>
+            </dl>
+            @if (selection_required()) {
+                <div class="mt-2 flex items-center gap-2 text-sm">
+                    <icon class="text-warning">warning</icon>
+                    {{ 'ORGANISATIONS.SELECTION_REQUIRED_DETAILS' | translate }}
                 </div>
-                @if (selection_required()) {
-                    <div class="flex items-center gap-2 text-sm sm:col-span-2">
-                        <icon class="text-warning">warning</icon>
-                        {{
-                            'ORGANISATIONS.SELECTION_REQUIRED_DETAILS'
-                                | translate
-                        }}
-                    </div>
-                }
-            </section>
+            }
         }
     `,
 })

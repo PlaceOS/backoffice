@@ -26,12 +26,12 @@ import { TriggerStateService } from './trigger-state.service';
     template: `
         <div class="h-full w-full overflow-auto p-4">
             <section class="mb-4 flex space-x-2">
-                <div class="record-fields flex-1">
-                    <item-timestamps
-                        [created_at]="item.created_at"
-                        [updated_at]="item.updated_at"
-                    />
-                </div>
+                <dl
+                    class="record-fields flex-1"
+                    item-timestamps
+                    [created_at]="item.created_at"
+                    [updated_at]="item.updated_at"
+                ></dl>
             </section>
             @if (item?.description) {
                 <hr class="text-base-300 my-4" />
@@ -192,6 +192,7 @@ import { TriggerStateService } from './trigger-state.service';
             <section>
                 <simple-table
                     class="mb-4 block w-full min-w-lg text-sm"
+                    #function_table
                     [data]="functions()"
                     [columns]="[
                         {
@@ -209,11 +210,12 @@ import { TriggerStateService } from './trigger-state.service';
                         },
                     ]"
                     [can_reorder]="true"
-                    (ondrop)="confirmReorder('function', $event)"
+                    (ondrop)="confirmReorder('function', $event, function_table)"
                     [empty_message]="'TRIGGERS.ACTION_FN_EMPTY' | translate"
                 />
                 <simple-table
                     class="mb-4 block w-full min-w-lg text-sm"
+                    #mailer_table
                     [data]="mailers()"
                     [columns]="[
                         {
@@ -231,7 +233,7 @@ import { TriggerStateService } from './trigger-state.service';
                         },
                     ]"
                     [can_reorder]="true"
-                    (ondrop)="confirmReorder('mailer', $event)"
+                    (ondrop)="confirmReorder('mailer', $event, mailer_table)"
                     [empty_message]="'TRIGGERS.ACTION_EMAIL_EMPTY' | translate"
                 />
                 <ng-template #function_call_template let-row="row">
@@ -354,16 +356,13 @@ export class TriggerAboutComponent {
         a: TriggerActionsFunction | TriggerActionsEmail,
     ) => this._service.removeAction(a);
 
-    /**
-     * Open confirmation modal for re-ordering action for active trigger
-     * @param type Type of action to reorder
-     * @param event Drop event details
-     */
-    public confirmReorder(
+    public async confirmReorder<T>(
         type: 'function' | 'mailer',
         [previous, current]: [number, number],
-    ): void {
+        table: SimpleTableComponent<T>,
+    ) {
         if (previous === current) return;
-        this._service.reorderAction(type, previous, current);
+        const saved = await this._service.reorderAction(type, previous, current);
+        if (!saved) table.cancelMove();
     }
 }

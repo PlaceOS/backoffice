@@ -78,7 +78,7 @@ function browserOnline() {
 @Component({
     selector: 'placeos-root',
     template: `
-        <div class="flex h-full w-full flex-col overflow-hidden">
+        <div class="flex h-full w-full flex-col overflow-x-hidden overflow-y-auto">
             @if (!loading()) {
                 <!--
                     Deferred blocks show optional UI. Empty @error blocks hide it
@@ -128,7 +128,8 @@ function browserOnline() {
                         </button>
                     }
                 </div>
-                <div class="relative h-1/2 w-full flex-1">
+                <!-- Leave space for the picker, active record and actions when notices stack. -->
+                <div class="relative h-1/2 min-h-48 w-full flex-1">
                     <router-outlet />
                 </div>
                 @defer (on idle) {

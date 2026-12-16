@@ -54,43 +54,48 @@ import { TranslatePipe } from '../ui/translate.pipe';
             </div>
         </section>
         <section class="mb-4 flex space-x-2 px-4">
-            <div class="record-fields flex-1">
-                <div class="record-label">
+            <!-- The API sends no update time for a user. -->
+            <dl
+                class="record-fields flex-1"
+                item-timestamps
+                [created_at]="item.created_at"
+            >
+                <dt>
                     {{ 'COMMON.FIELD_EMAIL' | translate }}
-                </div>
-                <div>
+                </dt>
+                <dd>
                     <a
-                        class="mono truncate text-sm underline select-text"
+                        class="mono text-sm underline select-text"
                         [href]="'mailto:' + item?.email"
                     >
                         {{ item?.email }}
                     </a>
-                </div>
+                </dd>
                 @if (item?.department) {
-                    <div class="record-label">
+                    <dt>
                         {{ 'USERS.FIELD_DEPARTMENT' | translate }}
-                    </div>
-                    <div class="select-text">{{ item?.department }}</div>
+                    </dt>
+                    <dd class="select-text">{{ item?.department }}</dd>
                 }
                 @let domain_value = domain();
                 @if (domain_value) {
-                    <div class="record-label">
+                    <dt>
                         {{ 'USERS.AUTHORITY_ID' | translate }}
-                    </div>
-                    <div class="mono text-sm">
+                    </dt>
+                    <dd class="mono text-sm">
                         <a
                             [routerLink]="['/domains', item?.authority_id]"
                             class="underline select-text"
                         >
                             {{ domain_value.name }} ({{ domain_value.domain }})
                         </a>
-                    </div>
+                    </dd>
                 }
-                <div class="record-label" for="groups">
+                <dt>
                     {{ 'USERS.FIELD_GROUPS' | translate }}
-                </div>
+                </dt>
                 @if (item.groups?.length) {
-                    <div class="-mx-1 flex flex-wrap">
+                    <dd class="-mx-1 flex flex-wrap">
                         @for (group of item.groups; track group) {
                             <button
                                 ripple
@@ -101,15 +106,13 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                 {{ group }}
                             </button>
                         }
-                    </div>
+                    </dd>
                 } @else {
-                    <div class="text-muted">
+                    <dd class="text-muted">
                         {{ 'USERS.NO_GROUPS' | translate }}
-                    </div>
+                    </dd>
                 }
-                <!-- The API sends no update time for a user -->
-                <item-timestamps [created_at]="item.created_at" />
-            </div>
+            </dl>
         </section>
     `,
     styles: [

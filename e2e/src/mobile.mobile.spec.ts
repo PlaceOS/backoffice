@@ -114,6 +114,32 @@ test.describe('Mobile', () => {
             await expect(systems.pickerInput).toBeHidden();
         });
 
+        test('Escape dismisses a row tooltip before the picker', async ({
+            page,
+            browserName,
+        }) => {
+            const zones = new MobilePage(page, 'zones');
+            await zones.gotoItem('bld-01');
+            await zones.openPicker();
+            await expect(zones.pickerInput).toBeFocused();
+            const first = page
+                .locator('item-selection virtual-scroll a')
+                .first();
+            const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+            await page.locator('item-selection app-select').press(tab);
+            await expect(first).toBeFocused();
+            const tooltip = page.locator('app-tooltip-panel');
+            await expect(tooltip).toBeVisible();
+            await page.keyboard.down('Escape');
+            await expect(tooltip).toBeHidden();
+            // Holding the key must not dismiss the picker as well.
+            await page.keyboard.down('Escape');
+            await page.keyboard.up('Escape');
+            await expect(first).toBeFocused();
+            await page.keyboard.press('Escape');
+            await expect(zones.pickerInput).toBeHidden();
+        });
+
         test('the picker opens again after a pick', async () => {
             await systems.goto();
             await systems.pick(ACTIVITY_SPACE, ACTIVITY_SPACE_TITLE);

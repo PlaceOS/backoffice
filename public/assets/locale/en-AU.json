@@ -55,6 +55,8 @@
         "SKIP_TO_CONTENT": "Skip to main content",
         "LOADING": "Loading",
         "MOVE_ROW": "Move row",
+        "ROW_MOVED": "Row moved to position {{ position }} of {{ count }}.",
+        "NO_SEARCH_RESULTS": "No matching results",
         "EMPTY": "Empty",
         "SHOW_DETAILS": "Show details",
         "HIDE_DETAILS": "Hide details",

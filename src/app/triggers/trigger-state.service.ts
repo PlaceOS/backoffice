@@ -141,7 +141,7 @@ export class TriggerStateService {
         type: 'function' | 'mailer',
         fst: number,
         snd: number,
-    ): Promise<void> {
+    ): Promise<boolean> {
         const details = await openConfirmModal(
             {
                 title: i18n('TRIGGERS.REORDER_CONFIRM_TITLE', { type }),
@@ -150,7 +150,7 @@ export class TriggerStateService {
             },
             this._dialog,
         );
-        if (details.reason !== 'done') return;
+        if (details.reason !== 'done') return false;
         const actions: TriggerActionLists = triggerActions(this.active_item);
         if (type === 'function') {
             moveItemInArray(actions.functions, fst, snd);
@@ -163,14 +163,16 @@ export class TriggerStateService {
             .catch((_) => _);
         details.close();
         if (!resp?.id) {
-            return notifyError(
+            notifyError(
                 i18n('TRIGGERS.REORDER_CONFIRM_ERROR', {
                     error: describeError(resp),
                 }),
             );
+            return false;
         }
         this._service.replaceItem(resp as unknown as Identity);
         notifySuccess(i18n('TRIGGERS.REORDER_CONFIRM_SUCCESS'));
+        return true;
     }
 
     public async removeCondition(

@@ -27,30 +27,35 @@ import { ModuleStateService } from './module-state.service';
     template: `
         <div class="p-4">
             <section class="flex flex-col gap-2">
-                <div class="record-fields flex-1">
+                <dl
+                    class="record-fields flex-1"
+                    item-timestamps
+                    [created_at]="item.created_at"
+                    [updated_at]="item.updated_at"
+                >
                     @if (item.notes) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'MODULES.NOTES' | translate }}
-                        </div>
-                        <div class="select-text">{{ item.notes }}</div>
+                        </dt>
+                        <dd class="select-text">{{ item.notes }}</dd>
                     }
                     @if (item.ip) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'MODULES.IP_ADDRESS' | translate }}
-                        </div>
-                        <div class="mono select-text">{{ item.ip }}</div>
+                        </dt>
+                        <dd class="mono select-text">{{ item.ip }}</dd>
                     }
                     @if (item.port > 1) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'MODULES.PORT_NUMBER' | translate }}
-                        </div>
-                        <div class="mono select-text">{{ item.port }}</div>
+                        </dt>
+                        <dd class="mono select-text">{{ item.port }}</dd>
                     }
                     @if (item.tls || item.udp) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'MODULES.PROTOCOL' | translate }}
-                        </div>
-                        <div class="flex items-center">
+                        </dt>
+                        <dd class="flex items-center">
                             @if (item.tls) {
                                 <code tag="success" class="select-text">
                                     TLS
@@ -61,49 +66,53 @@ import { ModuleStateService } from './module-state.service';
                                     UDP
                                 </code>
                             }
-                        </div>
+                        </dd>
                     }
                     @let driver_value = driver();
                     @if (driver_value) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'DRIVERS.SINGULAR' | translate }}
-                        </div>
-                        <a
-                            class="truncate underline select-text"
-                            [routerLink]="['/drivers', item.driver_id]"
-                        >
-                            {{
-                                driver_value.name ||
-                                    '&lt;' +
-                                        ('COMMON.BLANK_NAME' | translate) +
-                                        '&gt;'
-                            }}
-                        </a>
+                        </dt>
+                        <dd>
+                            <a
+                                class="underline select-text"
+                                [routerLink]="['/drivers', item.driver_id]"
+                            >
+                                {{
+                                    driver_value.name ||
+                                        '&lt;' +
+                                            ('COMMON.BLANK_NAME' | translate) +
+                                            '&gt;'
+                                }}
+                            </a>
+                        </dd>
                     }
                     @let system_value = system();
                     @if (system_value) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.SINGULAR' | translate }}
-                        </div>
-                        <a
-                            class="truncate underline select-text"
-                            [routerLink]="[
-                                '/systems',
-                                system_value.id,
-                                'modules',
-                            ]"
-                        >
-                            {{ system_value.name }}
-                        </a>
+                        </dt>
+                        <dd>
+                            <a
+                                class="underline select-text"
+                                [routerLink]="[
+                                    '/systems',
+                                    system_value.id,
+                                    'modules',
+                                ]"
+                            >
+                                {{ system_value.name }}
+                            </a>
+                        </dd>
                     }
                     @let edge_value = edge();
                     @if (edge_value) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'COMMON.EDGE' | translate }}
-                        </div>
-                        <div class="flex items-center">
+                        </dt>
+                        <dd class="flex items-center">
                             <a
-                                class="truncate underline select-text"
+                                class="underline select-text"
                                 [routerLink]="['/admin', 'edge', edge_value.id]"
                             >
                                 {{ edge_value.name }}
@@ -133,7 +142,7 @@ import { ModuleStateService } from './module-state.service';
                                     >
                                 </button>
                             }
-                        </div>
+                        </dd>
                         <ng-template #edge_desc_template>
                             <div
                                 class="border-base-200 bg-base-100 pointer-events-none max-w-[24rem] rounded-sm border p-2 shadow-sm"
@@ -145,21 +154,17 @@ import { ModuleStateService } from './module-state.service';
                             </div>
                         </ng-template>
                     }
-                    <item-timestamps
-                        [created_at]="item.created_at"
-                        [updated_at]="item.updated_at"
-                    />
-                    @if (item.has_runtime_error && hasSupportRole()) {
-                        <button
-                            btn
-                            ripple
-                            class="col-span-2 flex w-full items-center"
-                            (click)="viewErrors()"
-                        >
-                            {{ 'MODULES.RUNTIME_ERRORS_VIEW' | translate }}
-                        </button>
-                    }
-                </div>
+                </dl>
+                @if (item.has_runtime_error && hasSupportRole()) {
+                    <button
+                        btn
+                        ripple
+                        class="mt-2 flex w-full items-center"
+                        (click)="viewErrors()"
+                    >
+                        {{ 'MODULES.RUNTIME_ERRORS_VIEW' | translate }}
+                    </button>
+                }
                 <div
                     class="border-divider flex items-center gap-2 rounded-lg border px-4 py-3"
                 >

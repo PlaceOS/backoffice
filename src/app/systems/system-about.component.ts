@@ -22,64 +22,71 @@ import { SystemStateService } from './system-state.service';
     template: `
         <div class="p-4">
             <section class="flex flex-col gap-2">
-                <div class="record-fields">
+                <dl
+                    class="record-fields"
+                    item-timestamps
+                    [created_at]="item().created_at"
+                    [updated_at]="item().updated_at"
+                >
                     @if (item()?.support_url) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.SUPPORT_URL' | translate }}
-                        </div>
-                        <a
-                            class="truncate underline select-all"
-                            [href]="item()?.support_url"
-                            target="_blank"
-                        >
-                            {{ item()?.support_url }}
-                        </a>
+                        </dt>
+                        <dd>
+                            <a
+                                class="underline select-all"
+                                [href]="item()?.support_url"
+                                target="_blank"
+                            >
+                                {{ item()?.support_url }}
+                            </a>
+                        </dd>
                     }
                     @if (item()?.email) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.BOOKABLE' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{
                                 (item()?.bookable
                                     ? 'COMMON.TRUE'
                                     : 'COMMON.FALSE'
                                 ) | translate
                             }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.signage) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.SIGNAGE' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{ 'COMMON.TRUE' | translate }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.public !== undefined) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.PUBLIC' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{
                                 (item()?.public
                                     ? 'COMMON.TRUE'
                                     : 'COMMON.FALSE'
                                 ) | translate
                             }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.code) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.CODE' | translate }}
-                        </div>
-                        <div class="select-text">{{ item()?.code }}</div>
+                        </dt>
+                        <dd class="select-text">{{ item()?.code }}</dd>
                     }
                     @if (item()?.security_groups?.length) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.SECURITY_GROUPS' | translate }}
-                        </div>
-                        <div class="flex flex-wrap gap-1">
+                        </dt>
+                        <dd class="flex flex-wrap gap-1">
                             @for (
                                 group of item()?.security_groups;
                                 track group
@@ -88,52 +95,50 @@ import { SystemStateService } from './system-state.service';
                                     {{ group }}
                                 </span>
                             }
-                        </div>
+                        </dd>
                     }
                     @if (item()?.email) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.EMAIL' | translate }}
-                        </div>
-                        <a
-                            class="truncate underline select-all"
-                            [href]="'mailto:' + item()?.email"
-                            target="_blank"
-                            >{{ item()?.email }}</a
-                        >
+                        </dt>
+                        <dd>
+                            <a
+                                class="underline select-all"
+                                [href]="'mailto:' + item()?.email"
+                                target="_blank"
+                                >{{ item()?.email }}</a
+                            >
+                        </dd>
                     }
                     @if (item()?.capacity) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.CAPACITY' | translate }}
-                        </div>
-                        <div class="select-text">{{ item()?.capacity }}</div>
+                        </dt>
+                        <dd class="select-text">{{ item()?.capacity }}</dd>
                     }
                     @if (item()?.map_id) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.MAP_ID' | translate }}
-                        </div>
-                        <div class="value mono select-text">
+                        </dt>
+                        <dd class="value mono select-text">
                             {{ item()?.map_id }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.installed_ui_devices) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'SYSTEMS.PANEL_COUNT' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{ item()?.installed_ui_devices }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.timezone) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'COMMON.TIMEZONE' | translate }}
-                        </div>
-                        <div class="select-text">{{ item()?.timezone }}</div>
+                        </dt>
+                        <dd class="select-text">{{ item()?.timezone }}</dd>
                     }
-                    <item-timestamps
-                        [created_at]="item().created_at"
-                        [updated_at]="item().updated_at"
-                    />
-                </div>
+                </dl>
                 <div
                     class="border-divider flex items-center gap-2 rounded-lg border px-4 py-3"
                 >

@@ -4,31 +4,29 @@ import { TooltipDirective } from './controls/tooltip.directive';
 import { DateFromPipe } from './pipes/date-from.pipe';
 import { TranslatePipe } from './translate.pipe';
 
-/**
- * Created and updated rows for an item details grid. Each row is a label cell
- * and a value cell, so the host takes no space in the grid.
- */
+/** Append the available timestamps to the record's description list. */
 @Component({
-    selector: 'item-timestamps',
+    selector: 'dl[item-timestamps]',
     template: `
+        <ng-content />
         @if (created_at()) {
-            <div class="record-label">
+            <dt>
                 {{ 'COMMON.CREATED_AT' | translate }}
-            </div>
+            </dt>
             <ng-container
                 *ngTemplateOutlet="value; context: { $implicit: created_at() }"
             />
         }
         @if (updated_at()) {
-            <div class="record-label">
+            <dt>
                 {{ 'COMMON.UPDATED_AT' | translate }}
-            </div>
+            </dt>
             <ng-container
                 *ngTemplateOutlet="value; context: { $implicit: updated_at() }"
             />
         }
         <ng-template #value let-seconds>
-            <div class="flex items-center">
+            <dd>
                 <span
                     class="select-text"
                     [appTooltip]="
@@ -40,10 +38,9 @@ import { TranslatePipe } from './translate.pipe';
                 >
                     {{ seconds * 1000 | dateFrom }}
                 </span>
-            </div>
+            </dd>
         </ng-template>
     `,
-    styles: [':host { display: contents; }'],
     imports: [
         TooltipDirective,
         DatePipe,

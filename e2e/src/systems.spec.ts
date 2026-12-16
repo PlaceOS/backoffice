@@ -26,13 +26,26 @@ test.describe('Systems', () => {
     });
 
     test.describe('US-SYS-001: View Systems List', () => {
-        test('AC-SYS-001-1: lists the systems', async () => {
+        test('AC-SYS-001-1: lists the systems', async ({ page }) => {
             await systems.goto();
 
-            await expect(systems.itemLink(FIRST_SPACE_NAME)).toBeVisible();
-            await expect(
-                systems.itemLink('01.1.02 Solution Studio'),
-            ).toBeVisible();
+            const rows = page.locator('item-sidebar').getByRole('listitem');
+            await expect(rows.first()).toContainText(FIRST_SPACE_NAME);
+            await expect(rows.nth(1)).toContainText('01.1.02 Solution Studio');
+            const first = await rows.first().boundingBox();
+            const second = await rows.nth(1).boundingBox();
+            expect(second!.y - first!.y).toBe(72);
+
+            // Narrow the text column without changing the virtual row height.
+            const link = rows.first().getByRole('link');
+            await link.evaluate((el) => (el.style.width = '8rem'));
+            await link.press('ArrowRight');
+            await expect(link).toBeFocused();
+            await expect
+                .poll(() =>
+                    link.locator('small').evaluate((el) => el.scrollLeft),
+                )
+                .toBeGreaterThan(0);
         });
 
         test('AC-SYS-001-2: search filters the list', async () => {
@@ -47,7 +60,7 @@ test.describe('Systems', () => {
             page,
         }) => {
             await systems.goto();
-            await systems.itemLink(FIRST_SPACE_NAME).click();
+            await systems.itemLink(FIRST_SPACE_NAME).press('Enter');
 
             await expect(page).toHaveURL(
                 new RegExp(`#/systems/${FIRST_SPACE}/`),

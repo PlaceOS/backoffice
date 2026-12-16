@@ -15,13 +15,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import {
-    type Domain,
-    type Group,
-    groups as groups_v7,
-    type System,
-    type Zone,
-} from '@placeos/ts-client';
+import { type Domain, type Group, groups as groups_v7 } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
 import { AdminDataService } from '../admin/admin-data.service';
 import { AdminDomainSelectComponent } from '../admin/admin-domain-select.component';
@@ -80,7 +74,7 @@ interface GroupTreeItem {
                 <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <ng-content />
                     @let t = total();
-                    <span class="text-muted text-sm">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
+                    <span role="status" class="text-muted text-sm">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
                 </div>
             </div>
             @if (route() === 'users') {
@@ -226,7 +220,7 @@ interface GroupTreeItem {
                                             class="flex min-w-0 items-center gap-2"
                                         >
                                             <p
-                                                class="min-w-0 flex-1 truncate font-medium"
+                                                class="min-w-0 flex-1 wrap-anywhere font-medium"
                                             >
                                                 {{ displayName(node.group) }}
                                             </p>
@@ -240,7 +234,7 @@ interface GroupTreeItem {
                                         </div>
                                         @if (node.group.description) {
                                             <p
-                                                class="mt-0.5 w-full truncate text-xs text-muted"
+                                                class="text-muted mt-0.5 w-full wrap-anywhere text-[length:var(--control-text)]"
                                             >
                                                 {{ node.group.description }}
                                             </p>
@@ -270,6 +264,7 @@ interface GroupTreeItem {
                     <!-- Each 64px row has 4px above and below it. -->
                     <virtual-scroll
                         [item_size]="72"
+                        [list_size]="total() || -1"
                         [items]="items()"
                         [item_template]="item_display"
                         (scrolled)="atBottom($event)"
@@ -300,6 +295,8 @@ interface GroupTreeItem {
                         }
                     </virtual-scroll>
                     <ng-template #item_display let-item="item">
+                        <!-- The item-list-label component renders the link content. -->
+                        <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
                         <a
                             [routerLink]="
                                 subroute()
@@ -308,58 +305,13 @@ interface GroupTreeItem {
                             "
                             routerLinkActive="active"
                             ariaCurrentWhenActive="page"
-                            [appTooltip]="
-                                item.update_available &&
-                                item.commit !== item.update_info.commit
-                                    ? ('COMMON.UPDATE_AVAILABLE' | translate)
-                                    : route() === 'zones' ? item.id : ''
-                            "
-                            class="hover:bg-inset relative mx-2 my-[4px] flex h-[64px] flex-col justify-center rounded-md px-3 py-1"
-                        >
-                            <item-list-label [item]="item" [route]="route()" />
-                            @if (
-                                item.update_available &&
-                                item.commit !== item.update_info.commit
-                            ) {
-                                <icon
-                                    class="text-info absolute -top-1 -right-1 rotate-12 text-2xl"
-                                >
-                                    new_releases
-                                </icon>
-                            }
-                            @if (zoneIssue(item)) {
-                                <div
-                                    class="bg-warning text-warning-content absolute -top-1 -right-1 flex h-8 w-8 rotate-12 items-center justify-center rounded-full text-2xl"
-                                    [appTooltip]="
-                                        (route() === 'systems'
-                                            ? 'SYSTEMS.MISCONFIGURED'
-                                            : 'ZONES.MISCONFIGURED'
-                                        ) | translate
-                                    "
-                                >
-                                    <icon> brightness_alert </icon>
-                                    <span class="sr-only">
-                                        {{
-                                            (route() === 'systems'
-                                                ? 'SYSTEMS.MISCONFIGURED'
-                                                : 'ZONES.MISCONFIGURED'
-                                            ) | translate
-                                        }}
-                                    </span>
-                                </div>
-                            }
-                            @if (item.has_runtime_error) {
-                                <div
-                                    class="bg-error text-error-content absolute -top-1 -right-1 flex h-8 w-8 rotate-12 items-center justify-center rounded-full text-2xl"
-                                    [appTooltip]="'MODULES.ERROR' | translate"
-                                >
-                                    <icon> error </icon>
-                                    <span class="sr-only">
-                                        {{ 'MODULES.ERROR' | translate }}
-                                    </span>
-                                </div>
-                            }
-                        </a>
+                            item-list-label
+                            #label
+                            [item]="item"
+                            [route]="route()"
+                            [appTooltip]="label.tooltip()"
+                            class="hover:bg-inset relative mx-2 my-[4px] h-[64px] rounded-md px-3 py-1"
+                        ></a>
                     </ng-template>
                 } @else if (list_failed()) {
                     <div
@@ -637,24 +589,6 @@ export class ItemSidebarComponent
             },
             150,
         ); // 150ms debounce for smooth feel
-    }
-
-    public zoneIssue(item: System | Zone) {
-        if (this.route() === 'systems') {
-            const system = item as System;
-            return (
-                (system.email || system.map_id) &&
-                (system.zones?.length ?? 0) < 3
-            );
-        }
-        if (this.route() !== 'zones') return false;
-        const zone = item as Zone;
-        return (
-            !zone.parent_id &&
-            zone.tags?.some((tag) =>
-                ['level', 'building', 'region'].includes(tag),
-            )
-        );
     }
 
     private async loadGroupHierarchy() {

@@ -15,41 +15,45 @@ import { GroupStateService } from './group-state.service';
     template: `
         <section class="mb-4 flex flex-col gap-4 p-4 md:flex-row">
             <div class="w-full">
-                <div class="record-fields">
+                <dl class="record-fields">
                     @if (item()?.authority_id) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'GROUPS.AUTHORITY_ID' | translate }}
-                        </div>
-                        <a
-                            class="text-sm underline select-text"
-                            [routerLink]="[
-                                '/domains',
-                                item()?.authority_id,
-                                'about',
-                            ]"
-                        >
-                            {{ authority()?.name || item()?.authority_id }}
-                        </a>
+                        </dt>
+                        <dd>
+                            <a
+                                class="text-sm underline select-text"
+                                [routerLink]="[
+                                    '/domains',
+                                    item()?.authority_id,
+                                    'about',
+                                ]"
+                            >
+                                {{ authority()?.name || item()?.authority_id }}
+                            </a>
+                        </dd>
                     }
                     @if (item()?.parent_id) {
-                        <div class="record-label">
+                        <dt>
                             {{ 'GROUPS.PARENT_ID' | translate }}
-                        </div>
-                        <a
-                            class="text-sm underline select-text"
-                            [routerLink]="[
-                                '/groups',
-                                item()?.parent_id,
-                                'about',
-                            ]"
-                        >
-                            {{ parent()?.name || item()?.parent_id }}
-                        </a>
+                        </dt>
+                        <dd>
+                            <a
+                                class="text-sm underline select-text"
+                                [routerLink]="[
+                                    '/groups',
+                                    item()?.parent_id,
+                                    'about',
+                                ]"
+                            >
+                                {{ parent()?.name || item()?.parent_id }}
+                            </a>
+                        </dd>
                     }
-                    <div class="record-label">
+                    <dt>
                         {{ 'GROUPS.SUBSYSTEMS' | translate }}
-                    </div>
-                    <div class="-mx-1 flex flex-1 flex-wrap">
+                    </dt>
+                    <dd class="-mx-1 flex flex-1 flex-wrap">
                         @for (
                             subsystem of item()?.subsystems || [];
                             track subsystem
@@ -66,11 +70,11 @@ import { GroupStateService } from './group-state.service';
                                 'GROUPS.SUBSYSTEMS_EMPTY' | translate
                             }}</span>
                         }
-                    </div>
-                    <div class="record-label">
+                    </dd>
+                    <dt>
                         {{ 'GROUPS.DEFAULT_PERMISSIONS' | translate }}
-                    </div>
-                    <div class="-mx-1 flex flex-1 flex-wrap">
+                    </dt>
+                    <dd class="-mx-1 flex flex-1 flex-wrap">
                         @for (
                             label of permissionLabels(
                                 item()?.default_permissions || 0
@@ -85,11 +89,11 @@ import { GroupStateService } from './group-state.service';
                                 'COMMON.NONE' | translate
                             }}</span>
                         }
-                    </div>
-                    <div class="record-label">
+                    </dd>
+                    <dt>
                         {{ 'GROUPS.AD_GROUPS' | translate }}
-                    </div>
-                    <div class="flex flex-col gap-1">
+                    </dt>
+                    <dd class="flex flex-col gap-1">
                         @for (ad_group of ad_groups(); track ad_group.id) {
                             <div class="flex flex-wrap items-center gap-1">
                                 <span class="text-sm select-text">
@@ -119,36 +123,36 @@ import { GroupStateService } from './group-state.service';
                                 'GROUPS.AD_GROUPS_EMPTY' | translate
                             }}</span>
                         }
-                    </div>
-                    <div class="record-label">
+                    </dd>
+                    <dt>
                         {{ 'GROUPS.CHILDREN_COUNT' | translate }}
-                    </div>
-                    <div class="select-text">
+                    </dt>
+                    <dd class="select-text">
                         {{ item()?.children_count || 0 }}
-                    </div>
-                    <div class="record-label">
+                    </dd>
+                    <dt>
                         {{ 'COMMON.CREATED_AT' | translate }}
-                    </div>
-                    <div class="flex items-center">
+                    </dt>
+                    <dd class="flex items-center">
                         <span
                             class="select-text"
                             [appTooltip]="item()?.created_at"
                         >
                             {{ created_at() * 1000 | dateFrom }}
                         </span>
-                    </div>
-                    <div class="record-label">
+                    </dd>
+                    <dt>
                         {{ 'COMMON.UPDATED_AT' | translate }}
-                    </div>
-                    <div class="flex items-center">
+                    </dt>
+                    <dd class="flex items-center">
                         <span
                             class="select-text"
                             [appTooltip]="item()?.updated_at"
                         >
                             {{ updated_at() * 1000 | dateFrom }}
                         </span>
-                    </div>
-                </div>
+                    </dd>
+                </dl>
             </div>
         </section>
         @if (item()?.description) {

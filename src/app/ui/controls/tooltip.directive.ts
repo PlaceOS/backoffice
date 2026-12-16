@@ -170,6 +170,7 @@ export class TooltipPanelComponent {
         '(mouseenter)': 'show()',
         '(mouseleave)': 'hideSoon()',
         '(pointerdown)': 'hide()',
+        '(keydown.escape)': 'dismissTooltip($event)',
     },
 })
 export class TooltipDirective implements OnDestroy {
@@ -218,6 +219,14 @@ export class TooltipDirective implements OnDestroy {
             if (origin === 'keyboard') this.show();
             else if (!origin) this.hide();
         });
+    }
+
+    /** A picker can handle Escape before it reaches the CDK overlay. */
+    public dismissTooltip(event: Event) {
+        if (!this._panel) return;
+        event.preventDefault();
+        event.stopPropagation();
+        this.hide();
     }
 
     public show() {
