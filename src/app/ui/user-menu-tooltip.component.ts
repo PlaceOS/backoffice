@@ -17,7 +17,7 @@ import { TranslatePipe } from './translate.pipe';
     selector: 'user-menu-tooltip',
     template: `
         <div
-            class="divide-base-200 border-base-300 bg-base-100 m-2 divide-y rounded-sm border shadow-sm"
+            class="border-rim bg-surface m-2 max-h-[calc(100dvh-2rem)] overflow-auto rounded-lg border p-1 shadow-(--shadow-floating)"
         >
             <a
                 ripple
@@ -26,15 +26,12 @@ import { TranslatePipe } from './translate.pipe';
                 [routerLink]="['/users', 'current', 'about']"
                 class="space-x-2"
             >
-                <icon class="text-2xl">person</icon>
+                <icon class="text-xl">person</icon>
                 {{ 'COMMON.PROFILE' | translate }}
             </a>
-            <label
-                dark-mode
-                class="flex w-[16rem] cursor-pointer items-center p-3"
-            >
-                <icon class="text-2xl">dark_mode</icon>
-                <span class="w-1/2 flex-1  text-base font-normal">
+            <label dark-mode class="m-0 flex cursor-pointer items-center">
+                <icon class="text-xl">dark_mode</icon>
+                <span class="w-1/2 flex-1 text-sm font-normal">
                     {{ 'COMMON.DARK_MODE' | translate }}
                 </span>
                 <input type="checkbox" role="switch" [(ngModel)]="dark_mode" />
@@ -46,7 +43,7 @@ import { TranslatePipe } from './translate.pipe';
                 uploads
                 (click)="showUploadHistory()"
             >
-                <icon class="text-2xl">schedule</icon>
+                <icon class="text-xl">schedule</icon>
                 {{ 'COMMON.UPLOAD_HISTORY' | translate }}
             </button>
             @if (languages().length > 1) {
@@ -56,7 +53,7 @@ import { TranslatePipe } from './translate.pipe';
                     [cdkMenuTriggerFor]="lang_menu"
                     [cdkMenuPosition]="lang_menu_position"
                 >
-                    <icon class="text-2xl">language</icon>
+                    <icon class="text-xl">language</icon>
                     <div class="flex-1 text-left">
                         {{ 'COMMON.LANGUAGE' | translate }}
                     </div>
@@ -108,24 +105,24 @@ import { TranslatePipe } from './translate.pipe';
                 class="space-x-2"
                 (click)="logout()"
             >
-                <icon class="text-2xl">logout</icon>
+                <icon class="text-xl">logout</icon>
                 {{ 'COMMON.LOGOUT' | translate }}
             </button>
         </div>
     `,
     styles: [
         `
-            [type='button'] {
+            :is([type='button'], label) {
                 display: flex;
                 align-items: center;
-                padding: 0.75rem;
-                width: 16rem;
+                min-height: var(--control-height);
+                padding: 4px var(--control-padding);
+                width: min(16rem, calc(100vw - 3rem));
+                border-radius: var(--control-radius);
             }
-
-            [type='button']:hover {
-                background-color: rgba(0, 0, 0, 0.1);
+            :is([type='button'], label):hover {
+                background: var(--inset);
             }
-
             icon {
                 margin-right: 0.5rem;
             }

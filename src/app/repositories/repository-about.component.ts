@@ -14,13 +14,10 @@ import { maskUriCredentials } from './repositories.utilities';
     selector: 'repository-about',
     template: `
         <div class="h-full w-full overflow-auto p-4">
-            <section class="mb-4 flex space-x-2">
-                <div class="w-1/3 flex-1">
-                    <div
-                        class="border-base-200 grid gap-4 rounded-sm border p-4"
-                        [style.gridTemplateColumns]="'5.5rem auto'"
-                    >
-                        <div class="flex items-center text-sm font-medium">
+            <section class="mb-4 grid gap-3 xl:grid-cols-2">
+                <div class="min-w-0">
+                    <div class="record-fields">
+                        <div class="record-label">
                             {{ 'REPOS.FIELD_TYPE' | translate }}
                         </div>
                         <div class="select-text">
@@ -31,7 +28,7 @@ import { maskUriCredentials } from './repositories.utilities';
                                 ) | translate
                             }}
                         </div>
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'REPOS.FOLDER_NAME' | translate }}
                         </div>
                         <div
@@ -44,7 +41,7 @@ import { maskUriCredentials } from './repositories.utilities';
                             <a [href]="local_url()" target="_blank">
                                 {{ item().folder_name }}
                                 @if (!item().folder_name) {
-                                    <span class="opacity-30">
+                                    <span class="text-muted">
                                         {{
                                             'REPOS.FOLDER_NAME_EMPTY'
                                                 | translate
@@ -53,7 +50,7 @@ import { maskUriCredentials } from './repositories.utilities';
                                 }
                             </a>
                         </div>
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'REPOS.ROOT_PATH' | translate }}
                         </div>
                         <div
@@ -61,7 +58,7 @@ import { maskUriCredentials } from './repositories.utilities';
                         >
                             {{ item().root_path }}
                             @if (item().root_path === '') {
-                                <span class="opacity-30">Not set</span>
+                                <span class="text-muted">Not set</span>
                             }
                         </div>
                         <item-timestamps
@@ -70,12 +67,9 @@ import { maskUriCredentials } from './repositories.utilities';
                         />
                     </div>
                 </div>
-                <div class="w-1/3 flex-1">
-                    <div
-                        class="border-base-200 grid gap-4 overflow-hidden rounded-sm border p-4"
-                        [style.gridTemplateColumns]="'6.5rem auto'"
-                    >
-                        <div class="flex items-center text-sm font-medium">
+                <div class="min-w-0">
+                    <div class="record-fields">
+                        <div class="record-label">
                             {{ 'REPOS.URI' | translate }}
                         </div>
                         <div class="overflow-hidden underline select-all">
@@ -86,7 +80,7 @@ import { maskUriCredentials } from './repositories.utilities';
                                 >{{ repo_uri() || 'No URI set' }}</a
                             >
                         </div>
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'COMMON.GIT_BRANCH' | translate }}
                         </div>
                         <div class="flex items-center overflow-hidden">
@@ -97,7 +91,7 @@ import { maskUriCredentials } from './repositories.utilities';
                                 {{ item().branch }}
                             </code>
                         </div>
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'COMMON.GIT_COMMIT' | translate }}
                         </div>
                         <div class="flex items-center overflow-hidden">
@@ -161,10 +155,8 @@ import { maskUriCredentials } from './repositories.utilities';
             </section>
             @if (item()?.description) {
                 <hr class="text-base-300 my-4" />
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div

@@ -54,8 +54,8 @@ function jsonObject(
     selector: '[app-extensions]',
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <h2 class="text-2xl">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
+                <h2 class="page-heading">
                     {{ 'ADMIN.EXTENSIONS_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">
@@ -73,15 +73,11 @@ function jsonObject(
                     </button>
                 </div>
             </div>
-            <div
-                class="item-center border-info bg-info/10 mx-4 mb-2 flex gap-2 overflow-hidden rounded-sm border"
-            >
-                <div
-                    class="bg-info text-info-content flex h-full min-h-10 items-center p-1 text-2xl"
-                >
+            <div class="inline-alert info mx-4 mb-2">
+                <div class="alert-icon">
                     <icon>info</icon>
                 </div>
-                <div class="mono px-2 py-3 text-xs">
+                <div class="alert-message">
                     {{ 'ADMIN.EXTENSIONS_NOTICE' | translate }}
                 </div>
             </div>

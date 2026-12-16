@@ -15,12 +15,9 @@ import { GroupStateService } from './group-state.service';
     template: `
         <section class="mb-4 flex flex-col gap-4 p-4 md:flex-row">
             <div class="w-full">
-                <div
-                    class="border-base-200 grid gap-2 rounded-sm border p-4"
-                    [style.gridTemplateColumns]="'10rem auto'"
-                >
+                <div class="record-fields">
                     @if (item()?.authority_id) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'GROUPS.AUTHORITY_ID' | translate }}
                         </div>
                         <a
@@ -35,7 +32,7 @@ import { GroupStateService } from './group-state.service';
                         </a>
                     }
                     @if (item()?.parent_id) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'GROUPS.PARENT_ID' | translate }}
                         </div>
                         <a
@@ -49,7 +46,7 @@ import { GroupStateService } from './group-state.service';
                             {{ parent()?.name || item()?.parent_id }}
                         </a>
                     }
-                    <div class="flex items-center text-sm font-medium">
+                    <div class="record-label">
                         {{ 'GROUPS.SUBSYSTEMS' | translate }}
                     </div>
                     <div class="-mx-1 flex flex-1 flex-wrap">
@@ -58,18 +55,19 @@ import { GroupStateService } from './group-state.service';
                             track subsystem
                         ) {
                             <div
-                                class="mono bg-base-200 m-1 h-6 rounded-sm px-2 py-1 text-[0.625rem] select-text"
+                                tag
+                                class="mono m-1 max-w-full whitespace-normal select-text"
                             >
                                 {{ subsystem }}
                             </div>
                         }
                         @if (!item()?.subsystems?.length) {
-                            <span class="opacity-30">{{
+                            <span class="text-muted">{{
                                 'GROUPS.SUBSYSTEMS_EMPTY' | translate
                             }}</span>
                         }
                     </div>
-                    <div class="flex items-center text-sm font-medium">
+                    <div class="record-label">
                         {{ 'GROUPS.DEFAULT_PERMISSIONS' | translate }}
                     </div>
                     <div class="-mx-1 flex flex-1 flex-wrap">
@@ -79,18 +77,16 @@ import { GroupStateService } from './group-state.service';
                             );
                             track label
                         ) {
-                            <span
-                                class="bg-base-200 m-1 rounded px-2 py-1 text-xs"
-                            >
+                            <span tag class="max-w-full whitespace-normal">
                                 {{ label | translate }}
                             </span>
                         } @empty {
-                            <span class="opacity-30">{{
+                            <span class="text-muted">{{
                                 'COMMON.NONE' | translate
                             }}</span>
                         }
                     </div>
-                    <div class="flex items-center text-sm font-medium">
+                    <div class="record-label">
                         {{ 'GROUPS.AD_GROUPS' | translate }}
                     </div>
                     <div class="flex flex-col gap-1">
@@ -100,7 +96,7 @@ import { GroupStateService } from './group-state.service';
                                     {{ ad_group.name }}
                                 </span>
                                 <span
-                                    class="mono text-xs opacity-30 select-text"
+                                    class="mono text-muted text-xs select-text"
                                 >
                                     {{ ad_group.id }}
                                 </span>
@@ -111,25 +107,26 @@ import { GroupStateService } from './group-state.service';
                                     track label
                                 ) {
                                     <span
-                                        class="bg-base-200 rounded px-2 py-1 text-xs"
+                                        tag
+                                        class="max-w-full whitespace-normal"
                                     >
                                         {{ label | translate }}
                                     </span>
                                 }
                             </div>
                         } @empty {
-                            <span class="opacity-30">{{
+                            <span class="text-muted">{{
                                 'GROUPS.AD_GROUPS_EMPTY' | translate
                             }}</span>
                         }
                     </div>
-                    <div class="flex items-center text-sm font-medium">
+                    <div class="record-label">
                         {{ 'GROUPS.CHILDREN_COUNT' | translate }}
                     </div>
                     <div class="select-text">
                         {{ item()?.children_count || 0 }}
                     </div>
-                    <div class="flex items-center text-sm font-medium">
+                    <div class="record-label">
                         {{ 'COMMON.CREATED_AT' | translate }}
                     </div>
                     <div class="flex items-center">
@@ -140,7 +137,7 @@ import { GroupStateService } from './group-state.service';
                             {{ created_at() * 1000 | dateFrom }}
                         </span>
                     </div>
-                    <div class="flex items-center text-sm font-medium">
+                    <div class="record-label">
                         {{ 'COMMON.UPDATED_AT' | translate }}
                     </div>
                     <div class="flex items-center">
@@ -155,10 +152,8 @@ import { GroupStateService } from './group-state.service';
             </div>
         </section>
         @if (item()?.description) {
-            <div class="border-base-200 w-full rounded-sm border">
-                <h3
-                    class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                >
+            <div class="border-divider w-full rounded-lg border">
+                <h3 class="section-heading px-4 pt-4">
                     {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                 </h3>
                 <div

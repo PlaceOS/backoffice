@@ -113,7 +113,7 @@ function isModule(item: unknown): item is Module {
                     </div>
                 } @else {
                     <div
-                        class="flex min-h-48 flex-col items-center justify-center p-8 opacity-30"
+                        class="flex min-h-48 flex-col items-center justify-center p-8 text-muted"
                     >
                         <p class="text-sm">
                             {{

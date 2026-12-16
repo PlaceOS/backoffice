@@ -32,16 +32,19 @@ export interface GroupPermissionsResult {
 
 @Component({
     selector: 'group-permissions-modal',
+    host: { class: 'flex max-h-[calc(100dvh-2rem)] flex-col' },
     template: `
         <header
-            class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] min-w-[22rem] items-center rounded-sm border-none p-2"
+            class="bg-surface border-divider flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3"
         >
-            <h2 appDialogTitle class="px-2 text-xl font-medium">
+            <h2 appDialogTitle>
                 {{ title | translate }}
             </h2>
         </header>
-        <main class="flex w-lg max-w-[85vw] flex-col gap-4 p-4 sm:h-auto">
-            <section class="grid grid-cols-2 gap-x-4 gap-y-2">
+        <main
+            class="flex min-h-0 w-lg max-w-[85vw] flex-col gap-4 overflow-auto p-4"
+        >
+            <section class="grid gap-2 sm:grid-cols-2 sm:gap-x-4">
                 @for (permission of permission_flags; track permission.key) {
                     <settings-toggle
                         [ngModel]="
@@ -63,14 +66,9 @@ export interface GroupPermissionsResult {
             }
         </main>
         <footer
-            class="bg-base-200 sticky bottom-0 m-2 flex items-center justify-center space-x-2 rounded-sm border-none p-2"
+            class="bg-surface border-divider flex shrink-0 flex-wrap items-center justify-end gap-3 border-t p-4"
         >
-            <button
-                btn
-                ripple
-                class="inverse bg-base-100 flex-1"
-                appDialogClose
-            >
+            <button btn ripple class="inverse flex-1" appDialogClose>
                 {{ 'COMMON.CANCEL' | translate }}
             </button>
             <button btn ripple class="flex-1" (click)="save()">
@@ -79,7 +77,6 @@ export interface GroupPermissionsResult {
             </button>
         </footer>
     `,
-    styles: [``],
     imports: [
         DialogCloseDirective,
         DialogTitleDirective,

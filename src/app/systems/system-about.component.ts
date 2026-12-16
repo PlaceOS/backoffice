@@ -22,12 +22,9 @@ import { SystemStateService } from './system-state.service';
     template: `
         <div class="p-4">
             <section class="flex flex-col gap-2">
-                <div
-                    class="border-base-200 grid w-full gap-2 rounded-sm border p-4"
-                    [style.gridTemplateColumns]="'7.5rem auto'"
-                >
+                <div class="record-fields">
                     @if (item()?.support_url) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.SUPPORT_URL' | translate }}
                         </div>
                         <a
@@ -39,7 +36,7 @@ import { SystemStateService } from './system-state.service';
                         </a>
                     }
                     @if (item()?.email) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.BOOKABLE' | translate }}
                         </div>
                         <div class="select-text">
@@ -52,7 +49,7 @@ import { SystemStateService } from './system-state.service';
                         </div>
                     }
                     @if (item()?.signage) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.SIGNAGE' | translate }}
                         </div>
                         <div class="select-text">
@@ -60,7 +57,7 @@ import { SystemStateService } from './system-state.service';
                         </div>
                     }
                     @if (item()?.public !== undefined) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.PUBLIC' | translate }}
                         </div>
                         <div class="select-text">
@@ -73,13 +70,13 @@ import { SystemStateService } from './system-state.service';
                         </div>
                     }
                     @if (item()?.code) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.CODE' | translate }}
                         </div>
                         <div class="select-text">{{ item()?.code }}</div>
                     }
                     @if (item()?.security_groups?.length) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.SECURITY_GROUPS' | translate }}
                         </div>
                         <div class="flex flex-wrap gap-1">
@@ -87,16 +84,14 @@ import { SystemStateService } from './system-state.service';
                                 group of item()?.security_groups;
                                 track group
                             ) {
-                                <span
-                                    class="bg-base-200 rounded px-2 py-1 text-xs font-medium select-text"
-                                >
+                                <span tag class="whitespace-normal select-text">
                                     {{ group }}
                                 </span>
                             }
                         </div>
                     }
                     @if (item()?.email) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.EMAIL' | translate }}
                         </div>
                         <a
@@ -107,13 +102,13 @@ import { SystemStateService } from './system-state.service';
                         >
                     }
                     @if (item()?.capacity) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.CAPACITY' | translate }}
                         </div>
                         <div class="select-text">{{ item()?.capacity }}</div>
                     }
                     @if (item()?.map_id) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.MAP_ID' | translate }}
                         </div>
                         <div class="value mono select-text">
@@ -121,7 +116,7 @@ import { SystemStateService } from './system-state.service';
                         </div>
                     }
                     @if (item()?.installed_ui_devices) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.PANEL_COUNT' | translate }}
                         </div>
                         <div class="select-text">
@@ -129,7 +124,7 @@ import { SystemStateService } from './system-state.service';
                         </div>
                     }
                     @if (item()?.timezone) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'COMMON.TIMEZONE' | translate }}
                         </div>
                         <div class="select-text">{{ item()?.timezone }}</div>
@@ -139,8 +134,10 @@ import { SystemStateService } from './system-state.service';
                         [updated_at]="item().updated_at"
                     />
                 </div>
-                <div class="border-base-200 flex gap-2 rounded-xl border p-2">
-                    <h3 class="flex-1 p-2 text-lg font-medium">
+                <div
+                    class="border-divider flex items-center gap-2 rounded-lg border px-4 py-3"
+                >
+                    <h3 class="section-heading flex-1">
                         {{ 'SYSTEMS.CONTROLS' | translate }}
                     </h3>
                     <button
@@ -168,10 +165,8 @@ import { SystemStateService } from './system-state.service';
             </section>
             @if (item()?.description) {
                 <hr class="text-base-300 my-4" />
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div

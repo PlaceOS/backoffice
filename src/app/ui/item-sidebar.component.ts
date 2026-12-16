@@ -51,14 +51,15 @@ interface GroupTreeItem {
     template: `
         <!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <nav
-            class="bg-base-100 flex h-full w-full flex-col space-y-2 overflow-hidden"
+            class="bg-surface flex h-full w-full flex-col gap-2 overflow-y-auto"
             [attr.aria-label]="title()"
             (click)="$event.stopPropagation()"
         >
-            <div class="flex items-center gap-1.5 px-2 pt-2">
-                <app-form-field
-                    class="no-subscript flex-1 [&>.field-box]:min-h-10 [&>.field-box]:gap-1.5 [&>.field-box]:px-2"
-                >
+            <header class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
+                <h2 class="min-w-0 wrap-anywhere">{{ title() }}</h2>
+            </header>
+            <div class="px-3 pt-1">
+                <app-form-field class="no-subscript">
                     <span prefix class="pointer-events-none w-5 justify-center">
                         @if (loading() || group_hierarchy_loading()) {
                             <app-spinner diameter="20" />
@@ -76,11 +77,15 @@ interface GroupTreeItem {
                 </app-form-field>
                 <!-- The search has focus on load, so offer the skip next -->
                 <skip-to-content class="contents" />
-                <ng-content />
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <ng-content />
+                    @let t = total();
+                    <span class="text-muted text-sm">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
+                </div>
             </div>
             @if (route() === 'users') {
                 <settings-toggle
-                    class="px-1"
+                    class="px-3"
                     [ngModel]="include_deleted()"
                     (ngModelChange)="setIncludeDeleted($event)"
                 >
@@ -89,7 +94,7 @@ interface GroupTreeItem {
                 <!-- Domains load for admins only -->
                 @if (domain_list().length) {
                     <admin-domain-select
-                        class="block px-1"
+                        class="block px-3"
                         all
                         field_class="no-subscript w-full"
                         [key]="user_domain_key"
@@ -97,9 +102,7 @@ interface GroupTreeItem {
                     />
                 }
             }
-            <div class="flex w-full flex-wrap items-center gap-x-2 px-2 text-sm">
-                @let t = total();
-                <span class="mr-auto opacity-70">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
+            <div class="flex w-full flex-wrap items-center justify-end gap-x-2 px-3 text-sm empty:hidden">
                 @if (search().trim() || selected_filters().length) {
                     <button type="button" class="min-h-8 underline" (click)="clearSearch()">
                         {{ 'COMMON.CLEAR_SEARCH' | translate }}
@@ -146,7 +149,7 @@ interface GroupTreeItem {
                     </div>
                 }
             </div>
-            <div class="border-base-200 flex h-1/2 flex-1 flex-col border-t">
+            <div class="border-divider flex min-h-32 flex-1 flex-col border-t">
                 @if (route() === 'groups' && !search().trim()) {
                     @if (group_tree_items().length) {
                         <div class="h-full overflow-auto">
@@ -161,7 +164,7 @@ interface GroupTreeItem {
                                     cdkTreeNodePadding
                                     [cdkTreeNodePadding]="node.depth"
                                     [cdkTreeNodePaddingIndent]="8"
-                                    class="border-base-200 bg-base-100 hover:bg-base-200 relative flex min-h-16 items-center gap-2 border-b pr-2 transition-colors"
+                                    class="border-divider bg-base-100 hover:bg-inset relative flex min-h-16 items-center gap-2 border-b pr-2 transition-colors"
                                     [class.active]="
                                         selected_id() === node.group.id
                                     "
@@ -237,7 +240,7 @@ interface GroupTreeItem {
                                         </div>
                                         @if (node.group.description) {
                                             <p
-                                                class="mt-0.5 w-full truncate text-xs opacity-70"
+                                                class="mt-0.5 w-full truncate text-xs text-muted"
                                             >
                                                 {{ node.group.description }}
                                             </p>
@@ -246,14 +249,14 @@ interface GroupTreeItem {
                                 </cdk-tree-node>
                             </cdk-tree>
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-70"
+                                class="bg-base-200 p-2 text-center text-sm text-muted"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
                         </div>
                     } @else if (!group_hierarchy_loading()) {
                         <div
-                            class="flex flex-col items-center justify-center p-8 opacity-70"
+                            class="flex flex-col items-center justify-center p-8 text-muted"
                         >
                             <p>
                                 {{
@@ -264,6 +267,7 @@ interface GroupTreeItem {
                         </div>
                     }
                 } @else if (items().length) {
+                    <!-- Each 64px row has 4px above and below it. -->
                     <virtual-scroll
                         [item_size]="72"
                         [items]="items()"
@@ -289,13 +293,13 @@ interface GroupTreeItem {
                             </div>
                         } @else {
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-70"
+                                class="bg-base-200 p-2 text-center text-sm text-muted"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
                         }
                     </virtual-scroll>
-                    <ng-template #item_display let-item="item" let-idx="index">
+                    <ng-template #item_display let-item="item">
                         <a
                             [routerLink]="
                                 subroute()
@@ -310,8 +314,7 @@ interface GroupTreeItem {
                                     ? ('COMMON.UPDATE_AVAILABLE' | translate)
                                     : route() === 'zones' ? item.id : ''
                             "
-                            [class.bg-base-200/50]="idx % 2 === 1"
-                            class="border-base-100 hover:border-info relative m-1 flex h-16 w-92 max-w-[calc(100%-0.5rem)] flex-col justify-center rounded-sm border px-2 py-1"
+                            class="hover:bg-inset relative mx-2 my-[4px] flex h-[64px] flex-col justify-center rounded-md px-3 py-1"
                         >
                             <item-list-label [item]="item" [route]="route()" />
                             @if (
@@ -377,7 +380,7 @@ interface GroupTreeItem {
                 } @else if (!loading()) {
                     <!-- The search box shows a spinner while the list loads -->
                     <div
-                        class="flex flex-col items-center justify-center p-8 opacity-70"
+                        class="flex flex-col items-center justify-center p-8 text-muted"
                     >
                         <p>
                             {{
@@ -397,9 +400,21 @@ interface GroupTreeItem {
             :host {
                 height: 100%;
             }
+            h2 {
+                font: var(--font-section);
+            }
             .active {
-                background-color: var(--secondary) !important;
-                color: var(--secondary-content);
+                background: var(--tint) !important;
+                color: var(--accent);
+                box-shadow: inset 3px 0 var(--primary);
+            }
+            a:focus-visible {
+                outline-offset: -2px;
+            }
+            @media (forced-colors: active) {
+                a[aria-current] {
+                    text-decoration: underline;
+                }
             }
             .group-tree {
                 background: transparent;

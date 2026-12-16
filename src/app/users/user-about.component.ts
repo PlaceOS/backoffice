@@ -12,24 +12,19 @@ import { TranslatePipe } from '../ui/translate.pipe';
 @Component({
     selector: 'user-about',
     template: `
-        <section class="mb-4 flex flex-wrap items-center gap-2 px-4 py-4">
+        <section class="flex flex-wrap items-center gap-4 p-4">
             @if (item?.deleted) {
-                <span
-                    class="bg-error text-error-content rounded-full px-3 py-1 text-sm"
-                >
+                <span status-pill="error">
                     {{ 'USERS.DELETED' | translate }}
                 </span>
             }
-            <div
-                class="border-base-300 flex items-center space-x-2 rounded-3xl border p-2"
-            >
-                <div class="px-2">{{ 'USERS.ROLE_SUPPORT' | translate }}</div>
+            <div class="flex items-center gap-2">
+                <div class="record-label">
+                    {{ 'USERS.ROLE_SUPPORT' | translate }}
+                </div>
                 <div
-                    class="rounded-2xl px-2 py-1 text-xs select-text"
-                    [class.bg-success]="item?.support === true"
-                    [class.text-success-content]="item?.support === true"
-                    [class.bg-error]="item?.support !== true"
-                    [class.text-error-content]="item?.support !== true"
+                    class="select-text"
+                    [attr.status-pill]="item?.support === true ? 'success' : ''"
                 >
                     {{
                         (item?.support === true
@@ -39,16 +34,15 @@ import { TranslatePipe } from '../ui/translate.pipe';
                     }}
                 </div>
             </div>
-            <div
-                class="border-base-300 flex items-center space-x-2 rounded-3xl border p-2"
-            >
-                <div class="px-2">{{ 'USERS.ROLE_ADMIN' | translate }}</div>
+            <div class="flex items-center gap-2">
+                <div class="record-label">
+                    {{ 'USERS.ROLE_ADMIN' | translate }}
+                </div>
                 <div
-                    class="rounded-2xl px-2 py-1 text-xs select-text"
-                    [class.bg-success]="item?.sys_admin === true"
-                    [class.text-success-content]="item?.sys_admin === true"
-                    [class.bg-error]="item?.sys_admin !== true"
-                    [class.text-error-content]="item?.sys_admin !== true"
+                    class="select-text"
+                    [attr.status-pill]="
+                        item?.sys_admin === true ? 'success' : ''
+                    "
                 >
                     {{
                         (item?.sys_admin === true
@@ -60,11 +54,8 @@ import { TranslatePipe } from '../ui/translate.pipe';
             </div>
         </section>
         <section class="mb-4 flex space-x-2 px-4">
-            <div
-                class="border-base-200 grid w-1/3 flex-1 gap-2 rounded-sm border p-4"
-                [style.gridTemplateColumns]="'5.5rem auto'"
-            >
-                <div class="flex items-center text-sm font-medium">
+            <div class="record-fields flex-1">
+                <div class="record-label">
                     {{ 'COMMON.FIELD_EMAIL' | translate }}
                 </div>
                 <div>
@@ -76,14 +67,14 @@ import { TranslatePipe } from '../ui/translate.pipe';
                     </a>
                 </div>
                 @if (item?.department) {
-                    <div class="flex items-center text-sm font-medium">
+                    <div class="record-label">
                         {{ 'USERS.FIELD_DEPARTMENT' | translate }}
                     </div>
                     <div class="select-text">{{ item?.department }}</div>
                 }
                 @let domain_value = domain();
                 @if (domain_value) {
-                    <div class="flex items-center text-sm font-medium">
+                    <div class="record-label">
                         {{ 'USERS.AUTHORITY_ID' | translate }}
                     </div>
                     <div class="mono text-sm">
@@ -95,7 +86,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                         </a>
                     </div>
                 }
-                <div class="flex items-center text-sm font-medium" for="groups">
+                <div class="record-label" for="groups">
                     {{ 'USERS.FIELD_GROUPS' | translate }}
                 </div>
                 @if (item.groups?.length) {
@@ -103,7 +94,8 @@ import { TranslatePipe } from '../ui/translate.pipe';
                         @for (group of item.groups; track group) {
                             <button
                                 ripple
-                                class="mono bg-base-200 m-1 rounded-sm px-2 py-1 text-[0.625rem] select-text"
+                                tag
+                                class="mono m-1 max-w-full whitespace-normal select-text"
                                 (click)="copyGroup(group)"
                             >
                                 {{ group }}
@@ -111,7 +103,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                         }
                     </div>
                 } @else {
-                    <div class="opacity-30">
+                    <div class="text-muted">
                         {{ 'USERS.NO_GROUPS' | translate }}
                     </div>
                 }

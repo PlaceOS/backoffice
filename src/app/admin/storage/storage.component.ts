@@ -19,8 +19,8 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     selector: 'app-storage',
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <h2 class="text-2xl">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
+                <h2 class="page-heading">
                     {{ 'ADMIN.STORAGE_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">

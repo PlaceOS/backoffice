@@ -89,7 +89,7 @@ const UPLOAD_RELOAD_MS = 1000;
             <div
                 class="mt-4 mb-4 flex flex-wrap items-center justify-between gap-2 px-4"
             >
-                <h2 class="text-2xl">
+                <h2 class="page-heading">
                     {{ 'ADMIN.UPLOADS_LIB_HEADER' | translate }}
                 </h2>
                 <div class="flex min-w-0 items-center gap-2">
@@ -177,8 +177,8 @@ const UPLOAD_RELOAD_MS = 1000;
                     <div
                         class="bg-base-200 flex flex-col items-center justify-center space-y-4 rounded-xl p-16"
                     >
-                        <icon class="text-8xl opacity-30">file_upload</icon>
-                        <p class="opacity-30">
+                        <icon class="text-8xl text-muted">file_upload</icon>
+                        <p class="text-muted">
                             {{ 'ADMIN.UPLOADS_LIB_LIST_EMPTY' | translate }}
                         </p>
                     </div>

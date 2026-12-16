@@ -12,8 +12,8 @@ import { TranslatePipe } from '../ui/translate.pipe';
     selector: 'app-interfaces',
     template: `
         <div class="px-4">
-            <div class="my-4 flex items-center justify-between space-x-2">
-                <h2 class="text-2xl">PlaceOS Interfaces</h2>
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2">
+                <h2 class="page-heading">PlaceOS Interfaces</h2>
             </div>
             <app-progress-bar
                 mode="indeterminate"

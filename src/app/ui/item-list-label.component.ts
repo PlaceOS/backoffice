@@ -23,11 +23,9 @@ interface ListItem extends DisplayItem {
     template: `
         @let row = item();
         <div class="flex min-w-0 items-center gap-2">
-            <p class="min-w-0 flex-1 truncate">{{ name() }}</p>
+            <p class="min-w-0 flex-1 truncate font-medium">{{ name() }}</p>
             @if (route() === 'users' && row.deleted) {
-                <span
-                    class="bg-error text-error-content shrink-0 rounded-full px-2 py-0.5 text-xs"
-                >
+                <span status-pill="error">
                     {{ 'USERS.DELETED' | translate }}
                 </span>
             }
@@ -36,7 +34,7 @@ interface ListItem extends DisplayItem {
             <!-- A touch user can scroll a long ID without opening the record. -->
             <div
                 extra
-                class="mt-1 overflow-x-auto text-xs whitespace-nowrap opacity-75"
+                class="text-muted mt-1 overflow-x-auto text-xs whitespace-nowrap"
             >
                 <span class="mono">{{ row.id }}</span>
                 @if (row.parent_id) {
@@ -51,7 +49,7 @@ interface ListItem extends DisplayItem {
                 }
             </div>
         } @else {
-            <div extra class="mono mt-1 truncate text-xs opacity-75">
+            <div extra class="mono text-muted mt-1 truncate text-xs">
                 {{ detail() }}
             </div>
         }

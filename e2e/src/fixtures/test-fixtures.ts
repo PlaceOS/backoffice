@@ -61,27 +61,19 @@ export async function seedMockData(
     );
 }
 
-/** Delay of the mock metadata responses while a test holds them */
-const METADATA_HOLD_MS = 60_000;
-
 /**
- * Hold the mock metadata responses until `release` runs, e.g. to check a
- * loading state. Call it before the app loads. It installs a fake page clock
- * that runs at normal speed. The mock waits METADATA_HOLD_MS, and `release`
- * moves the clock past that time, so the held responses are sent.
- *
- * @returns `release`, which sends the held responses
+ * Hold mock metadata until release without changing the clock for the rest
+ * of the app. Call this before the page loads.
  */
 export async function holdMetadata(page: Page): Promise<() => Promise<void>> {
-    const key = 'PLACEOS.mocks.metadata_delay';
-    await page.clock.install();
+    const hold = 'PLACEOS.mocks.hold_metadata';
     await page.addInitScript(
-        ([key, ms]) => sessionStorage.setItem(key, ms),
-        [key, String(METADATA_HOLD_MS)],
+        (key) => sessionStorage.setItem(key, 'true'),
+        hold,
     );
-    return async () => {
-        // Later requests get no delay
-        await page.evaluate((key) => sessionStorage.removeItem(key), key);
-        await page.clock.fastForward(METADATA_HOLD_MS);
-    };
+    return () =>
+        page.evaluate((key) => {
+            sessionStorage.removeItem(key);
+            window.dispatchEvent(new Event(key));
+        }, hold);
 }

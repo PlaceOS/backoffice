@@ -669,7 +669,8 @@ describe('SimpleTableComponent', () => {
             fixture.detectChanges();
             await fixture.whenStable();
 
-            const empty_el = fixture.nativeElement.querySelector('.opacity-30');
+            const empty_el =
+                fixture.nativeElement.querySelector('[role="cell"]');
             expect(empty_el).toBeTruthy();
             expect(empty_el.textContent.trim()).toBe('No data to list');
         });
@@ -683,7 +684,8 @@ describe('SimpleTableComponent', () => {
             fixture.detectChanges();
             await fixture.whenStable();
 
-            const empty_el = fixture.nativeElement.querySelector('.opacity-30');
+            const empty_el =
+                fixture.nativeElement.querySelector('[role="cell"]');
             expect(empty_el.textContent.trim()).toBe('No items found');
         });
     });

@@ -40,19 +40,23 @@ export interface PlaceClusterUsageStamp {
         @if (show_name()) {
             <h4>{{ node()?.hostname }}</h4>
         }
-        <div class="border-base-300 mb-2 h-36 w-full rounded-sm border p-2">
+        <div class="border-divider mb-2 h-36 w-full rounded-lg border p-2">
             <div basic-line-graph [lines]="lines()" class="h-full w-full"></div>
         </div>
         <div class="memory-utilisation">
-            <div class="flex space-x-2">
+            <div class="grid grid-cols-2 gap-2">
                 <div
-                    class="border-base-300 flex flex-1 flex-col items-center justify-center space-y-1 rounded-sm border p-1"
+                    class="border-divider flex flex-1 flex-col items-center justify-center space-y-1 rounded-lg border p-1"
                 >
-                    <div>{{ 'ADMIN.CLUSTERS_CPU_USAGE' | translate }}</div>
-                    <div class="mono text-4xl font-medium">
+                    <div class="border-t-2 border-(--chart-1) pt-1 text-center">
+                        {{ 'ADMIN.CLUSTERS_CPU_USAGE' | translate }}
+                    </div>
+                    <div class="mono text-2xl font-medium sm:text-3xl">
                         {{ node()?.total_cpu.toFixed(0) }}%
                     </div>
-                    <div class="mono w-36 text-center text-xs">
+                    <div
+                        class="mono text-muted text-center text-xs wrap-anywhere"
+                    >
                         {{
                             'ADMIN.CLUSTERS_CPU_CORES'
                                 | translate: { count: node()?.cpu_count || 0 }
@@ -60,13 +64,19 @@ export interface PlaceClusterUsageStamp {
                     </div>
                 </div>
                 <div
-                    class="border-base-300 flex flex-1 flex-col items-center justify-center space-y-1 rounded-sm border p-1"
+                    class="border-divider flex flex-1 flex-col items-center justify-center space-y-1 rounded-lg border p-1"
                 >
-                    <div>{{ 'ADMIN.CLUSTERS_MEMORY_USAGE' | translate }}</div>
-                    <div class="mono text-4xl font-medium">
+                    <div
+                        class="border-t-2 border-dashed border-(--chart-2) pt-1 text-center"
+                    >
+                        {{ 'ADMIN.CLUSTERS_MEMORY_USAGE' | translate }}
+                    </div>
+                    <div class="mono text-2xl font-medium sm:text-3xl">
                         {{ memory_percentage().toFixed(0) }}%
                     </div>
-                    <div class="mono w-36 text-center text-xs">
+                    <div
+                        class="mono text-muted text-center text-xs wrap-anywhere"
+                    >
                         {{ used_memory() }}/{{ total_memory() }}
                     </div>
                 </div>

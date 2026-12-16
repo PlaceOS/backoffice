@@ -51,12 +51,9 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
     selector: 'group-bulk-add-modal',
     template: `
         <header
-            class="bg-base-200 m-2 flex h-14 shrink-0 items-center justify-between gap-2 rounded-sm border-none p-2"
+            class="bg-surface border-divider flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3"
         >
-            <h2
-                appDialogTitle
-                class="truncate px-2 text-lg font-medium sm:text-xl"
-            >
+            <h2 appDialogTitle class="min-w-0 truncate">
                 {{ title | translate }}
             </h2>
             <button
@@ -88,6 +85,7 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
             @if (!show_permissions || tab() === 0) {
                 <app-form-field class="no-subscript">
                     <input
+                        #search_input
                         name="group-bulk-add-search"
                         [placeholder]="placeholder | translate"
                         [attr.aria-label]="placeholder | translate"
@@ -97,32 +95,46 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">search</icon>
                     </div>
-                    @if (loading()) {
+                    @if (items.isLoading()) {
                         <div class="suffix" suffix>
                             <app-spinner diameter="16" />
                         </div>
                     }
                 </app-form-field>
                 <section
-                    class="border-base-200 min-h-0 flex-1 overflow-auto rounded border sm:h-[45vh] sm:flex-none"
+                    class="border-divider min-h-0 flex-1 overflow-auto rounded-lg border sm:h-[45dvh] sm:flex-none"
                 >
+                    @if (items.error()) {
+                        <div role="alert" class="inline-alert error m-2">
+                            <div class="alert-icon"><icon>warning</icon></div>
+                            <p class="alert-message">
+                                {{ 'COMMON.LIST_LOAD_ERROR' | translate }}
+                            </p>
+                            <button
+                                type="button"
+                                (click)="search_input.focus(); items.reload()"
+                            >
+                                {{ 'COMMON.RETRY' | translate }}
+                            </button>
+                        </div>
+                    }
                     @if (list_items().length) {
                         @for (item of list_items(); track item.id) {
+                            @let selected_item = isSelected(item.id);
                             <button
                                 ripple
-                                class="border-base-200 hover:bg-base-200 flex w-full items-center gap-3 border-b px-3 py-2 text-left last:border-b-0"
-                                [class.bg-base-200]="isSelected(item.id)"
+                                class="border-divider hover:bg-inset flex w-full items-center gap-3 border-b px-3 py-2 text-left last:border-b-0"
+                                [class.bg-tint]="selected_item"
+                                [attr.aria-pressed]="selected_item"
                                 (click)="toggleItem(item)"
                             >
                                 <div
-                                    class="flex h-6 w-6 items-center justify-center rounded border"
-                                    [class.bg-info]="isSelected(item.id)"
-                                    [class.border-info]="isSelected(item.id)"
-                                    [class.text-info-content]="
-                                        isSelected(item.id)
-                                    "
+                                    class="flex size-5 shrink-0 items-center justify-center rounded border"
+                                    [class.bg-primary]="selected_item"
+                                    [class.border-primary]="selected_item"
+                                    [class.text-primary-content]="selected_item"
                                 >
-                                    @if (isSelected(item.id)) {
+                                    @if (selected_item) {
                                         <icon class="text-lg">done</icon>
                                     }
                                 </div>
@@ -130,7 +142,7 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
                                     <div class="truncate text-sm">
                                         {{ item.name || item.id }}
                                     </div>
-                                    <div class="truncate text-xs opacity-50">
+                                    <div class="text-muted truncate text-xs">
                                         {{
                                             item.email ||
                                                 item.description ||
@@ -140,9 +152,9 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
                                 </div>
                             </button>
                         }
-                    } @else {
+                    } @else if (!items.isLoading() && !items.error()) {
                         <div
-                            class="flex h-full min-h-40 items-center justify-center p-6 text-sm opacity-40"
+                            class="text-muted flex h-full min-h-40 items-center justify-center p-6 text-sm"
                         >
                             {{ empty_message | translate }}
                         </div>
@@ -151,7 +163,7 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
             }
             @if (show_permissions && tab() === 1) {
                 <div class="flex flex-col gap-2">
-                    <div class="text-xs font-medium uppercase opacity-50">
+                    <div class="text-muted text-xs font-medium uppercase">
                         {{ 'GROUPS.USERS_BULK_PERMISSIONS' | translate }}
                     </div>
                     <section
@@ -180,14 +192,9 @@ export interface GroupBulkAddResult<T extends GroupBulkAddItem> {
             }
         </main>
         <footer
-            class="bg-base-200 m-2 flex shrink-0 items-center justify-center gap-2 rounded-sm border-none p-2"
+            class="bg-surface border-divider flex shrink-0 flex-wrap items-center justify-end gap-3 border-t p-4"
         >
-            <button
-                btn
-                ripple
-                class="inverse bg-base-100 flex-1"
-                appDialogClose
-            >
+            <button btn ripple class="inverse flex-1" appDialogClose>
                 {{ 'COMMON.CANCEL' | translate }}
             </button>
             <button
@@ -247,7 +254,6 @@ export class GroupBulkAddModalComponent<T extends GroupBulkAddItem> {
 
     public readonly selected = signal<T[]>([]);
     public readonly search = signal('');
-    public readonly loading = signal(false);
     public readonly permissions = signal(this._data.permissions ?? 0);
     public readonly tab = signal(0);
     /** The tabs, shown only with permissions. The content is their panel. */
@@ -259,29 +265,21 @@ export class GroupBulkAddModalComponent<T extends GroupBulkAddItem> {
     public readonly show_permissions = !!this._data.show_permissions;
     public readonly permission_flags = GROUP_PERMISSION_FLAGS;
     public readonly hasPermission = hasGroupPermission;
-    private readonly _items = resource({
+    public readonly items = resource({
         params: () => this.search().trim(),
         loader: async ({ params, abortSignal }) => {
-            this.loading.set(true);
-            try {
-                const items = await this.query_fn(params, abortSignal).catch(
-                    () => [],
-                );
-                const search = params.toLowerCase();
-                return items.filter((item) => !this.exclude_fn(item, search));
-            } finally {
-                // The newer search owns `loading` once this one is aborted
-                if (!abortSignal.aborted) this.loading.set(false);
-            }
+            const items = await this.query_fn(params, abortSignal);
+            const search = params.toLowerCase();
+            return items.filter((item) => !this.exclude_fn(item, search));
         },
     });
-    public readonly items = computed(() => this._items.value() || []);
     public readonly list_items = computed(() => {
         const selected = this.selected();
+        if (!this.items.hasValue()) return selected;
         const selected_ids = new Set(selected.map((_) => _.id));
         return [
             ...selected,
-            ...this.items().filter((_) => !selected_ids.has(_.id)),
+            ...this.items.value().filter((_) => !selected_ids.has(_.id)),
         ];
     });
 

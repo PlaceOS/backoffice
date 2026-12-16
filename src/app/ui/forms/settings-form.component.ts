@@ -53,9 +53,9 @@ function settingsBody(item: Settings, settings_string: string) {
     selector: 'a-settings-form',
     template: `
         <header
-            class="bg-base-200 mb-2 flex h-14 w-full items-center justify-between rounded-sm p-2 text-lg font-medium"
+            class="mb-3 flex min-h-10 flex-wrap items-center justify-between gap-2"
         >
-            <h3 class="px-2">{{ 'COMMON.SETTINGS' | translate }}</h3>
+            <h3 class="section-heading">{{ 'COMMON.SETTINGS' | translate }}</h3>
             @if (active_edited()) {
                 <div class="flex items-center space-x-2 text-base">
                     <button
@@ -97,7 +97,7 @@ function settingsBody(item: Settings, settings_string: string) {
             <form>
                 <app-tabs
                     #tabs
-                    class="border-base-300 border-x border-t"
+                    class="border-divider rounded-t-lg border-x border-t"
                     [labels]="level_labels()"
                     [label]="'COMMON.SETTINGS' | translate"
                     [selectedIndex]="level_index()"
@@ -145,7 +145,7 @@ function settingsBody(item: Settings, settings_string: string) {
                                 settings()[i - 1]?.modified_by_id
                             ) {
                                 <div
-                                    class="border-base-300 mb-4 flex items-center justify-between space-x-2 border-x border-b border-gray-300 p-1"
+                                    class="border-divider mb-4 flex flex-wrap items-center justify-between gap-2 rounded-b-lg border-x border-b p-2"
                                 >
                                     <div class="pl-2 text-xs">
                                         {{
@@ -198,16 +198,14 @@ function settingsBody(item: Settings, settings_string: string) {
             }
 
             .error-display {
-                color: #fff;
-                background-color: var(--error);
+                color: var(--error);
+                background-color: var(--error-surface);
+                overflow-wrap: anywhere;
                 white-space: pre-wrap;
                 margin: 0 0.5em 0.5em;
                 padding: 0.5em;
                 border-radius: 0 0 4px 4px;
                 font-family: var(--mono-font);
-                box-shadow:
-                    0 1px 3px 0 rgb(0 0 0 / 0.1),
-                    0 1px 2px -1px rgb(0 0 0 / 0.1);
             }
 
             .off-screen {

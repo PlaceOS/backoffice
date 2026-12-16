@@ -28,9 +28,9 @@ import {
     selector: 'app-signage-ai',
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
                 <div>
-                    <h2 class="text-2xl">
+                    <h2 class="page-heading">
                         {{ 'ADMIN.AI_PROVIDERS_HEADER' | translate }}
                     </h2>
                     <p class="text-sm opacity-60">

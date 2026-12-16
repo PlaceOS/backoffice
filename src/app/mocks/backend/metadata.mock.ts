@@ -27,7 +27,7 @@ function byName<T extends { name: string }>(list: T[]) {
     return Object.fromEntries(list.map((item) => [item.name, item]));
 }
 
-/** Blocks of a parent, with an optional delay that e2e tests set */
+/** Blocks of a parent, held until release in loading-state tests */
 function listFor(parent_id: string, name?: string) {
     const result = byName(
         metadata().filter(
@@ -35,11 +35,11 @@ function listFor(parent_id: string, name?: string) {
                 item.parent_id === parent_id && (!name || item.name === name),
         ),
     );
-    const delay = Number(
-        sessionStorage.getItem('PLACEOS.mocks.metadata_delay') || 0,
-    );
-    if (!delay) return result;
-    return new Promise((resolve) => setTimeout(() => resolve(result), delay));
+    const hold = 'PLACEOS.mocks.hold_metadata';
+    if (!sessionStorage.getItem(hold)) return result;
+    return new Promise<typeof result>((resolve) => {
+        window.addEventListener(hold, () => resolve(result), { once: true });
+    });
 }
 
 /** Add or change a block. The old version goes to the history */

@@ -12,7 +12,7 @@ import { TranslatePipe } from './translate.pipe';
     selector: 'item-timestamps',
     template: `
         @if (created_at()) {
-            <div class="flex items-center text-sm font-medium">
+            <div class="record-label">
                 {{ 'COMMON.CREATED_AT' | translate }}
             </div>
             <ng-container
@@ -20,7 +20,7 @@ import { TranslatePipe } from './translate.pipe';
             />
         }
         @if (updated_at()) {
-            <div class="flex items-center text-sm font-medium">
+            <div class="record-label">
                 {{ 'COMMON.UPDATED_AT' | translate }}
             </div>
             <ng-container

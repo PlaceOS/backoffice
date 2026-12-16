@@ -7,7 +7,6 @@ import {
     input,
     viewChild,
 } from '@angular/core';
-import { SettingsService } from '../common/settings.service';
 import { Point } from '../common/types';
 
 function _scale(_domain: unknown, _range: unknown) {
@@ -16,11 +15,6 @@ function _scale(_domain: unknown, _range: unknown) {
     const m = (range[1] - range[0]) / (domain[1] - domain[0]);
     return (num: number) => range[0] + m * (num - domain[0]);
 }
-
-const COLORS: [string, string][] = [
-    ['hsla(217, 91%, 60%, 1)', 'hsla(217, 91%, 60%, 0.4)'],
-    ['hsla(118, 50%, 43%, 1)', 'hsla(118, 50%, 43%, 0.4)'],
-];
 
 @Component({
     selector: '[basic-line-graph]',
@@ -37,17 +31,13 @@ const COLORS: [string, string][] = [
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BasicLineGraphComponent {
-    private _settings = inject(SettingsService);
     private _element = inject<ElementRef<HTMLElement>>(ElementRef);
 
+    /** CPU is the first (solid) series and memory is the second (dashed). */
     public readonly lines = input<Point[][]>([]);
 
     private readonly _canvas_el =
         viewChild<ElementRef<HTMLCanvasElement>>('canvas');
-
-    public get is_dark_mode() {
-        return this._settings.get('theme') === 'dark';
-    }
 
     private _canvas_sized = false;
 
@@ -74,7 +64,10 @@ export class BasicLineGraphComponent {
         const ctx = _canvas_el.nativeElement.getContext('2d');
         if (!ctx) return;
         let { width, height } = _canvas_el.nativeElement;
-        const color = this.is_dark_mode ? '#FFFA' : '#000';
+        const style = getComputedStyle(_canvas_el.nativeElement);
+        const color = style.getPropertyValue('--muted').trim();
+        const cpu = style.getPropertyValue('--chart-1').trim();
+        const memory = style.getPropertyValue('--chart-2').trim();
         ctx.clearRect(0, 0, width, height);
         ctx.save();
         const padding = 12;
@@ -112,7 +105,8 @@ export class BasicLineGraphComponent {
                 ctx,
                 [axis_start.x, 0, width - axis_start.x, height - axis_start.y],
                 line,
-                COLORS[index % COLORS.length],
+                index === 0 ? cpu : memory,
+                index !== 0,
             ),
         );
 
@@ -137,11 +131,14 @@ export class BasicLineGraphComponent {
         ctx: CanvasRenderingContext2D,
         [box_x, box_y, box_w, box_h],
         points: Point[],
-        [stroke, fill]: [string, string],
+        color: string,
+        dashed: boolean,
     ) {
         let count = 0;
-        ctx.strokeStyle = stroke;
-        ctx.fillStyle = fill;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        if (dashed) ctx.setLineDash([12, 8]);
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(box_w + box_x, box_h + box_y);
@@ -159,6 +156,8 @@ export class BasicLineGraphComponent {
         }
         ctx.lineTo(box_x, box_h - 1 + box_y);
         ctx.stroke();
+        ctx.globalAlpha = 0.12;
         ctx.fill();
+        ctx.restore();
     }
 }

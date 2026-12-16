@@ -1,0 +1,140 @@
+/* Put this class on the root that owns both the app and its overlays. */
+.placeos-ui {
+    color-scheme: light;
+    --primary: #c92366;
+    --primary-content: #ffffff;
+    --canvas: #f5f6fa;
+    --surface: #ffffff;
+    --inset: #f0f2f8;
+    --divider: #dadde8;
+    --outline: #848aa0;
+    --muted: #5c6277;
+    --text: #0e132a;
+    --focus: #292f5b;
+    --success: #096644;
+    --success-surface: #dcf6eb;
+    --warning: #875000;
+    --warning-surface: #fff0ce;
+    --error: #b21f2d;
+    --error-surface: #ffe7e7;
+    --info: #2258a7;
+    --info-surface: #e6f0ff;
+    --chart-1: #c92366;
+    --chart-2: #2367bf;
+    --chart-3: #6853bb;
+    --message-info: hsl(217 91% 60%);
+    --message-success: hsl(118 50% 43%);
+    --message-warning: hsl(45 100% 64%);
+    --message-error: hsl(354 75% 53%);
+    --rim: #a5acc1;
+    --drop: #828aa4;
+    --shade: rgb(14 19 42 / 18%);
+    --backdrop: rgb(14 19 42 / 24%);
+
+    /* Scale type with the Backoffice text size setting. */
+    --font: 'Rubik Variable', sans-serif;
+    --mono-font: 'Fira Code Variable', monospace;
+    --font-heading: 600 1.75rem/1.25 var(--font);
+    --font-section: 600 1.25rem/1.25 var(--font);
+    --font-body: 400 0.875rem/1.5 var(--font);
+    --font-label: 500 0.875rem/1.5 var(--font);
+    --font-caption: 400 0.8125rem/1.5 var(--font);
+    --font-code: 400 0.8125rem/1.5 var(--mono-font);
+    --space: 4px;
+    --press: 80ms ease-out;
+    --hover: 120ms ease-out;
+    --enter: cubic-bezier(0.21, 0.95, 0.3, 1);
+    --menu-enter: 160ms var(--enter);
+    --navigate: 180ms var(--enter);
+    --layout: 200ms var(--enter);
+    --dialog-enter: var(--layout);
+    --chart: 300ms var(--enter);
+    --spring: 230ms cubic-bezier(0.26, 1.12, 0.4, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .placeos-ui {
+        --press: 0ms;
+        --hover: 0ms;
+        --menu-enter: 0ms;
+        --navigate: 0ms;
+        --layout: 0ms;
+        --dialog-enter: 0ms;
+        --chart: 0ms;
+        --spring: 0ms;
+    }
+}
+.placeos-ui.theme-dark {
+    color-scheme: dark;
+    --canvas: #111424;
+    --surface: #1c2033;
+    --inset: #151829;
+    --divider: #383f58;
+    --outline: #777f99;
+    --muted: #b4bcd5;
+    --text: #f4f5fc;
+    --focus: #c1caff;
+    --success: #73e4b3;
+    --success-surface: #123c33;
+    --warning: #ffd087;
+    --warning-surface: #473416;
+    --error: #ff9f9e;
+    --error-surface: #49242d;
+    --info: #96c5ff;
+    --info-surface: #1b345d;
+    --chart-1: #ff83b5;
+    --chart-2: #78b3ff;
+    --chart-3: #b3a0ff;
+    --rim: #626d8e;
+    --drop: #414d72;
+    --shade: rgb(0 0 12 / 48%);
+    --backdrop: rgb(4 6 19 / 50%);
+}
+.placeos-ui {
+    --accent: color-mix(in srgb, var(--primary) 85%, var(--text));
+    --tint: color-mix(in srgb, var(--primary) 9%, var(--surface));
+    --shadow-inset: inset 0 1px 0 var(--divider);
+    --shadow-flat: none;
+    --raised-offset: 2px;
+    --raised-hover-offset: 3px;
+    --shadow-raised: 0 var(--raised-offset) 0 var(--drop);
+    --shadow-raised-hover: 0 var(--raised-hover-offset) 0 var(--drop);
+    --shadow-floating: var(--shadow-raised), 0 2px 8px var(--shade);
+    --shadow-elevated: var(--shadow-raised), 0 2px 24px var(--shade);
+    --shadow-drawer: -2px 0 0 var(--drop), -2px 0 24px var(--shade);
+}
+.placeos-ui.theme-dark {
+    --accent: color-mix(in srgb, var(--primary) 45%, var(--text));
+    --tint: color-mix(in srgb, var(--primary) 20%, var(--surface));
+    --shadow-inset: inset 0 1px 0 #080c1b;
+}
+.placeos-ui,
+:where(.placeos-ui, .placeos-ui *)[data-density='standard'] {
+    --height: 40;
+    --radius: 6;
+    --type: 14;
+    --icon: 20;
+    --control-padding: 12px;
+}
+:where(.placeos-ui, .placeos-ui *)[data-density='compact'] {
+    --height: 32;
+    --radius: 5;
+    --type: 14;
+    --icon: 16;
+    --control-padding: 8px;
+}
+:where(.placeos-ui, .placeos-ui *)[data-density='touch'] {
+    --height: 48;
+    --radius: 8;
+    --type: 16;
+    --icon: 24;
+    --control-padding: 16px;
+}
+
+.placeos-ui,
+:where(.placeos-ui, .placeos-ui *)[data-density] {
+    --control-height: calc(var(--height) * 1px);
+    --table-row-height: calc(var(--control-height) + 4 * var(--space));
+    --control-radius: calc(var(--radius) * 1px);
+    --control-text: calc(var(--type) / 16 * 1rem);
+    --icon-size: calc(var(--icon) * 1px);
+}

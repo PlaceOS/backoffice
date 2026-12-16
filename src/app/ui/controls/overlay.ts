@@ -9,11 +9,11 @@ export const PANEL_GAP = 1;
 /** Height of the solid shadow below a floating panel or tooltip (`.select-panel`, `.cdk-menu`, `.tooltip-panel`) */
 export const PANEL_SHADOW = 2;
 
-/** How far the tooltip arrow reaches past the bubble. Matches `--arrow` in styles.css */
+/** How far the tooltip arrow reaches past the bubble. The rotated 8px square extends about 6px */
 export const TOOLTIP_ARROW = 6;
 
-/** Width of the focus ring outside a focused form field (`.field-box`) */
-const FOCUS_RING = 2;
+/** A field has a 2px focus ring and a 2px gap */
+const FOCUS_RING = 4;
 
 /** How far a trigger draws outside its box, above it and below it */
 interface TriggerReach {
@@ -23,7 +23,7 @@ interface TriggerReach {
 
 /** A focused form field draws its focus ring on all sides */
 const FIELD_REACH: TriggerReach = { above: FOCUS_RING, below: FOCUS_RING };
-/** A raised button with an open menu stays at rest, inside its box */
+/** The menu margin leaves space for the pressed button */
 const BUTTON_REACH: TriggerReach = { above: 0, below: 0 };
 
 /**

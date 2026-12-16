@@ -50,7 +50,7 @@ import { SystemStateService } from './system-state.service';
             @if (item.id && item.modules && !hide_exec) {
                 <section exec class="p-4">
                     <h3
-                        class="bg-base-200 mb-2 w-full rounded-sm p-4 text-lg font-medium"
+                        class="section-heading mb-3"
                     >
                         {{ 'COMMON.EXECUTE_COMMAND' | translate }}
                     </h3>
@@ -61,7 +61,7 @@ import { SystemStateService } from './system-state.service';
                 </section>
             }
             <h3
-                class="bg-base-200 mx-auto mb-2 flex w-[calc(100%-2rem)] items-center justify-between gap-2 rounded-sm py-2 pr-2 pl-4 text-lg font-medium"
+                class="section-heading mx-4 mb-3 flex flex-wrap items-center justify-between gap-2"
             >
                 {{ 'SYSTEMS.MODULE_LIST' | translate }}
                 <button
@@ -309,7 +309,7 @@ import { SystemStateService } from './system-state.service';
                         <input
                             type="checkbox"
                             role="switch"
-                            class="block shrink-0"
+                            class="shrink-0"
                             [disabled]="!row.running"
                             [checked]="debugging()[row.id]"
                             [attr.aria-label]="

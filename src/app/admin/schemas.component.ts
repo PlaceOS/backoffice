@@ -43,8 +43,8 @@ function editorSchema(data: JsonSchemaData): JsonSchema {
     selector: 'admin-schemas',
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2">
-                <h2 class="text-2xl">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2">
+                <h2 class="page-heading">
                     {{ 'ADMIN.SCHEMA_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">
@@ -116,7 +116,7 @@ function editorSchema(data: JsonSchemaData): JsonSchema {
                     <div
                         class="bg-base-200 absolute inset-x-2 top-2 bottom-5 flex items-center justify-center rounded-xl"
                     >
-                        <p class="p-8 opacity-30">
+                        <p class="p-8 text-muted">
                             {{ 'ADMIN.SCHEMA_SELECT_MSG' | translate }}
                         </p>
                     </div>

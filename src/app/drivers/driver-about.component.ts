@@ -25,16 +25,11 @@ import { DriverStateService } from './driver-state.service';
     selector: 'driver-about',
     template: `
         <div class="p-4">
-            <section
-                class="mb-4 flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2"
-            >
-                <div class="flex-1 sm:w-1/3">
-                    <div
-                        class="border-base-200 grid gap-2 rounded-sm border p-4"
-                        [style.gridTemplateColumns]="'6rem auto'"
-                    >
+            <section class="mb-4 grid gap-3 xl:grid-cols-2">
+                <div class="min-w-0">
+                    <div class="record-fields">
                         @if (item().default_uri) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'DRIVERS.DEFAULT_URI' | translate }}
                             </div>
                             <div class="overflow-hidden underline select-all">
@@ -47,14 +42,14 @@ import { DriverStateService } from './driver-state.service';
                             </div>
                         }
                         @if (item().default_port) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'DRIVERS.DEFAULT_PORT' | translate }}
                             </div>
                             <div class="mono text-sm select-text">
                                 {{ item().default_port }}
                             </div>
                         }
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'REPOS.SINGULAR' | translate }}
                         </div>
                         <div>
@@ -73,7 +68,7 @@ import { DriverStateService } from './driver-state.service';
                                 }}</a
                             >
                         </div>
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'DRIVERS.MODULE_NAME' | translate }}
                         </div>
                         <div class="mono truncate text-sm select-text">
@@ -85,12 +80,9 @@ import { DriverStateService } from './driver-state.service';
                         />
                     </div>
                 </div>
-                <div class="flex-1 sm:w-1/3">
-                    <div
-                        class="border-base-200 grid gap-2 rounded-sm border p-4"
-                        [style.gridTemplateColumns]="'5.5rem auto'"
-                    >
-                        <div class="flex items-center text-sm font-medium">
+                <div class="min-w-0">
+                    <div class="record-fields">
+                        <div class="record-label">
                             {{ 'COMMON.GIT_COMMIT' | translate }}
                         </div>
                         <div class="flex items-center overflow-hidden">
@@ -113,7 +105,7 @@ import { DriverStateService } from './driver-state.service';
                                 </code>
                             </button>
                         </div>
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'DRIVERS.FILENAME' | translate }}
                         </div>
                         <div class="flex items-center overflow-hidden">
@@ -160,10 +152,8 @@ import { DriverStateService } from './driver-state.service';
             </section>
             @if (item()?.description) {
                 <hr class="text-base-300 my-4" />
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div

@@ -17,11 +17,8 @@ import { TranslatePipe } from '../ui/translate.pipe';
     imports: [IconComponent, TranslatePipe],
     template: `
         @if (available()) {
-            <section
-                data-testid="tenancy-status"
-                class="border-base-200 grid grid-cols-1 gap-2 rounded-sm border p-4 wrap-anywhere sm:grid-cols-[10rem_minmax(0,1fr)]"
-            >
-                <div class="text-sm font-medium">
+            <section data-testid="tenancy-status" class="record-fields">
+                <div class="record-label">
                     {{ 'TENANCY.ENFORCEMENT' | translate }}
                 </div>
                 <div class="flex items-center gap-2 text-sm">
@@ -37,23 +34,23 @@ import { TranslatePipe } from '../ui/translate.pipe';
                         ) | translate
                     }}</span>
                 </div>
-                <div class="text-sm font-medium">
+                <div class="record-label">
                     {{ 'TENANCY.REACH' | translate }}
                 </div>
                 <div class="text-sm">{{ reach_key() | translate }}</div>
-                <div class="text-sm font-medium">
+                <div class="record-label">
                     {{ 'TENANCY.HOME_ORGANISATION' | translate }}
                 </div>
                 <div class="text-sm">
                     {{ home()?.name || ('TENANCY.NONE' | translate) }}
                 </div>
                 @if (partner(); as partner) {
-                    <div class="text-sm font-medium">
+                    <div class="record-label">
                         {{ 'TENANCY.PARTNER' | translate }}
                     </div>
                     <div class="text-sm">{{ partner.name }}</div>
                 }
-                <div class="text-sm font-medium">
+                <div class="record-label">
                     {{ 'TENANCY.SELECTED_ORGANISATION' | translate }}
                 </div>
                 <div class="text-sm">

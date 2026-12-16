@@ -1,5 +1,5 @@
 import { DialogRef } from '@angular/cdk/dialog';
-import { Directive, inject, input } from '@angular/core';
+import { DestroyRef, Directive, inject, input } from '@angular/core';
 
 /**
  * Close the dialog that the element is in on click.
@@ -27,4 +27,26 @@ export class DialogCloseDirective<R = unknown> {
     public close() {
         this._ref?.close(this.result());
     }
+}
+
+/** Keep CDK's positioning area inside the visible screen during zoom and keyboard resize. */
+export function fitDialogToViewport() {
+    const host = inject(DialogRef, { optional: true })?.overlayRef?.hostElement;
+    const viewport = window.visualViewport;
+    if (!host || !viewport) return;
+    const resize = () => {
+        host.style.top = `${viewport.offsetTop}px`;
+        host.style.left = `${viewport.offsetLeft}px`;
+        host.style.width = `${viewport.width}px`;
+        host.style.setProperty('--dialog-height', `${viewport.height}px`);
+        host.style.height = 'var(--dialog-height)';
+        host.classList.toggle('short-dialog', viewport.height < 384);
+    };
+    resize();
+    viewport.addEventListener('resize', resize);
+    viewport.addEventListener('scroll', resize);
+    inject(DestroyRef).onDestroy(() => {
+        viewport.removeEventListener('resize', resize);
+        viewport.removeEventListener('scroll', resize);
+    });
 }

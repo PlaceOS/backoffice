@@ -49,10 +49,10 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                 #trigger
                 (click)="open()"
                 aria-keyshortcuts="Alt+Shift+K"
-                class="border-base-300 flex max-w-[calc(100vw-1rem)] flex-1 items-center rounded-lg border sm:max-w-lg sm:flex-auto"
+                class="border-outline bg-inset shadow-(--shadow-inset) flex min-h-10 max-w-[calc(100vw-1rem)] flex-1 items-center rounded-lg border sm:max-w-lg sm:flex-auto"
             >
                 <icon class="ml-2 text-2xl">search</icon>
-                <p class="w-1/2 flex-1 p-2 text-left text-lg opacity-70">
+                <p class="w-1/2 flex-1 p-2 text-left text-sm text-muted">
                     {{ 'COMMON.VIEW_TYPE' | translate: { name: title() } }}
                 </p>
                 <span class="keycap mr-2 hidden text-xs sm:inline-flex" aria-hidden="true"
@@ -64,13 +64,13 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
             <!-- Below the bar, so the menu button in the bar stays usable.
                  A pointer closes the picker here; the keyboard uses Close or Escape. -->
             <div
-                class="animate-fade-in bg-base-100/80 absolute inset-x-0 top-full h-dvh"
+                class="animate-fade-in bg-(--backdrop) absolute inset-x-0 top-full h-dvh"
                 aria-hidden="true"
                 (click)="close()"
             ></div>
             <!-- Leave room for the shell's creation toolbar below the picker. -->
             <div
-                class="animate-dialog-enter bg-base-100 border-base-300 absolute top-[calc(100%+0.5rem)] left-1/2 flex h-[calc(100dvh-9.5rem)] w-lg max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col space-y-2 overflow-y-auto rounded-sm border shadow-sm"
+                class="animate-dialog-enter bg-surface border-rim absolute top-[calc(100%+0.5rem)] left-1/2 flex h-[calc(100dvh-9.5rem)] w-lg max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col space-y-2 overflow-y-auto rounded-lg border shadow-(--shadow-elevated)"
             >
                     <div
                         class="border-base-300 relative flex items-center border-b"
@@ -83,7 +83,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                         <input
                             #search_input
                             [attr.aria-label]="'COMMON.SEARCH_FOR' | translate: { name: title() }"
-                            class="flex-1 border-none bg-transparent py-4 pr-4 pl-10"
+                            class="min-w-0 flex-1 border-none bg-transparent py-4 pr-4 pl-10 focus-visible:-outline-offset-3"
                             [(ngModel)]="search"
                             (ngModelChange)="updateSearch($event)"
                             [placeholder]="
@@ -151,7 +151,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                     }
                     <div class="flex w-full flex-wrap items-center justify-between gap-x-2 px-4 text-sm">
                         @let t = total();
-                        <span class="opacity-70">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
+                        <span class="text-muted">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
                         @if (search().trim() || selected_filters().length) {
                             <button type="button" class="min-h-8 underline" (click)="clearSearch()">
                                 {{ 'COMMON.CLEAR_SEARCH' | translate }}
@@ -160,6 +160,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                     </div>
                     <div class="border-base-300 flex min-h-48 flex-1 flex-col">
                         @if (items().length) {
+                            <!-- Each 64px row has 4px above and below it. -->
                             <virtual-scroll
                                 [item_size]="72"
                                 [items]="items()"
@@ -181,7 +182,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                             </div>
                         } @else {
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-70"
+                                class="bg-base-200 p-2 text-center text-sm text-muted"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
@@ -190,7 +191,6 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                             <ng-template
                                 #item_display
                                 let-item="item"
-                                let-idx="index"
                             >
                                 <a
                                     [routerLink]="
@@ -205,8 +205,8 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                                     "
                                     routerLinkActive="active"
                                     [appTooltip]="route() === 'zones' ? item.id : ''"
-                                    [class.bg-base-content/5]="idx % 2 === 1"
-                                    class="m-2 block max-w-[calc(100vw-2rem)] rounded-sm p-2 text-left"
+                                    ariaCurrentWhenActive="page"
+                                    class="mx-2 my-[4px] flex h-[64px] flex-col justify-center rounded-md px-3 text-left focus-visible:-outline-offset-2"
                                     (click)="close()"
                                 >
                                     <item-list-label [item]="item" [route]="route()" />
@@ -227,7 +227,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                         } @else if (!loading()) {
                             <!-- The search box shows a spinner while the list loads -->
                             <div
-                                class="flex flex-col items-center justify-center p-8 opacity-70"
+                                class="flex flex-col items-center justify-center p-8 text-muted"
                             >
                                 <p>
                                     {{
@@ -250,11 +250,17 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                 position: relative;
             }
             a:hover {
-                background-color: rgba(0, 0, 0, 0.2);
+                background: var(--inset);
             }
             a.active {
-                background-color: var(--secondary) !important;
-                color: #fff;
+                background: var(--tint);
+                color: var(--accent);
+                box-shadow: inset 3px 0 var(--primary);
+            }
+            @media (forced-colors: active) {
+                a.active {
+                    text-decoration: underline;
+                }
             }
         `,
     ],

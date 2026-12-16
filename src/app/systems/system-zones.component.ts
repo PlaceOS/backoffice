@@ -62,15 +62,11 @@ import { SystemStateService } from './system-state.service';
                 </button>
             </section>
             @if (zone_issues()) {
-                <div
-                    class="item-center border-warning bg-warning/10 mx-4 mb-2 flex gap-2 overflow-hidden rounded-sm border"
-                >
-                    <div
-                        class="bg-warning text-warning-content flex h-full items-center p-1 text-2xl"
-                    >
+                <div class="inline-alert warning mx-4 mb-2">
+                    <div class="alert-icon">
                         <icon>brightness_alert</icon>
                     </div>
-                    <div class="mono px-2 py-3 text-xs">
+                    <div class="alert-message">
                         {{ zone_issues() }}
                     </div>
                 </div>

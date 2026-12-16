@@ -51,11 +51,36 @@ test.describe('Navigation', () => {
                     await expect(sidebarSearch(page)).toHaveAccessibleName(
                         `Search for ${title}...`,
                     );
-                    await expect(menuLink(page, route)).toHaveClass(
-                        /text-secondary-content/,
+                    await expect(menuLink(page, route)).toHaveAttribute(
+                        'aria-current',
+                        'page',
                     );
                 });
             }
+        });
+
+        test('compact navigation persists across sections', async ({
+            page,
+        }) => {
+            await new FeaturePage(page, 'systems').goto();
+            const collapse = page.getByRole('button', {
+                name: 'Collapse menu',
+            });
+            const expand = page.getByRole('button', { name: 'Expand menu' });
+            await expect(collapse).toHaveAttribute('aria-expanded', 'true');
+            const menu = page.getByRole('navigation', { name: 'Main menu' });
+            const width = () => menu.evaluate((el) => el.clientWidth);
+            const expanded_width = await width();
+            await collapse.click();
+            await expect.poll(width).toBeLessThan(expanded_width);
+            await expect(expand).toHaveAttribute('aria-expanded', 'false');
+            await menu.getByRole('link', { name: 'Zones' }).click();
+            await expect(sidebarSearch(page)).toHaveAccessibleName(
+                'Search for Zones...',
+            );
+            await expect(expand).toHaveAttribute('aria-expanded', 'false');
+            await expand.click();
+            await expect(collapse).toHaveAttribute('aria-expanded', 'true');
         });
 
         test('opens Manage Instance', async ({ page }) => {
@@ -87,9 +112,13 @@ test.describe('Navigation', () => {
         await zones.gotoItem('zone-level-1', 'systems');
 
         await expect(page).toHaveURL(/#\/zones\/zone-level-1\/systems$/);
-        await expect(zones.itemName).toHaveText('Level 1');
         await expect(
-            page.locator('item-tablist a[href*="/systems"]'),
+            page.getByRole('heading', { name: 'Level 1', level: 1 }),
+        ).toBeVisible();
+        await expect(
+            page
+                .getByRole('navigation', { name: 'Level 1' })
+                .getByRole('link', { name: 'Systems' }),
         ).toHaveAttribute('aria-current', 'page');
     });
 

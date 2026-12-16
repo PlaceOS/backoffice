@@ -36,27 +36,20 @@ import { TranslatePipe } from '../ui/translate.pipe';
     template: `
         <div class="p-4">
             @if (requires_parent()) {
-                <div
-                    class="item-center border-warning bg-warning/10 mb-2 flex gap-2 overflow-hidden rounded-sm border"
-                >
-                    <div
-                        class="bg-warning text-warning-content flex h-full min-h-10 items-center p-1 text-2xl"
-                    >
+                <div class="inline-alert warning mb-2">
+                    <div class="alert-icon">
                         <icon>warning</icon>
                     </div>
-                    <div class="mono px-2 py-3 text-xs">
+                    <div class="alert-message">
                         {{ 'ZONES.TAG_WARNING' | translate }}
                     </div>
                 </div>
             }
             <section class="mb-4 flex space-x-2">
                 <div class="w-1/3 flex-1">
-                    <div
-                        class="border-base-200 grid gap-2 rounded-sm border p-4"
-                        [style.gridTemplateColumns]="'5.5rem auto'"
-                    >
+                    <div class="record-fields">
                         @if (item()?.parent_id) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'ZONES.PARENT_ID' | translate }}
                             </div>
                             <div>
@@ -79,7 +72,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             </div>
                         }
                         @if (item()?.location) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'ZONES.LOCATION' | translate }}
                             </div>
                             <div class="select-text">
@@ -87,25 +80,25 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             </div>
                         }
                         @if (item()?.code) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'ZONES.CODE' | translate }}
                             </div>
                             <div class="select-text">{{ item()?.code }}</div>
                         }
                         @if (item()?.type) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'ZONES.TYPE' | translate }}&nbsp;
                             </div>
                             <div class="select-text">{{ item()?.type }}</div>
                         }
                         @if (item()?.count) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'ZONES.COUNT' | translate }}
                             </div>
                             <div class="select-text">{{ item()?.count }}</div>
                         }
                         @if (item()?.capacity) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'ZONES.CAPACITY' | translate }}
                             </div>
                             <div class="select-text">
@@ -113,7 +106,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             </div>
                         }
                         @if (item()?.timezone) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'COMMON.TIMEZONE' | translate }}
                             </div>
                             <div class="mono text-sm select-text">
@@ -121,7 +114,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             </div>
                         }
                         @if (item()?.map_id) {
-                            <div class="flex items-center text-sm font-medium">
+                            <div class="record-label">
                                 {{ 'ZONES.MAP_URL' | translate }}
                             </div>
                             <a
@@ -131,22 +124,20 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             >
                         }
                         @if (item()?.tags) {
-                            <div
-                                class="flex items-center text-sm font-medium"
-                                for="tags"
-                            >
+                            <div class="record-label" for="tags">
                                 {{ 'ZONES.TAGS' | translate }}
                             </div>
                             <div class="-mx-1 flex flex-1 flex-wrap">
                                 @for (tag of tag_list(); track tag) {
                                     <div
-                                        class="mono bg-base-200 m-1 h-6 rounded-sm px-2 py-1 text-[0.625rem] select-text"
+                                        tag
+                                        class="mono m-1 max-w-full whitespace-normal select-text"
                                     >
                                         {{ tag }}
                                     </div>
                                 }
                                 @if (!tag_list()?.length) {
-                                    <span class="opacity-30">
+                                    <span class="text-muted">
                                         {{ 'ZONES.TAGS_EMPTY' | translate }}
                                     </span>
                                 }
@@ -163,9 +154,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                         <div
                             class="border-base-200 flex flex-col rounded-sm border"
                         >
-                            <header
-                                class="bg-base-200 w-full rounded-sm px-4 py-3 text-lg font-medium"
-                            >
+                            <header class="section-heading px-4 py-3">
                                 {{ 'COMMON.EXECUTE_COMMAND' | translate }}
                             </header>
                             <div class="w-full p-2">
@@ -201,10 +190,8 @@ import { TranslatePipe } from '../ui/translate.pipe';
             </section>
             @if (item()?.description) {
                 <hr class="text-base-300 my-4" />
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div

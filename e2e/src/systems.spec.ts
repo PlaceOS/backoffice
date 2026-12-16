@@ -57,11 +57,29 @@ test.describe('Systems', () => {
     });
 
     test.describe('US-SYS-002: Create New System', () => {
-        test('AC-SYS-002-2: required fields are checked', async () => {
+        test('AC-SYS-002-2: required fields are checked', async ({ page }) => {
             await systems.goto();
             await systems.openAddModal();
-
+            await page.setViewportSize({ width: 320, height: 600 });
+            await page.evaluate(() =>
+                document.documentElement.style.setProperty(
+                    '--font-size',
+                    '24px',
+                ),
+            );
             await systems.saveButton.click();
+            const footer = systems.dialog.locator('footer');
+            const summary = footer.getByRole('alert');
+            await expect(summary).toBeInViewport({ ratio: 1 });
+            expect(
+                await summary.evaluate(
+                    (el) => el.scrollHeight <= el.clientHeight,
+                ),
+            ).toBe(true);
+            await expect(
+                footer.getByRole('button', { name: 'Cancel' }),
+            ).toBeInViewport({ ratio: 1 });
+            await expect(systems.saveButton).toBeInViewport({ ratio: 1 });
 
             await expect(systems.dialog).toBeVisible();
             await expect(
@@ -99,6 +117,11 @@ test.describe('Systems', () => {
             await systems.gotoItem(ACTIVITY_SPACE);
             await systems.openEditModal();
             await systems.nameField.fill('01.G.01 Quiet Room');
+            const signage = systems.dialog.getByRole('checkbox', {
+                name: 'Signage',
+            });
+            const checked = await signage.isChecked();
+            await signage.setChecked(!checked);
             await systems.saveButton.click();
             await expect(systems.dialog).toBeHidden();
 
@@ -106,6 +129,28 @@ test.describe('Systems', () => {
             await systems.waitForItemDetails();
             await systems.openEditModal();
             await expect(systems.nameField).toHaveValue('01.G.01 Quiet Room');
+            await expect(signage).toBeChecked({ checked: !checked });
+        });
+
+        test('clicking outside the editor keeps a draft until discard is confirmed', async ({
+            page,
+        }) => {
+            await systems.gotoItem(ACTIVITY_SPACE);
+            await systems.openEditModal();
+            const signage = systems.dialog.getByRole('checkbox', {
+                name: 'Signage',
+            });
+            const checked = await signage.isChecked();
+            await signage.setChecked(!checked);
+            await page
+                .locator('.cdk-overlay-backdrop')
+                .click({ position: { x: 10, y: 10 } });
+            const prompt = page.getByRole('dialog', {
+                name: 'Discard changes?',
+            });
+            await prompt.getByRole('button', { name: 'Cancel' }).click();
+            await expect(signage).toBeChecked({ checked: !checked });
+            await systems.discardChanges();
         });
 
         test('AC-SYS-003-4: closing the modal discards changes', async () => {

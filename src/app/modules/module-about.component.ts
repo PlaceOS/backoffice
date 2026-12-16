@@ -27,44 +27,37 @@ import { ModuleStateService } from './module-state.service';
     template: `
         <div class="p-4">
             <section class="flex flex-col gap-2">
-                <div
-                    class="border-base-200 grid flex-1 gap-2 rounded-sm border p-4"
-                    [style.gridTemplateColumns]="'4.5rem auto'"
-                >
+                <div class="record-fields flex-1">
                     @if (item.notes) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'MODULES.NOTES' | translate }}
                         </div>
                         <div class="select-text">{{ item.notes }}</div>
                     }
                     @if (item.ip) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'MODULES.IP_ADDRESS' | translate }}
                         </div>
                         <div class="mono select-text">{{ item.ip }}</div>
                     }
                     @if (item.port > 1) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'MODULES.PORT_NUMBER' | translate }}
                         </div>
                         <div class="mono select-text">{{ item.port }}</div>
                     }
                     @if (item.tls || item.udp) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'MODULES.PROTOCOL' | translate }}
                         </div>
                         <div class="flex items-center">
                             @if (item.tls) {
-                                <code
-                                    class="bg-success text-base-100 select-text"
-                                >
+                                <code tag="success" class="select-text">
                                     TLS
                                 </code>
                             }
                             @if (item.udp) {
-                                <code
-                                    class="bg-success text-base-100 select-text"
-                                >
+                                <code tag="success" class="select-text">
                                     UDP
                                 </code>
                             }
@@ -72,7 +65,7 @@ import { ModuleStateService } from './module-state.service';
                     }
                     @let driver_value = driver();
                     @if (driver_value) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'DRIVERS.SINGULAR' | translate }}
                         </div>
                         <a
@@ -89,7 +82,7 @@ import { ModuleStateService } from './module-state.service';
                     }
                     @let system_value = system();
                     @if (system_value) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'SYSTEMS.SINGULAR' | translate }}
                         </div>
                         <a
@@ -105,7 +98,7 @@ import { ModuleStateService } from './module-state.service';
                     }
                     @let edge_value = edge();
                     @if (edge_value) {
-                        <div class="flex items-center text-sm font-medium">
+                        <div class="record-label">
                             {{ 'COMMON.EDGE' | translate }}
                         </div>
                         <div class="flex items-center">
@@ -167,8 +160,10 @@ import { ModuleStateService } from './module-state.service';
                         </button>
                     }
                 </div>
-                <div class="border-base-200 flex gap-2 rounded-xl border p-2">
-                    <h3 class="flex-1 p-2 text-lg font-medium">
+                <div
+                    class="border-divider flex items-center gap-2 rounded-lg border px-4 py-3"
+                >
+                    <h3 class="section-heading flex-1">
                         {{ 'MODULES.CONTROLS' | translate }}
                     </h3>
                     <button

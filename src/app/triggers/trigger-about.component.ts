@@ -26,10 +26,7 @@ import { TriggerStateService } from './trigger-state.service';
     template: `
         <div class="h-full w-full overflow-auto p-4">
             <section class="mb-4 flex space-x-2">
-                <div
-                    class="border-base-200 grid w-1/3 flex-1 gap-2 rounded-sm border p-4"
-                    [style.gridTemplateColumns]="'5.5rem auto'"
-                >
+                <div class="record-fields flex-1">
                     <item-timestamps
                         [created_at]="item.created_at"
                         [updated_at]="item.updated_at"
@@ -38,10 +35,8 @@ import { TriggerStateService } from './trigger-state.service';
             </section>
             @if (item?.description) {
                 <hr class="text-base-300 my-4" />
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div

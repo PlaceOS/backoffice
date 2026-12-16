@@ -17,7 +17,10 @@ import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
 import { waitForEvent } from '../common/signals';
 import { ApplicationIcon, DialogEvent } from '../common/types';
-import { DialogCloseDirective } from '../ui/controls/dialog';
+import {
+    DialogCloseDirective,
+    fitDialogToViewport,
+} from '../ui/controls/dialog';
 import { SpinnerComponent } from '../ui/controls/spinner.component';
 import { DialogTitleDirective } from '../ui/dialog-title.directive';
 import { IconComponent } from '../ui/icon.component';
@@ -203,18 +206,19 @@ export async function confirmAndRun(
 
 @Component({
     selector: 'confirm-modal',
+    host: { class: 'block' },
     template: `
         <header
-            class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] min-w-[20rem] items-center rounded-sm border-none p-2"
+            class="bg-surface border-divider sticky top-0 z-10 border-b px-5 py-4"
         >
-            <h2 appDialogTitle class="px-2 text-xl font-medium">
+            <h2 appDialogTitle>
                 {{ result() ? result().title : (title | translate) }}
             </h2>
         </header>
         @if (result(); as receipt) {
             <main
                 result
-                class="flex w-md max-w-[85vw] flex-col space-y-3 p-4 sm:h-auto"
+                class="flex w-md max-w-[min(85vw,100%)] flex-col space-y-3 p-4 sm:h-auto"
             >
                 @if (receipt.items.length) {
                     <ul
@@ -232,7 +236,7 @@ export async function confirmAndRun(
                                     {{ item.name }}
                                 </span>
                                 <button
-                                    class="mono shrink-0 text-xs opacity-70 hover:opacity-100"
+                                    class="mono text-muted shrink-0 text-xs hover:underline"
                                     [attr.data-id]="item.id"
                                     (click)="copyId(item.id)"
                                 >
@@ -253,7 +257,7 @@ export async function confirmAndRun(
                         @for (item of receipt.failed; track item.id) {
                             <p class="text-xs">
                                 {{ item.type }} — {{ item.name }}
-                                <span class="mono opacity-70">
+                                <span class="mono text-muted">
                                     {{ item.id }}
                                 </span>
                             </p>
@@ -271,7 +275,7 @@ export async function confirmAndRun(
                         @for (item of receipt.skipped; track item.id) {
                             <p class="text-xs">
                                 {{ item.type }} — {{ item.name }}
-                                <span class="mono opacity-70">
+                                <span class="mono text-muted">
                                     {{ item.id }}
                                 </span>
                             </p>
@@ -279,14 +283,14 @@ export async function confirmAndRun(
                     </div>
                 }
                 @if (receipt.note) {
-                    <p class="text-xs opacity-70">{{ receipt.note }}</p>
+                    <p class="text-muted text-xs">{{ receipt.note }}</p>
                 }
                 <button btn ripple class="w-full" (click)="copyAll()">
                     {{ 'CASCADE.RECEIPT_COPY' | translate }}
                 </button>
             </main>
             <footer
-                class="bg-base-200 sticky bottom-0 m-2 flex items-center justify-center rounded-sm border-none p-2"
+                class="bg-surface border-divider sticky bottom-0 flex justify-end border-t p-4"
             >
                 <button btn ripple name="close" class="flex-1" appDialogClose>
                     {{ 'COMMON.CLOSE' | translate }}
@@ -294,10 +298,14 @@ export async function confirmAndRun(
             </footer>
         } @else if (!loading()) {
             <main
-                class="flex w-md max-w-[85vw] flex-col items-center space-y-4 p-4 sm:h-auto"
+                class="flex w-md max-w-[min(85vw,100%)] flex-col items-center space-y-4 p-4 sm:h-auto"
             >
                 <icon [icon]="icon" class="text-5xl" />
-                <p content class="text-center" [innerHTML]="content"></p>
+                <p
+                    content
+                    class="text-center wrap-anywhere"
+                    [innerHTML]="content"
+                ></p>
                 <p
                     extra
                     [class]="'text-' + extra[0] + ' text-center text-sm'"
@@ -322,7 +330,7 @@ export async function confirmAndRun(
                             {{ option.label }}
                         </label>
                         @if (option.description) {
-                            <p class="pl-[1.625rem] text-xs opacity-70">
+                            <p class="text-muted pl-[1.625rem] text-xs">
                                 {{ option.description }}
                             </p>
                         }
@@ -331,7 +339,7 @@ export async function confirmAndRun(
                                 @if (isLoadingDetails(option.id)) {
                                     <div
                                         details-loading
-                                        class="flex items-center space-x-2 opacity-60"
+                                        class="text-muted flex items-center space-x-2"
                                     >
                                         <app-spinner diameter="16" />
                                         <span>
@@ -346,7 +354,7 @@ export async function confirmAndRun(
                                     </p>
                                 } @else if (detailsFor(option.id); as detail) {
                                     @for (line of detail.scope; track line) {
-                                        <p class="text-xs opacity-70">
+                                        <p class="text-muted text-xs">
                                             {{ line }}
                                         </p>
                                     }
@@ -365,7 +373,7 @@ export async function confirmAndRun(
                                     } @else {
                                         <p
                                             details-empty
-                                            class="text-xs opacity-60"
+                                            class="text-muted text-xs"
                                         >
                                             {{ 'CASCADE.NOTHING' | translate }}
                                         </p>
@@ -400,21 +408,15 @@ export async function confirmAndRun(
         }
         @if (!loading() && !result()) {
             <footer
-                class="bg-base-200 sticky bottom-0 m-2 flex items-center justify-center space-x-2 rounded-sm border-none p-2"
+                class="bg-surface border-divider sticky bottom-0 flex flex-wrap justify-end gap-3 border-t p-4"
             >
-                <button
-                    btn
-                    ripple
-                    class="inverse bg-base-100 flex-1"
-                    appDialogClose
-                >
+                <button btn ripple class="inverse" appDialogClose>
                     {{ cancel_text | translate }}
                 </button>
                 <button
                     btn
                     ripple
                     name="accept"
-                    class="flex-1"
                     [class.error]="destructive"
                     [disabled]="resolving() || blocked()"
                     (click)="onConfirm()"
@@ -424,7 +426,6 @@ export async function confirmAndRun(
             </footer>
         }
     `,
-    styles: [``],
     imports: [
         DialogCloseDirective,
         SpinnerComponent,
@@ -568,6 +569,7 @@ export class ConfirmModalComponent implements OnInit {
     public readonly enableClose = () => (this._dialog_ref.disableClose = false);
 
     constructor() {
+        fitDialogToViewport();
         // Block Escape and backdrop dismissal while the action runs. The CDK
         // dialog nulls `componentInstance` on close, so a dismissal
         // mid-action makes the caller's later `loading.set()` throw. The
