@@ -209,6 +209,29 @@ test.describe('Systems', () => {
         });
     });
 
+    test('the duplicate dialog explains the copy limit and rejects fractions', async ({
+        page,
+    }) => {
+        await systems.gotoItem(ACTIVITY_SPACE);
+        await systems.openActionMenu();
+        await page.getByRole('menuitem', { name: /duplicate/i }).click();
+        const copies = systems.dialog.getByRole('spinbutton', {
+            name: 'Number of copies',
+        });
+        const duplicate = systems.dialog.getByRole('button', {
+            name: 'Duplicate',
+        });
+        await expect(copies).toHaveAccessibleDescription(/1 to 50/);
+        for (const value of ['1.5', '51']) {
+            await copies.fill(value);
+            await copies.press('Tab');
+            await expect(copies).toHaveAttribute('aria-invalid', 'true');
+            await expect(duplicate).toBeDisabled();
+        }
+        await copies.fill('50');
+        await expect(duplicate).toBeEnabled();
+    });
+
     test.describe('US-SYS-004: Delete System', () => {
         test('AC-SYS-004-1: asks for confirmation', async () => {
             await systems.gotoItem(ACTIVITY_SPACE);
@@ -388,6 +411,30 @@ test.describe('Systems', () => {
                     }),
                 ).toBeVisible();
             }
+        });
+
+        test('zone search excludes pending selections and explains an empty result', async ({
+            page,
+        }) => {
+            await systems.gotoItem(ACTIVITY_SPACE, 'zones');
+            const search = page.getByPlaceholder('Search for zones...');
+            await search.fill('Level 1');
+            const options = page.getByRole('option');
+            await expect(options.first()).toHaveAccessibleName(/bld-01_lvl-1$/);
+            await search.press('ArrowDown');
+            await page.keyboard.press('Enter');
+            await page.keyboard.type('Level 1');
+            await expect(search).toHaveValue('Level 1');
+            await expect(
+                page.getByRole('option', { name: /bld-03_lvl-1$/ }),
+            ).toBeVisible();
+            await expect(
+                page.getByRole('option', { name: /bld-01_lvl-1$/ }),
+            ).toHaveCount(0);
+            await search.fill('No such zone');
+            await expect(page.getByRole('listbox')).toHaveText(
+                'No matching results',
+            );
         });
 
         test('a zone draft survives tab changes and asks before leaving the system', async ({

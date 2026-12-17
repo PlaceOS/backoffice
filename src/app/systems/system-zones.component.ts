@@ -271,8 +271,9 @@ export class SystemZonesComponent {
     public readonly query_fn = (_: string, signal?: AbortSignal) =>
         queryZones({ q: _ }, { signal }).then((resp) => resp.data);
 
-    public readonly exclude_fn = (zone: Zone, __: string) =>
-        this.item.zones.indexOf(zone.id) >= 0;
+    public readonly exclude_fn = (zone: Zone) =>
+        this.item_signal()?.zones?.includes(zone.id) ||
+        this.pending_zones().some((pending) => pending.id === zone.id);
 
     public readonly removeZone = (z) =>
         z.pending
@@ -281,8 +282,10 @@ export class SystemZonesComponent {
               )
             : this._service.removeZone(z);
 
-    public readonly addPendingZone = (z) =>
-        this.pending_zones.update((pending) => [...pending, z]);
+    public addPendingZone(zone: Zone) {
+        if (this.exclude_fn(zone)) return;
+        this.pending_zones.update((pending) => [...pending, zone]);
+    }
 
     /** Adds the pending zones to the system. False when the save fails */
     public readonly savePendingZones = async () => {
@@ -331,10 +334,6 @@ export class SystemZonesComponent {
         this._drafts.current.moved = {};
         this.zone_order.set([]);
         this.pending_zones.set([]);
-    }
-
-    public get item() {
-        return this._service.active_item;
     }
 
     public async reorder([previous, current]: [number, number]) {

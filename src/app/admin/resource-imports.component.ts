@@ -214,11 +214,16 @@ export interface ExternalResource {
                         >
                             <icon>publish</icon>
                         </button>
+                        @let view_label =
+                            ('ADMIN.RESOURCE_IMPORTS_VIEW' | translate) +
+                            ': ' +
+                            row.display_name;
                         @if (row.system_id) {
                             <a
                                 icon
                                 default
                                 ripple
+                                [attr.aria-label]="view_label"
                                 [appTooltip]="
                                     'ADMIN.RESOURCE_IMPORTS_VIEW' | translate
                                 "
@@ -231,7 +236,12 @@ export interface ExternalResource {
                                 <icon>visibility</icon>
                             </a>
                         } @else {
-                            <button icon default disabled>
+                            <button
+                                icon
+                                default
+                                disabled
+                                [attr.aria-label]="view_label"
+                            >
                                 <icon>visibility</icon>
                             </button>
                         }
