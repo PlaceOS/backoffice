@@ -17,6 +17,9 @@
     --base-content: var(--text);
     --secondary: var(--primary);
     --secondary-content: var(--primary-content);
+    /* Reserve the brand red for accents such as navigation and selection. */
+    --button-primary: #202840;
+    --button-primary-content: #fff;
     --neutral: var(--outline);
     --warn: var(--warning);
     --warn-content: var(--surface);
@@ -27,6 +30,11 @@
     font: var(--font-body);
     color: var(--text);
     background: var(--canvas);
+}
+
+.placeos-ui.theme-dark {
+    --button-primary: #e8ebf5;
+    --button-primary-content: #202840;
 }
 
 :where(.placeos-ui) :focus-visible {
@@ -1664,17 +1672,22 @@ input[type='checkbox']:disabled {
         background var(--hover);
 
     &:is([btn]:not(.inverse, .clear, .base, [icon]), [icon][primary]) {
-        --button-shadow-color: color-mix(in srgb, var(--primary) 65%, black);
-        background: var(--primary);
-        color: var(--primary-content);
+        --button-shadow-color: color-mix(
+            in srgb,
+            var(--button-primary) 65%,
+            black
+        );
+        background: var(--button-primary);
+        color: var(--button-primary-content);
         border-color: var(--button-shadow-color);
         .theme-dark & {
-            border-color: color-mix(in srgb, var(--primary) 65%, white);
+            border-color: color-mix(in srgb, var(--button-primary) 65%, white);
         }
     }
 
     &.error {
-        --primary: #be2726;
+        --button-primary: #be2726;
+        --button-primary-content: #fff;
     }
 
     &[icon] {
