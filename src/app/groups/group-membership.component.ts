@@ -25,11 +25,11 @@ import { groupPermissionLabels } from './group-permissions';
     host: { '[class.section-loading]': 'loading()' },
     template: `
         @let opts = members().options;
-        <div class="flex h-full min-w-0 flex-col">
-            <section class="flex items-center gap-2 p-4">
+        <div class="@container flex h-full min-w-0 flex-col">
+            <section class="grid items-center gap-2 p-4 @min-[28rem]:grid-cols-[minmax(0,1fr)_auto]">
                 <item-search-field
                     [placeholder]="opts.search | translate"
-                    class="h-(--control-height) min-w-0 flex-1"
+                    class="h-(--control-height) min-w-0"
                     [query_fn]="query_fn"
                     [exclude]="exclude_fn"
                     [clear_on_select]="true"
@@ -42,7 +42,7 @@ import { groupPermissionLabels } from './group-permissions';
                     [appTooltip]="opts.many + '_BULK' | translate"
                     (click)="members().bulkAdd()"
                 >
-                    <icon class="mr-2">playlist_add</icon>
+                    <icon>playlist_add</icon>
                     {{ opts.many + '_BULK' | translate }}
                 </button>
             </section>

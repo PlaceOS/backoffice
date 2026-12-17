@@ -255,12 +255,15 @@ test.describe('Groups', () => {
                 'No users associated with this group',
             );
 
-            await searchAndPick(
-                page,
-                page.getByPlaceholder('Search for users...'),
-                'Chris',
-                'Chris Anderson',
-            );
+            await page.setViewportSize({ width: 320, height: 640 });
+            const search = page.getByPlaceholder('Search for users...');
+            await search.fill('Chris');
+            const option = page.getByRole('option', { name: 'Chris Anderson' });
+            await expect(option).toBeVisible();
+            expect(
+                await search.evaluate((input) => input.clientWidth),
+            ).toBeGreaterThan(120);
+            await option.click();
 
             // Reception gives Read to members by default
             const row = await groups.tableRow('Chris Anderson');

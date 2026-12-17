@@ -209,6 +209,35 @@ test.describe('Admin', () => {
     });
 
     test.describe('US-ADM-004: View Database Status', () => {
+        test('the tablet section menu opens Application Keys and keeps both actions in view', async ({
+            page,
+        }) => {
+            await admin.gotoSection('database');
+            await page.locator('sidebar-menu button[user]').click();
+            await page
+                .getByRole('group', { name: 'Display density' })
+                .getByText('Touch', { exact: true })
+                .click();
+            await page.keyboard.press('Escape');
+            await page.setViewportSize({ width: 768, height: 850 });
+            const first = await admin.exportZoneTreeButton.boundingBox();
+            const second = await admin.importZoneTreeButton.boundingBox();
+            expect(
+                first.x + first.width <= second.x ||
+                    first.y + first.height <= second.y,
+            ).toBe(true);
+            await page.getByRole('button', { name: 'Manage Instance' }).click();
+            await page
+                .getByRole('menuitem', { name: 'Application Keys' })
+                .click();
+            await page.setViewportSize({ width: 320, height: 640 });
+            for (const name of ['Add App Key', 'Quick Create']) {
+                await expect(
+                    admin.section.getByRole('button', { name }),
+                ).toBeInViewport({ ratio: 1 });
+            }
+        });
+
         test('AC-ADM-004-4: export asks for the parent zones first', async () => {
             await admin.gotoSection('database');
             await admin.exportZoneTreeButton.click();
@@ -439,6 +468,26 @@ test.describe('Admin', () => {
         test.beforeEach(async ({ page }) => {
             await seedMockData(page, 'device_proxies', DEVICE_PROXIES);
             await admin.gotoSection('device-proxies');
+        });
+
+        test('a narrow row keeps the proxy name visible and puts actions in details', async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width: 320, height: 640 });
+            await expect(
+                admin.section.getByText('E2E Lobby Camera'),
+            ).toBeInViewport({
+                ratio: 1,
+            });
+            const edit = admin.deviceProxyEditButton('E2E Lobby Camera');
+            await expect(edit).toBeHidden();
+            await admin.section
+                .getByRole('button', { name: 'Show details' })
+                .click();
+            await edit.click();
+            await expect(admin.dialog.getByLabel('Name')).toHaveValue(
+                'E2E Lobby Camera',
+            );
         });
 
         test('lists the proxies of the login domain without secret values', async () => {

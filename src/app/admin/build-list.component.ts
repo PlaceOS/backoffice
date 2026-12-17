@@ -212,7 +212,7 @@ function cancelBuildJob(job: string) {
                 <h2 class="page-heading flex-auto">
                     {{ 'ADMIN.BUILD_LIST_HEADER' | translate }}
                 </h2>
-                <app-form-field class="no-subscript w-80 max-w-full">
+                <app-form-field class="no-subscript w-80 max-w-[calc(100%-var(--control-height)-0.5rem)]">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">search</icon>
                     </div>

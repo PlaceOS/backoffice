@@ -30,13 +30,14 @@ import { TranslatePipe } from '../ui/translate.pipe';
                 class="flex h-full w-px flex-1 flex-col overflow-hidden"
                 [inert]="menu.open()"
             >
-                @if (!desktop()) {
+                @if (!show_section_nav()) {
                     <div
-                        class="border-divider flex items-center gap-2 border-b p-2 sm:hidden"
+                        class="border-divider flex items-center gap-2 border-b p-2"
                     >
                         <button
                             icon
                             ripple
+                            class="sm:hidden"
                             #menu_button
                             (click)="menu.show(menu_button)"
                             [attr.aria-label]="'COMMON.MENU' | translate"
@@ -84,7 +85,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                 <div class="z-0 flex h-1/2 flex-1">
                     <nav
                         admin-nav
-                        class="border-divider relative z-10 hidden h-full w-56 shrink-0 space-y-1 overflow-auto border-r px-2 py-4 sm:block"
+                        class="border-divider relative z-10 hidden h-full w-56 shrink-0 space-y-1 overflow-auto border-r px-2 py-4 lg:block"
                         [attr.aria-label]="'COMMON.MANAGE' | translate"
                     >
                         @for (item of tab_list(); track item.id) {
@@ -100,9 +101,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             >
                                 <div class="flex w-full items-center space-x-2">
                                     <icon class="text-xl" [icon]="item.icon" />
-                                    <span class="hidden sm:block">{{
-                                        item.name
-                                    }}</span>
+                                    <span>{{ item.name }}</span>
                                 </div>
                             </a>
                         }
@@ -187,7 +186,7 @@ export class PlaceComponent implements OnInit {
     private _service = inject(ActiveItemService);
     private _debug = inject(PlaceDebugService);
 
-    public readonly desktop = mediaQuery('(min-width: 40rem)');
+    public readonly show_section_nav = mediaQuery('(min-width: 64rem)');
     public readonly debug_position = this._debug.position;
 
     public readonly tab_list = computed(() =>

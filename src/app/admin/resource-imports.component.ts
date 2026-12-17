@@ -62,7 +62,7 @@ export interface ExternalResource {
                 <h2
                     #heading
                     tabindex="-1"
-                    class="text-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                    class="page-heading outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
                 >
                     {{ 'ADMIN.RESOURCE_IMPORTS_HEADER' | translate }}
                 </h2>
@@ -75,6 +75,7 @@ export interface ExternalResource {
                         {{ 'ADMIN.RESOURCE_IMPORTS_PREFIX' | translate }}
                     </span>
                     <admin-domain-select
+                        class="max-w-full min-w-0"
                         key="resource-imports"
                         labelled_by="resource-imports-prefix"
                         field_class="no-subscript w-56 max-w-full"

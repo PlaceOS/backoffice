@@ -21,16 +21,16 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     host: { '[class.section-loading]': 'loading() === true' },
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
                 <h2
                     #heading
                     tabindex="-1"
-                    class="text-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                    class="page-heading outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
                 >
                     {{ 'ADMIN.APP_KEYS_HEADER' | translate }}
                 </h2>
-                <div class="flex items-center space-x-2">
-                    <admin-domain-select key="api-keys" field_class="no-subscript" />
+                <div class="flex min-w-0 items-center gap-2">
+                    <admin-domain-select class="min-w-0" key="api-keys" field_class="no-subscript" />
                     <button
                         icon
                         default

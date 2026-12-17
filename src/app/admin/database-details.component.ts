@@ -106,10 +106,10 @@ async function queryAllZones(
 @Component({
     selector: 'app-database-details',
     template: `
-        <div class="mb-4 flex items-center justify-between space-x-2 px-4">
+        <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
             <h2 class="page-heading">PlaceOS Database</h2>
         </div>
-        <div class="grid w-full grid-cols-1 gap-4 p-4 md:grid-cols-2">
+        <div class="grid w-full grid-cols-1 gap-4 px-4 pb-4 @min-[35rem]:grid-cols-2">
             <div
                 class="border-base-200 flex flex-col space-y-2 rounded-sm border p-2"
             >
@@ -166,7 +166,7 @@ async function queryAllZones(
             </div>
             <div
                 mqtt-resync
-                class="border-base-200 flex flex-col space-y-2 rounded-sm border p-2 md:col-span-2"
+                class="border-base-200 col-span-full flex flex-col space-y-2 rounded-sm border p-2"
             >
                 <p class="mx-auto max-w-120 p-2 text-center">
                     Publish every module's state and every model's metadata to
@@ -213,13 +213,12 @@ async function queryAllZones(
     styles: [
         `
             :host {
-                padding-top: 1em;
-                display: flex;
-                flex-wrap: wrap;
+                display: block;
+                container-type: inline-size;
             }
 
             button {
-                min-width: 10em;
+                min-width: min(10em, calc(100% - 0.5em));
                 margin: 0.25em;
             }
         `,
