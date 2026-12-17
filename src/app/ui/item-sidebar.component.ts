@@ -49,34 +49,71 @@ interface GroupTreeItem {
             [attr.aria-label]="title()"
             (click)="$event.stopPropagation()"
         >
-            <header class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
-                <h2 class="min-w-0 wrap-anywhere">{{ title() }}</h2>
-            </header>
-            <div class="px-3 pt-1">
-                <app-form-field class="no-subscript">
-                    <span prefix class="pointer-events-none w-5 justify-center">
-                        @if (loading() || group_hierarchy_loading()) {
-                            <app-spinner diameter="20" />
-                        } @else {
-                            <icon class="text-xl">search</icon>
-                        }
+            <header class="flex flex-wrap items-center justify-between gap-3 px-3 pt-3 pb-1">
+                <div class="flex min-w-0 flex-wrap items-center gap-2">
+                    <h2 class="min-w-0 wrap-anywhere">{{ title() }}</h2>
+                    @let count = total();
+                    <span role="status" class="bg-inset text-muted rounded-md px-1.5 py-0.5 text-xs tabular-nums">
+                        <span aria-hidden="true">{{ count }}</span>
+                        <span class="sr-only">{{ 'COMMON.TOTAL_ITEMS' | translate: { count } : count }}</span>
                     </span>
-                    <input
-                        #search_input
-                        [attr.aria-label]="'COMMON.SEARCH_FOR' | translate: { name: title() }"
-                        [(ngModel)]="search"
-                        (ngModelChange)="updateSearch($event)"
-                        [placeholder]="'COMMON.SEARCH' | translate"
-                    />
-                </app-form-field>
-                <!-- The search has focus on load, so offer the skip next -->
-                <skip-to-content class="contents" />
-                <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    <ng-content />
-                    @let t = total();
-                    <span role="status" class="text-muted text-sm">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
                 </div>
-            </div>
+                <!-- Search receives focus on entry. Keep the skip link and actions in its forward Tab order. -->
+                <div class="order-last flex w-full items-center gap-2">
+                    <app-form-field class="no-subscript flex-1">
+                        <span prefix class="pointer-events-none w-5 justify-center">
+                            @if (loading() || group_hierarchy_loading()) {
+                                <app-spinner diameter="20" />
+                            } @else {
+                                <icon class="text-xl">search</icon>
+                            }
+                        </span>
+                        <input
+                            #search_input
+                            [attr.aria-label]="'COMMON.SEARCH_FOR' | translate: { name: title() }"
+                            [(ngModel)]="search"
+                            (ngModelChange)="updateSearch($event)"
+                            [placeholder]="'COMMON.SEARCH' | translate"
+                        />
+                        @if (search().trim() || selected_filters().length) {
+                            <button
+                                suffix
+                                icon
+                                type="button"
+                                class="-mr-2 size-8 min-w-8"
+                                [attr.aria-label]="'COMMON.CLEAR_SEARCH' | translate"
+                                [appTooltip]="'COMMON.CLEAR_SEARCH' | translate"
+                                (click)="clearSearch()"
+                            >
+                                <icon class="text-lg">close</icon>
+                            </button>
+                        }
+                    </app-form-field>
+                    <skip-to-content class="contents" />
+                    @if (filter_options().length) {
+                        @let filters = selected_filters();
+                        <div class="filter-control" [class.filtered]="filters.length">
+                            <icon aria-hidden="true" class="text-xl">filter_list</icon>
+                            @if (filters.length) {
+                                <span aria-hidden="true" class="text-xs font-medium">{{ filters.length }}</span>
+                            }
+                            <app-select
+                                multiple
+                                class="absolute inset-0 opacity-0"
+                                [attr.aria-label]="'COMMON.FILTER' | translate"
+                                [attr.aria-description]="filters.join(', ') || null"
+                                [(ngModel)]="selected_filters"
+                                (ngModelChange)="updateSearch(search())"
+                            >
+                                @for (option of filter_options(); track option) {
+                                    <app-option [value]="option" class="capitalize">{{ option }}</app-option>
+                                }
+                            </app-select>
+                        </div>
+                    }
+                </div>
+                <ng-content />
+            </header>
             @if (route() === 'users') {
                 <settings-toggle
                     class="px-3"
@@ -96,53 +133,6 @@ interface GroupTreeItem {
                     />
                 }
             }
-            <div class="flex w-full flex-wrap items-center justify-end gap-x-2 px-3 text-sm empty:hidden">
-                @if (search().trim() || selected_filters().length) {
-                    <button type="button" class="min-h-8 underline" (click)="clearSearch()">
-                        {{ 'COMMON.CLEAR_SEARCH' | translate }}
-                    </button>
-                }
-                @if (filter_options()?.length) {
-                    <!-- The select sits invisible on top of the button and takes all input -->
-                    <div
-                        class="focus-within:outline-info relative flex shrink-0 overflow-hidden rounded-lg focus-within:outline-2"
-                    >
-                        <button
-                            icon
-                            default
-                            ripple
-                            class="h-8 w-8 min-w-8 shadow-none transform-none"
-                            [class.border-info]="selected_filters().length"
-                            [class.text-info]="selected_filters().length"
-                            tabindex="-1"
-                            aria-hidden="true"
-                        >
-                            <icon class="text-xl">filter_list</icon>
-                        </button>
-                        <app-form-field
-                            class="no-subscript absolute top-1/2 -right-2 -translate-y-1/2 opacity-0"
-                        >
-                            <app-select
-                                multiple
-                                [attr.aria-label]="'COMMON.FILTER' | translate"
-                                [(ngModel)]="selected_filters"
-                                (ngModelChange)="updateSearch(search())"
-                            >
-                                @for (
-                                    option of filter_options();
-                                    track option
-                                ) {
-                                    <app-option
-                                        [value]="option"
-                                        class="capitalize"
-                                        >{{ option }}</app-option
-                                    >
-                                }
-                            </app-select>
-                        </app-form-field>
-                    </div>
-                }
-            </div>
             <div class="border-divider flex min-h-32 flex-1 flex-col border-t">
                 @if (route() === 'groups' && !search().trim()) {
                     @if (group_tree_items().length) {
@@ -158,7 +148,7 @@ interface GroupTreeItem {
                                     cdkTreeNodePadding
                                     [cdkTreeNodePadding]="node.depth"
                                     [cdkTreeNodePaddingIndent]="8"
-                                    class="border-divider bg-base-100 hover:bg-inset relative flex min-h-16 items-center gap-2 border-b pr-2 transition-colors"
+                                    class="border-divider bg-base-100 hover:bg-inset relative flex min-h-14 items-center gap-2 border-b pr-2 transition-colors"
                                     [class.active]="
                                         selected_id() === node.group.id
                                     "
@@ -199,7 +189,7 @@ interface GroupTreeItem {
                                         <div class="min-w-8"></div>
                                     }
                                     <a
-                                        class="flex min-w-0 flex-1 flex-col justify-center rounded-md py-3 text-left no-underline"
+                                        class="flex min-w-0 flex-1 flex-col justify-center rounded-md py-2 text-left text-sm no-underline"
                                         [routerLink]="
                                             subroute()
                                                 ? [
@@ -234,7 +224,7 @@ interface GroupTreeItem {
                                         </div>
                                         @if (node.group.description) {
                                             <p
-                                                class="text-muted mt-0.5 w-full wrap-anywhere text-[length:var(--control-text)]"
+                                                class="text-muted mt-0.5 w-full wrap-anywhere text-[0.8125rem]"
                                             >
                                                 {{ node.group.description }}
                                             </p>
@@ -261,9 +251,10 @@ interface GroupTreeItem {
                         </div>
                     }
                 } @else if (items().length) {
-                    <!-- Each 64px row has 4px above and below it. -->
+                    <!-- Leave room for both lines when the user increases the text size. -->
                     <virtual-scroll
-                        [item_size]="72"
+                        [item_size]="56"
+                        [min_item_rem]="3"
                         [list_size]="total() || -1"
                         [items]="items()"
                         [item_template]="item_display"
@@ -294,7 +285,7 @@ interface GroupTreeItem {
                             </div>
                         }
                     </virtual-scroll>
-                    <ng-template #item_display let-item="item">
+                    <ng-template #item_display let-item="item" let-size="size">
                         <!-- The item-list-label component renders the link content. -->
                         <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
                         <a
@@ -307,10 +298,13 @@ interface GroupTreeItem {
                             ariaCurrentWhenActive="page"
                             item-list-label
                             #label
+                            [compact]="true"
                             [item]="item"
                             [route]="route()"
                             [appTooltip]="label.tooltip()"
-                            class="hover:bg-inset relative mx-2 my-[4px] h-[64px] rounded-md px-3 py-1"
+                            appTooltipPosition="after"
+                            [style.height.px]="size - 4"
+                            class="hover:bg-inset relative mx-2 my-[2px] rounded-md px-3"
                         ></a>
                     </ng-template>
                 } @else if (list_failed()) {
@@ -354,6 +348,30 @@ interface GroupTreeItem {
             }
             h2 {
                 font: var(--font-section);
+            }
+            .filter-control {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                min-width: var(--control-height);
+                height: var(--control-height);
+                padding-inline: 6px;
+                border: 1px solid var(--outline);
+                border-radius: var(--control-radius);
+            }
+            .filter-control:hover {
+                background: var(--inset);
+            }
+            .filter-control.filtered {
+                background: var(--tint);
+                border-color: currentColor;
+                color: var(--accent);
+            }
+            .filter-control:focus-within {
+                outline: 2px solid var(--focus);
+                outline-offset: 2px;
             }
             .active {
                 background: var(--tint) !important;

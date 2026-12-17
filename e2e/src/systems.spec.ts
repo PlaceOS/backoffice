@@ -32,9 +32,20 @@ test.describe('Systems', () => {
             const rows = page.locator('item-sidebar').getByRole('listitem');
             await expect(rows.first()).toContainText(FIRST_SPACE_NAME);
             await expect(rows.nth(1)).toContainText('01.1.02 Solution Studio');
-            const first = await rows.first().boundingBox();
-            const second = await rows.nth(1).boundingBox();
-            expect(second!.y - first!.y).toBe(72);
+            const rowSpacing = () =>
+                rows.evaluateAll(
+                    ([first, second]) =>
+                        second.getBoundingClientRect().top -
+                        first.getBoundingClientRect().top,
+                );
+            expect(await rowSpacing()).toBe(56);
+            await page.evaluate(() =>
+                document.documentElement.style.setProperty(
+                    '--font-size',
+                    '24px',
+                ),
+            );
+            await expect.poll(rowSpacing).toBe(72);
 
             // Narrow the text column without changing the virtual row height.
             const link = rows.first().getByRole('link');

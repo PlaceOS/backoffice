@@ -38,6 +38,13 @@ test.describe('Zones', () => {
             // Sorted by name. The list only renders the rows in view
             await expect(zones.itemLink('Creative Campus')).toBeVisible();
             await expect(zones.itemLink('Executive Center')).toBeVisible();
+
+            // The building distinguishes floors with the same name.
+            const floor = zones.itemLink('Ground Floor').filter({
+                hasText: 'Innovation Hub',
+            });
+            await expect(floor).toHaveAttribute('href', /bld-01_lvl-G/);
+            await expect(floor).toHaveAccessibleDescription(GROUND_FLOOR);
         });
 
         test('AC-ZON-001-3: search filters the list', async () => {
@@ -47,6 +54,32 @@ test.describe('Zones', () => {
             await expect(zones.itemLink('Sydney Region')).toBeVisible();
             await expect(zones.itemLink('Melbourne Region')).toBeVisible();
             await expect(zones.itemLink('Innovation Hub')).toHaveCount(0);
+        });
+
+        test('clearing a search also resets the zone tags and restores focus', async ({
+            page,
+        }) => {
+            await zones.goto();
+            await zones.search('Region');
+            const sidebar = page.locator('item-sidebar');
+            const filter = sidebar.getByRole('combobox', { name: 'Filter' });
+            const tag = page.getByRole('option', {
+                name: 'building',
+                exact: true,
+            });
+            await filter.click();
+            await tag.click();
+            await expect(tag).toHaveAttribute('aria-selected', 'true');
+            await page.keyboard.press('Escape');
+
+            await sidebar
+                .getByRole('button', { name: 'Clear search and filters' })
+                .click();
+            await expect(zones.searchInput).toBeFocused();
+            await expect(zones.searchInput).toHaveValue('');
+            await expect(zones.itemLink('Innovation Hub')).toBeVisible();
+            await filter.click();
+            await expect(tag).toHaveAttribute('aria-selected', 'false');
         });
 
         test('AC-ZON-001-4: selecting a zone opens its details', async ({

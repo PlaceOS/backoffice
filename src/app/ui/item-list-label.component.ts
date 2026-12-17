@@ -29,6 +29,7 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
 @Component({
     selector: 'a[item-list-label]',
     host: {
+        '[class.compact]': 'compact()',
         '(keydown.arrowleft)': 'scrollText(-1)',
         '(keydown.arrowright)': 'scrollText(1)',
     },
@@ -43,14 +44,20 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
         @let row = item();
         @if (route() === 'users') {
             <a-user-avatar [user]="row" aria-hidden="true" />
+        } @else if (compact() && route() === 'zones') {
+            <icon class="zone-icon" aria-hidden="true">{{ zone_icon() }}</icon>
         }
         <div class="min-w-0 flex-1">
             <strong [title]="name()">{{ name() }}</strong>
             @if (route() === 'zones') {
                 <small>
-                    <span class="mono">{{ row.id }}</span>
+                    @if (!compact() || !row.parent_id) {
+                        <span class="mono">{{ row.id }}</span>
+                    }
                     @if (row.parent_id) {
-                        ·
+                        @if (!compact()) {
+                            ·
+                        }
                         {{
                             (row.parent_id | resourceName: 'zone' | async) ||
                                 row.parent_id
@@ -78,7 +85,9 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
         @if (row.has_runtime_error) {
             <icon class="text-error" aria-hidden="true">error</icon>
         }
-        <icon class="text-muted" aria-hidden="true">chevron_right</icon>
+        @if (!compact()) {
+            <icon class="text-muted" aria-hidden="true">chevron_right</icon>
+        }
     `,
     styles: [
         `
@@ -106,6 +115,16 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
                 line-height: 1.25;
                 margin-top: 4px;
             }
+            :host(.compact) small {
+                margin-top: 2px;
+            }
+            .zone-icon {
+                color: var(--muted);
+                font-size: 1.25rem;
+            }
+            :host([aria-current]) .zone-icon {
+                color: inherit;
+            }
             icon {
                 flex: none;
                 font-size: 1.125rem;
@@ -116,6 +135,15 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
 export class ItemListLabelComponent {
     public readonly item = input.required<ListItem>();
     public readonly route = input.required<string>();
+    public readonly compact = input(false);
+    public readonly zone_icon = computed(() => {
+        const tags = this.item().tags;
+        if (tags?.includes('level')) return 'layers';
+        if (tags?.includes('building')) return 'domain';
+        if (tags?.includes('region')) return 'public';
+        if (tags?.includes('org')) return 'corporate_fare';
+        return 'label';
+    });
     private readonly _element =
         inject<ElementRef<HTMLAnchorElement>>(ElementRef);
     public readonly update_available = computed(() => {
@@ -135,10 +163,9 @@ export class ItemListLabelComponent {
                 ),
             );
         if (this.item().has_runtime_error) messages.push(i18n('MODULES.ERROR'));
-        return (
-            messages.join(' · ') ||
-            (this.route() === 'zones' ? this.item().id : '')
-        );
+        if (this.route() === 'zones' || this._hide_extra_id())
+            messages.push(this.item().id);
+        return messages.join(' · ');
     });
     public readonly zone_issue = computed(() => {
         const row = this.item();
@@ -158,8 +185,18 @@ export class ItemListLabelComponent {
         const row = this.item();
         return row.display_name || row.custom_name || row.name || '<Unnamed>';
     });
+    private readonly _hide_extra_id = computed(() => {
+        const row = this.item();
+        return (
+            this.compact() &&
+            row.name !== this.name() &&
+            !!row.name &&
+            this._extra() === row.id
+        );
+    });
     public readonly detail = computed(() => {
         const row = this.item();
+        if (this._hide_extra_id()) return row.name;
         const extra = this._extra();
         return row.name && row.name !== this.name()
             ? `${row.name} · ${extra}`
@@ -175,7 +212,7 @@ export class ItemListLabelComponent {
         }
     }
 
-    private _extra() {
+    private readonly _extra = computed(() => {
         const row = this.item();
         if (this.route() === 'modules') {
             if (row.role === PlaceDriverRole.Service) return row.uri || row.id;
@@ -190,5 +227,5 @@ export class ItemListLabelComponent {
         if (this.route() === 'users') return row.email || row.id;
         if (this.route() === 'repositories') return row.repo_type || row.id;
         return row.id;
-    }
+    });
 }

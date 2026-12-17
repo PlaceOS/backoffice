@@ -37,12 +37,16 @@ import {
                             size ? offset_start() + i + 1 : null
                         "
                         class="absolute w-full"
-                        [style.top]="(offset_start() + i) * item_size() + 'px'"
+                        [style.top.px]="(offset_start() + i) * row_size()"
                     >
                         <ng-container
                             *ngTemplateOutlet="
                                 item_template();
-                                context: { item, index: offset_start() + i }
+                                context: {
+                                    item,
+                                    index: offset_start() + i,
+                                    size: row_size(),
+                                }
                             "
                         />
                     </div>
@@ -67,6 +71,12 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
     /** Omit for non-list content such as terminal lines. Use -1 for an unknown total. */
     public readonly list_size = input<number>();
     public readonly item_size = input(0);
+    /** Allow text rows to grow with the root font. Other lists keep their fixed size. */
+    public readonly min_item_rem = input(0);
+    private readonly _min_height = signal(0);
+    public readonly row_size = computed(() =>
+        Math.max(this.item_size(), this._min_height()),
+    );
     public readonly item_template = input<TemplateRef<unknown>>(null);
     public readonly buffer = input(2);
     public readonly scrolled = output<[number, number]>();
@@ -80,7 +90,7 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
         () => this.offset_start() + (this.range() + 2 * (this.buffer() || 2)),
     );
     public readonly scroll_area = computed(
-        () => this.items().length * this.item_size(),
+        () => this.items().length * this.row_size(),
     );
 
     private _el = inject(ElementRef<HTMLElement>);
@@ -115,7 +125,7 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
     public updateOffsets() {
         const el = this._scroll_container_el()?.nativeElement;
         if (!el) return;
-        const offset = Math.floor(el.scrollTop / this.item_size());
+        const offset = Math.floor(el.scrollTop / this.row_size());
         if (offset === this.offset()) return;
         this.offset.set(offset);
         this.scrolled.emit([offset, offset + this.range()]);
@@ -125,13 +135,21 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
         const el = this._el?.nativeElement;
         if (!el) return;
         const box = el.getBoundingClientRect();
-        this.range.set(Math.ceil(box.height / this.item_size()));
+        if (this.min_item_rem()) {
+            const rem =
+                parseFloat(
+                    getComputedStyle(document.documentElement).fontSize,
+                ) || 16;
+            this._min_height.set(Math.ceil(this.min_item_rem() * rem));
+        }
+        this.range.set(Math.ceil(box.height / this.row_size()));
+        if (this.min_item_rem()) this.updateOffsets();
     }
 
     public scrollToIndex(index: number) {
         const el = this._scroll_container_el()?.nativeElement;
         if (!el) return;
-        el.scrollTop = index * this.item_size();
+        el.scrollTop = index * this.row_size();
         this.updateOffsets();
     }
 }
