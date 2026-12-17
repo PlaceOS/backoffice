@@ -118,14 +118,9 @@ type Language = (typeof LANGUAGES)[number];
                 rel="noopener noreferrer"
                 report
                 [href]="github_link | safe: 'url'"
-                class="gap-2"
             >
-                <img
-                    alt="Github Icon"
-                    [src]="github_icon() | safe: 'resource'"
-                    class="m-1 flex h-5 max-w-5 items-center justify-center overflow-hidden text-xs"
-                />
-                <div>{{ 'COMMON.REPORT_ISSUE' | translate }}</div>
+                <icon [icon]="{ type: 'img', src: github_icon() }" />
+                {{ 'COMMON.REPORT_ISSUE' | translate }}
             </a>
             <button
                 ripple

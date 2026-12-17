@@ -78,9 +78,9 @@ import { SystemStateService } from './system-state.service';
                     <icon class="text-2xl">sort</icon>
                 </button>
             </h3>
-            <section add-module class="flex w-full flex-wrap gap-2 px-4">
+            <section add-module class="@container flex flex-wrap gap-2 px-4">
                 <item-search-field
-                    class="h-(--control-height) w-full grow sm:w-auto sm:flex-1"
+                    class="h-(--control-height) w-full min-w-0 @min-[33rem]:flex-1"
                     label="module"
                     [placeholder]="'SYSTEMS.FIND_MODULE' | translate"
                     [query_fn]="query_fn"
@@ -91,7 +91,7 @@ import { SystemStateService } from './system-state.service';
                 <button
                     btn
                     ripple
-                    class="flex-1 sm:flex-none"
+                    class="flex-1 @min-[33rem]:min-w-32 @min-[33rem]:flex-none"
                     [disabled]="!new_module()"
                     (click)="addModule()"
                 >
@@ -100,7 +100,7 @@ import { SystemStateService } from './system-state.service';
                 <button
                     btn
                     ripple
-                    class="flex-1 sm:flex-none"
+                    class="flex-1 @min-[33rem]:min-w-32 @min-[33rem]:flex-none"
                     (click)="newModule()"
                 >
                     {{ 'COMMON.ADD_NEW' | translate }}
@@ -411,7 +411,7 @@ import { SystemStateService } from './system-state.service';
     `,
     styles: [
         `
-            button[btn] {
+            [module-order] button {
                 min-width: 8rem;
             }
 

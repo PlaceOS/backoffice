@@ -35,9 +35,7 @@ export interface ItemAction {
 @Component({
     selector: 'item-details',
     template: `
-        <div
-            class="flex items-center justify-between gap-3 px-4 pt-4 pb-3 sm:px-6"
-        >
+        <div class="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
             <div
                 class="flex max-h-[24dvh] min-w-0 flex-col gap-1.5 overflow-auto wrap-anywhere"
             >

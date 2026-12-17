@@ -209,9 +209,17 @@ export class ItemTablistComponent extends AsyncHandler implements OnInit {
             );
         });
         afterNextRender(() => {
-            const observer = new ResizeObserver(() => this.updateScroll());
-            observer.observe(this._nav().nativeElement);
-            this._observer = observer;
+            const nav = this._nav().nativeElement;
+            this._observer = new ResizeObserver(() => {
+                // Both the window and the scroll arrows can narrow the bar.
+                // Only reveal on resize so manual scrolling stays in place.
+                this._reveal(
+                    nav.querySelector<HTMLElement>('a:focus') ??
+                        nav.querySelector<HTMLElement>('a.active'),
+                );
+                this.updateScroll();
+            });
+            this._observer.observe(nav);
         });
     }
 
@@ -235,20 +243,7 @@ export class ItemTablistComponent extends AsyncHandler implements OnInit {
     public updateScroll() {
         const nav = this._nav().nativeElement;
         const max = nav.scrollWidth - nav.clientWidth;
-        const overflowing = max > 1;
-        if (overflowing && !this.overflowing()) {
-            // The arrows narrow the bar once they render, which can cut off
-            // the focused or active tab, so bring it back into view
-            afterNextRender(
-                () =>
-                    this._reveal(
-                        nav.querySelector<HTMLElement>('a:focus') ||
-                            nav.querySelector<HTMLElement>('a.active'),
-                    ),
-                { injector: this._injector },
-            );
-        }
-        this.overflowing.set(overflowing);
+        this.overflowing.set(max > 1);
         this.at_start.set(nav.scrollLeft <= 1);
         this.at_end.set(nav.scrollLeft >= max - 1);
     }

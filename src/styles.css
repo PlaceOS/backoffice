@@ -533,7 +533,7 @@ code:not(.markdown code) {
 /* Record details, admin pages and editors */
 .record-fields {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-columns: minmax(min(7em, 50%), 1fr) minmax(0, 1.5fr);
     min-width: 0;
     padding-inline: 16px;
     border: 1px solid var(--divider);

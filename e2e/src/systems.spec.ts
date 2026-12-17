@@ -243,6 +243,26 @@ test.describe('Systems', () => {
     });
 
     test.describe('US-SYS-006: Manage System Modules', () => {
+        test('the two add actions stay together on a tablet in Touch mode', async ({
+            page,
+        }) => {
+            await systems.gotoItem(ACTIVITY_SPACE, 'modules');
+            await page.locator('sidebar-menu button[user]').click();
+            await page
+                .getByRole('group', { name: 'Display density' })
+                .getByText('Touch', { exact: true })
+                .click();
+            await page.keyboard.press('Escape');
+            await page.setViewportSize({ width: 768, height: 850 });
+
+            const actions = page.locator('[add-module] button');
+            await expect(actions).toHaveCount(2);
+            const [existing, create] = await actions.evaluateAll((buttons) =>
+                buttons.map((button) => button.getBoundingClientRect().top),
+            );
+            expect(create).toBe(existing);
+        });
+
         test('AC-SYS-006-1: lists the modules and links to them', async ({
             page,
         }) => {
@@ -338,6 +358,19 @@ test.describe('Systems', () => {
     });
 
     test.describe('US-SYS-007: View System Zones', () => {
+        test('zone actions share a height when their labels wrap', async ({
+            page,
+        }) => {
+            await systems.gotoItem(ACTIVITY_SPACE, 'zones');
+            await page.setViewportSize({ width: 390, height: 844 });
+            const actions = page.locator('system-zones section > button[btn]');
+            await expect(actions).toHaveCount(3);
+            const heights = await actions.evaluateAll((buttons) =>
+                buttons.map((button) => button.getBoundingClientRect().height),
+            );
+            expect(new Set(heights).size).toBe(1);
+        });
+
         test('AC-SYS-007-1: lists every zone the system is in', async () => {
             await systems.gotoItem(ACTIVITY_SPACE);
             await systems.openTab('zones');

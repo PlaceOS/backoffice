@@ -30,7 +30,7 @@ import { SystemStateService } from './system-state.service';
                     (ngModelChange)="addPendingZone($event)"
                 />
             </section>
-            <section class="mb-2 flex flex-wrap items-center gap-2 px-4">
+            <section class="mb-2 flex flex-wrap gap-2 px-4">
                 <button
                     btn
                     ripple

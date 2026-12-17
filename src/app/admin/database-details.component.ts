@@ -113,7 +113,7 @@ async function queryAllZones(
             <div
                 class="border-base-200 flex flex-col space-y-2 rounded-sm border p-2"
             >
-                <p class="mx-auto max-w-72 p-2 text-center">
+                <p class="mx-auto max-w-72 grow p-2 text-center">
                     Export zone tree structure as CSV. Select parents to export
                     them followed by all children recursively.
                 </p>
@@ -136,7 +136,7 @@ async function queryAllZones(
             <div
                 class="border-base-200 flex flex-col space-y-2 rounded-sm border p-2"
             >
-                <p class="mx-auto max-w-80 p-2 text-center">
+                <p class="mx-auto max-w-80 grow p-2 text-center">
                     Import zone tree structure from CSV. Old zone IDs are mapped
                     to new IDs and child parent IDs are substituted
                     automatically.

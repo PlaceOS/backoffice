@@ -239,6 +239,18 @@ test.describe('Navigation', () => {
         ).toHaveAttribute('aria-current', 'page');
     });
 
+    test('the active tab stays visible when an overflowing tab bar narrows', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 768, height: 850 });
+        await new FeaturePage(page, 'systems').gotoItem('space-1', 'zones');
+        const active = page.locator('item-tablist a[aria-current="page"]');
+        await expect(active).toContainText('Zones');
+        await expect(active).toBeInViewport({ ratio: 0.99 });
+        await page.setViewportSize({ width: 320, height: 568 });
+        await expect(active).toBeInViewport({ ratio: 0.99 });
+    });
+
     test('flat items ripple on press unless motion is reduced', async ({
         page,
     }) => {
