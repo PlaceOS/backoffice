@@ -202,80 +202,173 @@ span.highlight {
 }
 
 #placeos .markdown {
-    ol {
-        list-style-type: decimal;
-        margin-left: 1.5rem;
-    }
-    ul {
-        list-style-type: disc;
-        margin-bottom: 0.5rem;
-        margin-left: 2rem;
-        padding-right: 0.5rem;
+    min-width: 0;
+    font: var(--font-body);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+
+    > * + *,
+    blockquote > * + * {
+        margin-block-start: 0.875rem;
     }
 
-    li {
-        margin-bottom: 0.25rem;
-    }
-
-    p:not(:last-child) {
-        margin-bottom: 0.75rem;
-    }
-    p {
-        font-size: 0.875rem;
+    :is(h1, h2, h3, h4, h5, h6) {
+        line-height: 1.3;
+        font-weight: 600;
+        &:not(:first-child) {
+            margin-block-start: 1.5rem;
+        }
+        & + * {
+            margin-block-start: 0.5rem;
+        }
     }
     h1 {
         font-size: 1.5rem;
-        margin-bottom: 1rem;
-        margin-top: 0.5rem;
-        font-weight: 600;
-        border-bottom: 1px solid var(--base-300);
-        padding-bottom: 0.5rem;
     }
     h2 {
-        font-size: 1.125rem;
-        margin-bottom: 0.5rem;
-        margin-top: 1rem;
-        font-weight: 600;
-        border-bottom: 1px solid var(--base-300);
-        padding-bottom: 0.25rem;
-    }
-    &.changelog h2 {
-        margin: 0 -0.5rem;
-        font-family: monospace;
-        padding: 0.5rem 1rem;
-        border-radius: 0.25rem;
-        background-color: var(--base-200);
-        font-weight: 400;
+        font: var(--font-section);
     }
     h3 {
-        font-size: 1.125rem;
-        margin-bottom: 0.5rem;
-        margin-top: 1rem;
-        font-weight: 500;
-        width: 100%;
-        border-bottom: 1px solid var(--base-300);
+        font-size: 1.0625rem;
+    }
+    h5,
+    h6 {
+        color: var(--muted);
+        font-size: 0.8125rem;
     }
 
+    :is(ul, ol) {
+        padding-inline-start: 1.375rem;
+    }
+    ol {
+        list-style: decimal;
+    }
+    ul {
+        list-style: disc;
+    }
+    ul ul {
+        list-style: circle;
+    }
+    li::marker {
+        color: var(--muted);
+    }
+    li + li,
+    li > :is(ol, ul),
+    li > p + p {
+        margin-block-start: 0.375rem;
+    }
+    li:has(> input[type='checkbox']:first-child) {
+        list-style: none;
+    }
+    input[type='checkbox'] {
+        display: inline-grid;
+        vertical-align: middle;
+        width: 1rem;
+        height: 1rem;
+        margin-inline: -1.375rem 0.125rem;
+        animation: none;
+    }
     a {
         color: var(--info);
         text-decoration: underline;
+        text-underline-offset: 0.15em;
     }
-
-    pre {
-        white-space: pre;
-        overflow-x: auto;
-        padding: 0.75rem;
-        background: var(--base-200);
-        color: var(--base-content);
+    blockquote {
+        padding: 0.625rem 1rem;
+        border-inline-start: 3px solid var(--accent);
+        background: var(--canvas);
         border-radius: 4px;
-        margin-bottom: 1rem;
-        font-size: 0.8em;
+    }
+    hr {
+        margin-block: 1.5rem;
     }
 
     code {
         font-family: var(--mono-font);
-        white-space: inherit; /* ensures consistency */
-        font-size: 0.8em;
+    }
+    code:not(pre code) {
+        padding: 0.1em 0.3em;
+        border-radius: 4px;
+        background: var(--inset);
+        font-size: 0.92em;
+        box-decoration-break: clone;
+    }
+    pre {
+        overflow-x: auto;
+        padding: 1rem;
+        background: var(--canvas);
+        border-radius: 8px;
+        font: var(--font-code);
+        white-space: pre;
+        tab-size: 4;
+    }
+    .markdown-table {
+        overflow-x: auto;
+        border: 1px solid var(--divider);
+        border-radius: 8px;
+    }
+    th,
+    td {
+        padding: 0.625rem 0.875rem;
+        overflow-wrap: normal;
+        vertical-align: top;
+        &:not([align]) {
+            text-align: start;
+        }
+    }
+    th {
+        background: var(--canvas);
+        color: var(--muted);
+        font: var(--font-caption);
+        font-weight: 500;
+    }
+    td {
+        border-top: 1px solid var(--divider);
+    }
+
+    &.changelog {
+        max-width: 52rem;
+        .release {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            padding-block-end: 0.75rem;
+            border-bottom: 1px solid var(--divider);
+            &:not(:first-child) {
+                margin-block-start: 2rem;
+            }
+            span {
+                font: 500 1rem/1.5 var(--mono-font);
+                padding: 0.125rem 0.625rem;
+                color: var(--accent);
+                background: var(--tint);
+                border-radius: 6px;
+            }
+            a {
+                color: inherit;
+            }
+            time {
+                margin-inline-start: auto;
+                font: var(--font-caption);
+                font-variant-numeric: tabular-nums;
+                color: var(--muted);
+            }
+        }
+        h3 {
+            margin-block-start: 1.125rem;
+        }
+        h4 {
+            margin-block-start: 1rem;
+            font: var(--font-label);
+            color: var(--muted);
+        }
+        h3 + h4 {
+            margin-block-start: 0.75rem;
+        }
+        h4 + :is(ol, ul) {
+            margin-block-start: 0.25rem;
+        }
     }
 }
 
@@ -382,7 +475,7 @@ table {
     }
 }
 
-table:not([role='grid']) {
+table:not([role='grid'], .markdown table) {
     thead {
         opacity: 0.85;
         background-color: var(--base-300);
@@ -418,21 +511,12 @@ table:not([role='grid']) {
     }
 }
 
-:not(.markdown) code {
+code:not(.markdown code) {
     padding: 0.125rem 0.25rem;
     background-color: var(--base-200);
     border-radius: 4px;
     font-size: 0.75rem;
     @apply truncate;
-}
-
-#placeos .markdown pre code {
-    padding: 0;
-    background: transparent;
-    border-radius: 0;
-    font-size: inherit;
-    overflow: visible;
-    text-overflow: clip;
 }
 
 /*=============================================================*\

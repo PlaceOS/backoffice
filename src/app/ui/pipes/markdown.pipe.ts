@@ -10,20 +10,13 @@ const loadRenderer = () => import('./markdown-render');
 })
 export class MarkdownPipe implements PipeTransform {
     private readonly sanitizer = inject(DomSanitizer);
-    private readonly cache = new Map<string, Promise<SafeHtml>>();
 
-    public transform(value: string | null | undefined): Promise<SafeHtml> {
-        const markdown = value || '';
-        if (!this.cache.has(markdown)) {
-            this.cache.set(
-                markdown,
-                loadRenderer()
-                    .then(({ renderMarkdown }) => renderMarkdown(markdown))
-                    .then((html) =>
-                        this.sanitizer.bypassSecurityTrustHtml(html),
-                    ),
-            );
-        }
-        return this.cache.get(markdown) as Promise<SafeHtml>;
+    public async transform(
+        value: string | null | undefined,
+        format?: 'changelog',
+    ): Promise<SafeHtml> {
+        const { renderMarkdown } = await loadRenderer();
+        const html = await renderMarkdown(value ?? '', format);
+        return this.sanitizer.bypassSecurityTrustHtml(html);
     }
 }

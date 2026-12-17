@@ -299,9 +299,7 @@ export class PlaceDetailsComponent implements OnInit {
             });
         if (!platform) return;
         const { changelog, version } = platform;
-        this.changelog_data.set(
-            (changelog ?? '').replace('# Changelog\n\n', ''),
-        );
+        this.changelog_data.set(changelog ?? '');
         this.backend_version.set(version);
     }
 

@@ -132,6 +132,51 @@ test.describe('Admin', () => {
             );
         });
 
+        test('keeps wide tables and code inside the changelog on narrow screens', async ({
+            page,
+        }) => {
+            const long_name = 'service'.repeat(20);
+            await page.route('**/CHANGELOG.md', (route) =>
+                route.fulfill({
+                    contentType: 'text/markdown',
+                    body: [
+                        '# Changelog',
+                        'All notable changes to this project will be documented in this file.',
+                        '## [1.2.3] - 2026-12-10',
+                        `| Name | Version |\n| --- | --- |\n| ${long_name} | 1.2.3 |`,
+                        '```\n' + long_name + '\n```',
+                    ].join('\n\n'),
+                }),
+            );
+            await admin.gotoSection('about');
+            await page.setViewportSize({ width: 375, height: 740 });
+            await page
+                .getByRole('button', { name: /view changelog/i })
+                .first()
+                .click();
+            const dialog = page.getByRole('dialog');
+            await expect(
+                dialog.getByRole('heading', { name: /1\.2\.3/ }),
+            ).toBeVisible();
+            await expect(
+                dialog.getByRole('heading', { name: 'Changelog', exact: true }),
+            ).toHaveCount(1);
+            await expect(dialog).not.toContainText('All notable changes');
+            const content = dialog.locator('.markdown');
+            expect(
+                await content.evaluate(
+                    (el) => el.scrollWidth <= el.clientWidth,
+                ),
+            ).toBe(true);
+            for (const selector of ['.markdown-table', 'pre']) {
+                expect(
+                    await content
+                        .locator(selector)
+                        .evaluate((el) => el.scrollWidth > el.clientWidth),
+                ).toBe(true);
+            }
+        });
+
         test('lists each backend service in a row and scrolls to its build time', async ({
             page,
         }) => {

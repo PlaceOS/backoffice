@@ -9,7 +9,7 @@ import { RepositoriesStateService } from './repositories-state.service';
 @Component({
     selector: 'repository-changelog',
     template: `
-        <div class="px-4 py-2">
+        <div class="p-4">
             @if (loading()) {
                 <div
                     class="flex min-h-64 items-center justify-center"
@@ -20,8 +20,8 @@ import { RepositoriesStateService } from './repositories-state.service';
                 </div>
             } @else if (changelog()) {
                 <div
-                    class="markdown changelog items-start"
-                    [innerHTML]="changelog() | markdown | async"
+                    class="markdown changelog"
+                    [innerHTML]="changelog() | markdown: 'changelog' | async"
                 ></div>
             } @else {
                 <div
