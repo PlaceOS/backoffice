@@ -15,7 +15,7 @@ import { ModuleStateService } from './module-state.service';
     template: `
         <div class="flex h-full flex-col p-4">
             <section class="mb-4 flex items-center">
-                <app-form-field class="h-12 flex-1">
+                <app-form-field class="no-subscript flex-1">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">
                             search

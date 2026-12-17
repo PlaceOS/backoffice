@@ -1,5 +1,6 @@
 import { NgTemplateOutlet, SlicePipe } from '@angular/common';
 import {
+    afterRenderEffect,
     AfterViewInit,
     ChangeDetectionStrategy,
     Component,
@@ -11,6 +12,7 @@ import {
     output,
     signal,
     TemplateRef,
+    untracked,
     viewChild,
 } from '@angular/core';
 
@@ -81,7 +83,10 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
     public readonly buffer = input(2);
     public readonly scrolled = output<[number, number]>();
 
-    public readonly range = signal(0);
+    private readonly _height = signal(0);
+    public readonly range = computed(() =>
+        Math.ceil(this._height() / this.row_size()),
+    );
     public readonly offset = signal(0);
     public readonly offset_start = computed(() =>
         Math.max(this.offset() - this.buffer(), 0),
@@ -98,6 +103,16 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
         viewChild<ElementRef<HTMLDivElement>>('scroll_container');
     private _resize_observer: ResizeObserver;
     private readonly _on_scroll = () => this.updateOffsets();
+
+    constructor() {
+        // Changing density can resize the rows without resizing the viewport.
+        afterRenderEffect(() => {
+            this.row_size();
+            untracked(() => {
+                if (this.offset()) this.scrollToIndex(this.offset());
+            });
+        });
+    }
 
     public ngAfterViewInit() {
         this.updateContainer();
@@ -142,7 +157,7 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
                 ) || 16;
             this._min_height.set(Math.ceil(this.min_item_rem() * rem));
         }
-        this.range.set(Math.ceil(box.height / this.row_size()));
+        this._height.set(box.height);
         if (this.min_item_rem()) this.updateOffsets();
     }
 

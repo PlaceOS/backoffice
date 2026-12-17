@@ -100,7 +100,7 @@ export interface PlaceTenant extends TenantResponder {
                             hide_name: true,
                             content: actions_template,
                             sortable: false,
-                            size: '8.75rem',
+                            action_count: 3,
                         },
                     ]"
                     [sortable]="true"

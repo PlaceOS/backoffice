@@ -20,6 +20,7 @@ import { orThrowPage } from '@placeos/ts-client/compat';
 import { AdminDataService } from '../admin/admin-data.service';
 import { AdminDomainSelectComponent } from '../admin/admin-domain-select.component';
 import { AsyncHandler } from '../common/async-handler.class';
+import { DisplayDensityService } from '../common/display-density.service';
 import { refocusIfLost } from '../common/focus';
 import { ActiveItemService, USER_DOMAIN_KEY } from '../common/item.service';
 import { reportLoadError } from '../common/load-error';
@@ -61,11 +62,11 @@ interface GroupTreeItem {
                 <!-- Search receives focus on entry. Keep the skip link and actions in its forward Tab order. -->
                 <div class="order-last flex w-full items-center gap-2">
                     <app-form-field class="no-subscript flex-1">
-                        <span prefix class="pointer-events-none w-5 justify-center">
+                        <span prefix class="pointer-events-none w-(--icon-size) justify-center">
                             @if (loading() || group_hierarchy_loading()) {
                                 <app-spinner diameter="20" />
                             } @else {
-                                <icon class="text-xl">search</icon>
+                                <icon class="text-(length:--icon-size)">search</icon>
                             }
                         </span>
                         <input
@@ -80,12 +81,12 @@ interface GroupTreeItem {
                                 suffix
                                 icon
                                 type="button"
-                                class="-mr-2 size-8 min-w-8"
+                                class="-mr-2"
                                 [attr.aria-label]="'COMMON.CLEAR_SEARCH' | translate"
                                 [appTooltip]="'COMMON.CLEAR_SEARCH' | translate"
                                 (click)="clearSearch()"
                             >
-                                <icon class="text-lg">close</icon>
+                                <icon>close</icon>
                             </button>
                         }
                     </app-form-field>
@@ -93,7 +94,7 @@ interface GroupTreeItem {
                     @if (filter_options().length) {
                         @let filters = selected_filters();
                         <div class="filter-control" [class.filtered]="filters.length">
-                            <icon aria-hidden="true" class="text-xl">filter_list</icon>
+                            <icon aria-hidden="true" class="text-(length:--icon-size)">filter_list</icon>
                             @if (filters.length) {
                                 <span aria-hidden="true" class="text-xs font-medium">{{ filters.length }}</span>
                             }
@@ -148,7 +149,7 @@ interface GroupTreeItem {
                                     cdkTreeNodePadding
                                     [cdkTreeNodePadding]="node.depth"
                                     [cdkTreeNodePaddingIndent]="8"
-                                    class="border-divider bg-base-100 hover:bg-inset relative flex min-h-14 items-center gap-2 border-b pr-2 transition-colors"
+                                    class="border-divider bg-base-100 hover:bg-inset relative flex min-h-(--table-row-height) items-center gap-2 border-b pr-2 transition-colors"
                                     [class.active]="
                                         selected_id() === node.group.id
                                     "
@@ -175,7 +176,7 @@ interface GroupTreeItem {
                                                 $event.stopPropagation()
                                             "
                                         >
-                                            <icon class="text-xl">
+                                            <icon class="text-(length:--icon-size)">
                                                 {{
                                                     isGroupExpanded(
                                                         node.group.id
@@ -253,7 +254,7 @@ interface GroupTreeItem {
                 } @else if (items().length) {
                     <!-- Leave room for both lines when the user increases the text size. -->
                     <virtual-scroll
-                        [item_size]="56"
+                        [item_size]="row_height()"
                         [min_item_rem]="3"
                         [list_size]="total() || -1"
                         [items]="items()"
@@ -413,6 +414,7 @@ export class ItemSidebarComponent
     extends AsyncHandler
     implements AfterViewInit
 {
+    public readonly row_height = inject(DisplayDensityService).row_height;
     private _router = inject(Router);
     private _service = inject(ActiveItemService);
     private readonly _route_change = toSignal(this._router.events, {

@@ -59,7 +59,7 @@ function jsonObject(
                     {{ 'ADMIN.EXTENSIONS_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">
-                    <admin-domain-select key="extensions" field_class="h-12" />
+                    <admin-domain-select key="extensions" field_class="no-subscript" />
                     <button
                         icon
                         default
@@ -115,7 +115,7 @@ function jsonObject(
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '6rem',
+                            action_count: 2,
                             content: actions_template,
                             sortable: false,
                         },

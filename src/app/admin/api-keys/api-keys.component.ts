@@ -30,7 +30,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     {{ 'ADMIN.APP_KEYS_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">
-                    <admin-domain-select key="api-keys" field_class="h-12" />
+                    <admin-domain-select key="api-keys" field_class="no-subscript" />
                     <button
                         icon
                         default
@@ -161,7 +161,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 content: actions_template,
-                                size: '6rem',
+                                action_count: 2,
                                 sortable: false,
                             },
                         ]"

@@ -127,7 +127,7 @@ const UPLOAD_RELOAD_MS = 1000;
                 @if (uploads_list().length > 0) {
                     <simple-table
                         class="block min-h-0 w-full flex-1 text-sm"
-                        [virtual_row_height]="48"
+                        [virtual_row_height]="56"
                         [data]="uploads_list()"
                         [columns]="[
                             {
@@ -163,7 +163,7 @@ const UPLOAD_RELOAD_MS = 1000;
                                 hide_name: true,
                                 sortable: false,
                                 content: actions_template,
-                                size: '11.5rem',
+                                action_count: 4,
                             },
                         ]"
                         [sortable]="true"

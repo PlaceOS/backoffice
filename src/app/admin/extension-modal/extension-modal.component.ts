@@ -181,7 +181,7 @@ import { BackofficeExtension } from '../extensions.component';
                                 type="button"
                                 icon
                                 ripple
-                                class="border-error text-error h-12 w-12 rounded-sm border"
+                                class="border-error text-error rounded-sm border"
                                 (click)="removeCondition(condition)"
                                 [attr.aria-label]="'COMMON.DELETE' | translate"
                             >

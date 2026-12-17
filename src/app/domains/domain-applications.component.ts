@@ -72,7 +72,7 @@ import { DomainStateService } from './domain-state.service';
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                             content: actions_template,
                         },

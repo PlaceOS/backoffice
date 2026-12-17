@@ -22,7 +22,7 @@ import { SystemStateService } from './system-state.service';
             <section class="mt-4 mb-2 flex items-center space-x-2 px-4">
                 <item-search-field
                     [placeholder]="'SYSTEMS.ZONE_SEARCH' | translate"
-                    class="h-12 flex-1"
+                    class="h-(--control-height) flex-1"
                     [query_fn]="query_fn"
                     [exclude]="exclude_fn"
                     [clear_on_select]="true"
@@ -30,7 +30,7 @@ import { SystemStateService } from './system-state.service';
                     (ngModelChange)="addPendingZone($event)"
                 />
             </section>
-            <section class="mb-2 flex items-center space-x-2 px-4">
+            <section class="mb-2 flex flex-wrap items-center gap-2 px-4">
                 <button
                     btn
                     ripple
@@ -94,7 +94,7 @@ import { SystemStateService } from './system-state.service';
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '3.5rem',
+                            action_count: 1,
                             content: actions_template,
                             show: zones().length > 1,
                         },
@@ -107,7 +107,7 @@ import { SystemStateService } from './system-state.service';
                 <div class="h-12 w-full"></div>
                 <ng-template #name_template let-row="row">
                     <div
-                        class="flex w-full min-w-0 flex-col items-start overflow-hidden px-4 py-2 leading-snug"
+                        class="flex w-full min-w-0 flex-col items-start overflow-hidden px-4 py-1 leading-snug"
                     >
                         <a
                             class="max-w-full truncate text-left font-medium underline"
@@ -130,7 +130,7 @@ import { SystemStateService } from './system-state.service';
                 </ng-template>
                 <ng-template #description_template let-data="data">
                     <div
-                        class="w-full overflow-hidden px-4 py-2 text-left text-xs select-text"
+                        class="w-full overflow-hidden px-4 py-1 text-left text-xs select-text"
                     >
                         {{ data }}
                         @if (!data) {

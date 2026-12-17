@@ -43,7 +43,7 @@ import {
                     }}</span>
                     <admin-domain-select
                         key="device-proxies"
-                        field_class="h-12"
+                        field_class="no-subscript"
                         labelled_by="device-proxies-domain"
                         [options]="domain_options()"
                     />
@@ -158,7 +158,7 @@ import {
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 content: actions_template,
-                                size: '10rem',
+                                action_count: 4,
                                 sortable: false,
                             },
                         ]"

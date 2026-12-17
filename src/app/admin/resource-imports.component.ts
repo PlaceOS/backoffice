@@ -158,7 +158,7 @@ export interface ExternalResource {
                             hide_name: true,
                             content: actions_template,
                             sortable: false,
-                            size: '6.25rem',
+                            action_count: 2,
                         },
                     ]"
                     [sortable]="true"

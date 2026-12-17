@@ -114,7 +114,7 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '8.5rem',
+                            action_count: 3,
                             content: actions_template,
                             sortable: false,
                         },

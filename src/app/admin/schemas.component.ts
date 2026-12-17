@@ -98,7 +98,7 @@ function editorSchema(data: JsonSchemaData): JsonSchema {
                     <button
                         btn
                         ripple
-                        class="mt-6 h-12 w-40"
+                        class="mt-6 w-40"
                         (click)="saveSchema()"
                     >
                         {{ 'COMMON.SAVE' | translate }}

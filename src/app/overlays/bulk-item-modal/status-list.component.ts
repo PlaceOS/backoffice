@@ -1,6 +1,7 @@
 import {
     Component,
     computed,
+    inject,
     input,
     OnChanges,
     output,
@@ -8,6 +9,7 @@ import {
     SimpleChanges,
 } from '@angular/core';
 import type { SaveWarning } from '../../common/actions';
+import { DisplayDensityService } from '../../common/display-density.service';
 import { describeError, readError } from '../../common/errors';
 import { i18n } from '../../common/locale.service';
 import { notify } from '../../common/notifications';
@@ -67,7 +69,7 @@ interface RowStatus {
             <div class="min-h-0 w-full flex-1">
                 <virtual-scroll
                     [items]="list()"
-                    [item_size]="64"
+                    [item_size]="row_height() + 8"
                     [item_template]="row_template"
                 />
             </div>
@@ -86,10 +88,11 @@ interface RowStatus {
                 </div>
             }
         </div>
-        <ng-template #row_template let-item="item" let-i="index">
+        <ng-template #row_template let-item="item" let-i="index" let-size="size">
             @let state = status()[i]();
             <div
-                class="border-base-200 flex h-16 w-full items-center rounded-sm border p-2"
+                [style.height.px]="size"
+                class="border-base-200 flex w-full items-center rounded-sm border p-2"
             >
                 <div class="flex min-w-0 flex-1 flex-col justify-center px-2">
                     <div class="name truncate">{{ item.name }}</div>
@@ -159,6 +162,7 @@ interface RowStatus {
     ],
 })
 export class StatusListComponent implements OnChanges {
+    public readonly row_height = inject(DisplayDensityService).row_height;
     /** List of bulk items to add */
     public readonly list = input<Record<string, unknown>[]>([]);
     /** Method to save changes to items in the list */

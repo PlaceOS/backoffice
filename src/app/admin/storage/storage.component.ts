@@ -27,7 +27,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                     <admin-domain-select
                         key="storage"
                         all
-                        field_class="h-12"
+                        field_class="no-subscript"
                         (changed)="loadStorage()"
                     />
                     <button
@@ -86,7 +86,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '6.5rem',
+                            action_count: 2,
                             sortable: false,
                         },
                     ]"

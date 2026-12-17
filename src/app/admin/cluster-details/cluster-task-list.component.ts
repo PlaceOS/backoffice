@@ -113,7 +113,7 @@ const task_details = {};
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '3.5rem',
+                            action_count: 1,
                             sortable: false,
                         },
                     ]"

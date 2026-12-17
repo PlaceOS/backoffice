@@ -91,7 +91,7 @@ import { BrokerFormComponent } from './broker-form.component';
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '6rem',
+                            action_count: 2,
                             content: actions_template,
                             sortable: false,
                         },

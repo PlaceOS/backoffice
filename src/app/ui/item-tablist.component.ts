@@ -39,7 +39,7 @@ export interface ItemTab {
     selector: 'item-tablist',
     template: `
         <div
-            class="border-divider flex min-h-11 w-full border-b px-1 sm:px-3"
+            class="border-divider flex w-full border-b px-1 sm:px-3"
             [class.shadow]="scrolled()"
         >
             <!-- Arrows only scroll the tabs; keyboard focus scrolls them too -->
@@ -74,7 +74,7 @@ export interface ItemTab {
                         @if (rla.isActive) {
                             <span indicator></span>
                         }
-                        <icon compact class="text-xl" [icon]="link.icon" />
+                        <icon compact class="text-(length:--icon-size)" [icon]="link.icon" />
                         <span>{{ link.name }}</span>
                         @if (link.count || link.count === 0) {
                             <div
@@ -142,6 +142,7 @@ export interface ItemTab {
                 min-height: calc(var(--control-height) + 4px);
                 padding-inline: clamp(8px, 1vw, 16px);
                 font: var(--font-label);
+                font-size: var(--control-text);
                 white-space: nowrap;
                 border-radius: 5px 5px 0 0;
                 color: var(--muted);

@@ -7,7 +7,7 @@ import { IconComponent } from './icon.component';
     selector: 'settings-toggle',
     template: `
         <label
-            class="flex min-h-10 flex-1 cursor-pointer items-center gap-2 rounded-md px-1"
+            class="flex min-h-(--control-height) flex-1 text-(length:--control-text) cursor-pointer items-center gap-2 rounded-md px-1"
             [class.opacity-50]="disabled()"
         >
             <input

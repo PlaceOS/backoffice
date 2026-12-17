@@ -536,7 +536,7 @@ code:not(.markdown code) {
 
     > dt,
     > dd {
-        padding-block: 12px;
+        padding-block: var(--control-padding);
     }
     > dt:not(:first-of-type),
     > dd:not(:first-of-type) {
@@ -686,6 +686,16 @@ app-form-field {
         align-items: center;
         flex-shrink: 0;
     }
+}
+
+/* Keep glyphs in search fields and square actions in step with their targets. */
+#placeos :is(
+    [icon] > icon,
+    [btn] > icon,
+    .field-box > icon:is([prefix], [suffix]),
+    .field-box > [prefix] > icon
+) {
+    font-size: var(--icon-size);
 }
 
 /* Invalid controls show their error once touched */
@@ -840,8 +850,8 @@ app-option {
 
     input {
         width: 100%;
-        height: 2rem;
-        padding: 0 8px;
+        min-height: var(--control-height);
+        padding: 0 var(--control-padding);
         border: 1px solid var(--outline);
         border-radius: var(--control-radius);
         background: var(--inset);
@@ -860,7 +870,7 @@ app-option {
 
 /* Options scrolled into view by the keyboard stay clear of the search */
 .select-panel:has(> [select-search]) {
-    scroll-padding-top: 2.75rem;
+    scroll-padding-top: calc(var(--control-height) + 0.75rem);
 }
 
 .option-check {

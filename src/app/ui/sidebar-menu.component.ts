@@ -90,7 +90,6 @@ let last_indicator: IndicatorPlace = {
             sidebar-menu
             class="bg-canvas pointer-events-none absolute inset-0 z-40 hidden h-full flex-col justify-between overflow-y-auto sm:pointer-events-auto sm:relative sm:inset-auto sm:z-10 sm:flex"
             [class.compact]="compact()"
-            [class.sm:w-52]="!compact()"
             [class.!flex]="open()"
             [class.open]="open()"
             [class.pointer-events-auto!]="open()"
@@ -159,8 +158,7 @@ let last_indicator: IndicatorPlace = {
                                         [class.sm:justify-center]="compact()"
                                     >
                                         <icon
-                                            class="text-xl"
-                                            [class.sm:text-2xl]="compact()"
+                                            class="text-(length:--icon-size)"
                                             [class.sm:mx-auto]="compact()"
                                             >{{ link.icon }}</icon
                                         >
@@ -189,8 +187,7 @@ let last_indicator: IndicatorPlace = {
                                         [class.sm:justify-center]="compact()"
                                     >
                                         <icon
-                                            class="text-xl transition-opacity"
-                                            [class.sm:text-2xl]="compact()"
+                                            class="text-(length:--icon-size) transition-opacity"
                                             [class.sm:mx-auto]="compact()"
                                             [class.sm:opacity-25]="
                                                 compact() &&
@@ -239,8 +236,7 @@ let last_indicator: IndicatorPlace = {
                         [class.sm:justify-center]="compact()"
                     >
                         <icon
-                            class="text-xl"
-                            [class.sm:text-2xl]="compact()"
+                            class="text-(length:--icon-size)"
                             [class.sm:mx-auto]="compact()"
                             >apps</icon
                         >
@@ -250,13 +246,13 @@ let last_indicator: IndicatorPlace = {
             }
             @if (support_groups().length) {
                 <button ripple type="button"
-                    class="hover:bg-base-100 flex min-h-14 items-center gap-2 border-t border-base-300 p-3 text-left"
+                    class="hover:bg-base-100 flex min-h-(--table-row-height) items-center gap-2 border-t border-base-300 p-3 text-left"
                     [class.justify-center]="compact()"
                     [attr.aria-label]="'GROUPS.SWITCH_GROUP' | translate"
                     [appTooltip]="selected_group()?.group.name || ('GROUPS.ALL_GROUPS' | translate)"
                     appTooltipPosition="right"
                     (click)="switchGroup()">
-                    <icon class="text-2xl">groups</icon>
+                    <icon class="text-(length:--icon-size)">groups</icon>
                     <span class="min-w-0 flex-1 truncate" [class.sm:hidden]="compact()">
                         {{ selected_group()?.group.name || ('GROUPS.ALL_GROUPS' | translate) }}
                     </span>
@@ -270,7 +266,7 @@ let last_indicator: IndicatorPlace = {
                     ripple
                     type="button"
                     data-testid="organisation-switcher"
-                    class="hover:bg-base-100 border-base-300 flex min-h-14 items-center gap-2 border-t p-3 text-left"
+                    class="hover:bg-base-100 border-base-300 flex min-h-(--table-row-height) items-center gap-2 border-t p-3 text-left"
                     [class.justify-center]="compact()"
                     [class.bg-warning/20]="selection_required()"
                     [attr.aria-label]="
@@ -282,7 +278,7 @@ let last_indicator: IndicatorPlace = {
                     appTooltipPosition="right"
                     (click)="openOrganisationPicker()"
                 >
-                    <icon class="text-2xl">{{
+                    <icon class="text-(length:--icon-size)">{{
                         selection_required() ? 'warning' : 'corporate_fare'
                     }}</icon>
                     <span
@@ -295,7 +291,7 @@ let last_indicator: IndicatorPlace = {
             }
             <button
                 ripple
-                class="border-base-300 flex min-h-16 items-center space-x-2 border-t p-2 text-left"
+                class="border-base-300 flex min-h-[calc(var(--table-row-height)+8px)] items-center space-x-2 border-t p-2 text-left"
                 customTooltip
                 user
                 [attr.aria-label]="user?.name"
@@ -330,14 +326,14 @@ let last_indicator: IndicatorPlace = {
                 ripple
                 [class.justify-center]="compact()"
                 [attr.aria-expanded]="!compact()"
-                class="text-muted hover:bg-inset mx-3 my-2 hidden min-h-10 items-center gap-2 rounded-md px-2 text-left sm:flex"
+                class="text-muted hover:bg-inset mx-3 my-2 hidden min-h-(--control-height) items-center gap-2 rounded-md px-2 text-left sm:flex"
                 [attr.aria-label]="
                     (compact() ? 'COMMON.MENU_EXPAND' : 'COMMON.MENU_COLLAPSE')
                         | translate
                 "
                 (click)="toggleCompactMode()"
             >
-                <icon class="text-xl">
+                <icon class="text-(length:--icon-size)">
                     {{ compact() ? 'chevron_right' : 'chevron_left' }}
                 </icon>
                 @if (!compact()) {
@@ -394,6 +390,9 @@ let last_indicator: IndicatorPlace = {
             }
 
             @media screen and (min-width: 40rem) {
+                [sidebar-menu]:not(.compact) {
+                    width: calc(10rem + 4 * var(--control-padding));
+                }
                 .compact {
                     width: 4.5rem;
                 }

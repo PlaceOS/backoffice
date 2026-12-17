@@ -120,14 +120,13 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
             }
             .zone-icon {
                 color: var(--muted);
-                font-size: 1.25rem;
             }
             :host([aria-current]) .zone-icon {
                 color: inherit;
             }
             icon {
                 flex: none;
-                font-size: 1.125rem;
+                font-size: var(--icon-size);
             }
         `,
     ],

@@ -44,7 +44,7 @@ import { DomainStateService } from './domain-state.service';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '6.5rem',
+                            action_count: 2,
                             sortable: false,
                         },
                     ]"

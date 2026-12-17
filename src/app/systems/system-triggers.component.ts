@@ -29,7 +29,7 @@ export interface TriggerInstanceState {
     template: `
         <div class="flex h-full flex-col">
             <section class="flex items-center space-x-2 p-4">
-                <app-form-field class="h-12 flex-1">
+                <app-form-field class="no-subscript flex-1">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">
                             search
@@ -90,7 +90,7 @@ export interface TriggerInstanceState {
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '8.75rem',
+                            action_count: 3,
                             sortable: false,
                         },
                     ]"

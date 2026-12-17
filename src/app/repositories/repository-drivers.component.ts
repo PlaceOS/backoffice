@@ -45,7 +45,7 @@ import { RepositoriesStateService } from './repositories-state.service';
                         key: 'actions',
                         name: 'COMMON.ACTIONS' | translate,
                         hide_name: true,
-                        size: '3.25rem',
+                        action_count: 1,
                         sortable: false,
                         content: actions_template,
                     },

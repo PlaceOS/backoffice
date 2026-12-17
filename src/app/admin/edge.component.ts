@@ -92,7 +92,7 @@ import { EdgeModalComponent } from './edge-modal.component';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                         },
                     ]"

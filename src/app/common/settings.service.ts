@@ -11,6 +11,7 @@ import { metadata } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 
 import { AsyncHandler } from './async-handler.class';
+import { DisplayDensityService } from './display-density.service';
 import { getItemWithKeys, log, metadataDetails } from './general';
 import { DEFAULT_SETTINGS } from './settings';
 import { waitForSignalValue } from './signals';
@@ -28,6 +29,7 @@ declare global {
 
 @Service()
 export class SettingsService extends AsyncHandler {
+    private readonly _density = inject(DisplayDensityService);
     private _title = inject(Title);
 
     /** Name of the application */
@@ -117,6 +119,7 @@ export class SettingsService extends AsyncHandler {
             (user) => !!user,
         ).catch(() => null);
         if (!user) return;
+        this._density.restore(user.id);
         // Nothing awaits init(), so a failed load must not reject.
         // The defaults stay in use until the next page load.
         const data = await metadata

@@ -111,7 +111,7 @@ import {
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 content: actions_template,
-                                size: '9rem',
+                                action_count: 3,
                                 sortable: false,
                             },
                         ]"

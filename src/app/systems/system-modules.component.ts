@@ -80,7 +80,7 @@ import { SystemStateService } from './system-state.service';
             </h3>
             <section add-module class="flex w-full flex-wrap gap-2 px-4">
                 <item-search-field
-                    class="h-12 w-full grow sm:w-auto sm:flex-1"
+                    class="h-(--control-height) w-full grow sm:w-auto sm:flex-1"
                     label="module"
                     [placeholder]="'SYSTEMS.FIND_MODULE' | translate"
                     [query_fn]="query_fn"
@@ -91,7 +91,7 @@ import { SystemStateService } from './system-state.service';
                 <button
                     btn
                     ripple
-                    class="h-11 w-40 flex-1 sm:w-32 sm:flex-none"
+                    class="flex-1 sm:flex-none"
                     [disabled]="!new_module()"
                     (click)="addModule()"
                 >
@@ -100,7 +100,7 @@ import { SystemStateService } from './system-state.service';
                 <button
                     btn
                     ripple
-                    class="h-11 w-40 flex-1 sm:w-32 sm:flex-none"
+                    class="flex-1 sm:flex-none"
                     (click)="newModule()"
                 >
                     {{ 'COMMON.ADD_NEW' | translate }}
@@ -211,7 +211,7 @@ import { SystemStateService } from './system-state.service';
                                 sticky: 'end',
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
-                                size: '6.5rem',
+                                action_count: 2,
                                 content: actions_template,
                             },
                         ]"

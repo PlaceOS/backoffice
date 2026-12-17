@@ -83,6 +83,48 @@ test.describe('Navigation', () => {
             await expect(collapse).toHaveAttribute('aria-expanded', 'true');
         });
 
+        test('display density resizes the current view and survives reload', async ({
+            page,
+        }) => {
+            await page.goto('/#/systems/space-1/zones');
+            const list = page.locator('item-sidebar virtual-scroll > div');
+            const row = list.locator('[aria-posinset="11"]');
+            const search = page.locator('item-sidebar .field-box').first();
+            const cell = page.locator('system-zones [role="cell"]').first();
+            const user = page.locator('sidebar-menu button[user]');
+            const density = page.getByRole('group', {
+                name: 'Display density',
+            });
+            const option = (name: string) =>
+                density.getByRole('radio', { name });
+
+            await expect(cell).toHaveCSS('height', '56px');
+            await list.evaluate((el) => (el.scrollTop = 10 * 56));
+            await expect(row).toBeInViewport();
+            await user.click();
+            await expect(option('Standard')).toBeChecked();
+
+            for (const [name, height] of [
+                ['Compact', 32],
+                ['Touch', 48],
+            ] as const) {
+                await density.getByText(name, { exact: true }).click();
+                await expect(option(name)).toBeChecked();
+                await expect(search).toHaveCSS('height', height + 'px');
+                await expect(cell).toHaveCSS('height', height + 16 + 'px');
+                await expect(row).toHaveCSS('top', 10 * (height + 16) + 'px');
+                await expect(row).toBeInViewport({ ratio: 1 });
+            }
+
+            await page.reload();
+            await expect(search).toHaveCSS('height', '48px');
+            await user.click();
+            await expect(option('Touch')).toBeChecked();
+            await option('Touch').press('ArrowLeft');
+            await expect(option('Standard')).toBeChecked();
+            await expect(search).toHaveCSS('height', '40px');
+        });
+
         test('a tooltip stays open when the pointer returns during its exit', async ({
             page,
         }) => {

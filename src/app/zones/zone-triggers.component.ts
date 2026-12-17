@@ -16,7 +16,7 @@ import { ZonesStateService } from './zones-state.service';
     template: `
         <div class="flex h-full flex-col p-4">
             <section class="mb-4 flex items-center space-x-2">
-                <app-form-field class="h-12 flex-1">
+                <app-form-field class="no-subscript flex-1">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">
                             search
@@ -54,7 +54,7 @@ import { ZonesStateService } from './zones-state.service';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '3.5rem',
+                            action_count: 1,
                             sortable: false,
                         },
                     ]"

@@ -29,7 +29,7 @@ import { groupPermissionLabels } from './group-permissions';
             <section class="flex items-center gap-2 p-4">
                 <item-search-field
                     [placeholder]="opts.search | translate"
-                    class="h-12 min-w-0 flex-1"
+                    class="h-(--control-height) min-w-0 flex-1"
                     [query_fn]="query_fn"
                     [exclude]="exclude_fn"
                     [clear_on_select]="true"
@@ -39,7 +39,6 @@ import { groupPermissionLabels } from './group-permissions';
                 <button
                     btn
                     ripple
-                    class="h-12"
                     [appTooltip]="opts.many + '_BULK' | translate"
                     (click)="members().bulkAdd()"
                 >
@@ -185,7 +184,7 @@ export class GroupMembershipComponent {
                 key: 'actions',
                 name: i18n('COMMON.ACTIONS'),
                 hide_name: true,
-                size: '7rem',
+                action_count: 2,
                 content: this._actions(),
             },
         ];
