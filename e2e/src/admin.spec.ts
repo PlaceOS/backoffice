@@ -131,6 +131,35 @@ test.describe('Admin', () => {
                 /Commit hash\s*g?[0-9a-f]{7,}/,
             );
         });
+
+        test('lists each backend service in a row and scrolls to its build time', async ({
+            page,
+        }) => {
+            await admin.gotoSection('about');
+            const services = admin.section.getByRole('region', {
+                name: 'Backend Services',
+            });
+            const table = services.getByRole('table');
+            const api = table.getByRole('row').filter({ hasText: 'rest-api' });
+            await expect(api.getByRole('cell')).toHaveText([
+                'rest-api',
+                '3.15.1',
+                '2026.12',
+                '8a2b74cd',
+                /2026/,
+            ]);
+            await expect(
+                table.getByRole('row', { name: /core/ }),
+            ).toBeVisible();
+
+            await page.setViewportSize({ width: 390, height: 740 });
+            const build = api.getByRole('cell').last();
+            await expect(build).not.toBeInViewport();
+            await services.hover();
+            await page.mouse.wheel(800, 0);
+            await expect(build).toBeInViewport({ ratio: 0.99 });
+            await expect(services).toBeInViewport({ ratio: 1 });
+        });
     });
 
     test.describe('US-ADM-004: View Database Status', () => {

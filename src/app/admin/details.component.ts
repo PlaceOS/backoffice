@@ -19,6 +19,7 @@ import { tenancyAvailable } from '../common/organisation-access';
 import { SpinnerComponent } from '../ui/controls/spinner.component';
 import { IconComponent } from '../ui/icon.component';
 import { DateTimePipe } from '../ui/pipes/date-time.pipe';
+import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { TenancyStatusComponent } from './tenancy-status.component';
 
@@ -135,11 +136,11 @@ import { TenancyStatusComponent } from './tenancy-status.component';
                 </button>
             }
         </div>
-        <section class="grid gap-3 py-3 xl:grid-cols-2">
+        <section class="py-3">
             @if (api_details.isLoading()) {
-                <app-spinner class="col-span-full m-auto" diameter="32" />
+                <app-spinner class="mx-auto block" diameter="32" />
             } @else if (api_details.error(); as error) {
-                <div role="alert" class="inline-alert error col-span-full">
+                <div role="alert" class="inline-alert error">
                     <div class="alert-icon"><icon>warning</icon></div>
                     <p class="alert-message">
                         {{
@@ -155,42 +156,58 @@ import { TenancyStatusComponent } from './tenancy-status.component';
                     </button>
                 </div>
             } @else if (api_details.value()?.length) {
-                @for (api of api_details.value(); track $index) {
-                    <div class="min-w-0">
-                        <h3 class="mono text-muted mb-2 wrap-anywhere">
-                            {{ api.service }}
-                        </h3>
-                        <dl class="record-fields">
-                            <dt>
-                                {{ 'COMMON.GIT_COMMIT' | translate }}
-                            </dt>
-                            <dd>
-                                <code>{{ api.commit | slice: 0 : 8 }}</code>
-                            </dd>
-                            <dt>
-                                {{ 'COMMON.VERSION' | translate }}
-                            </dt>
-                            <dd>
-                                <code>{{ api.version }}</code>
-                            </dd>
-                            <dt>
-                                {{ 'ADMIN.PLATFORM' | translate }}
-                            </dt>
-                            <dd>
-                                <code>{{ api.platform_version }}</code>
-                            </dd>
-                            <dt>
-                                {{ 'ADMIN.BUILT_AT' | translate }}
-                            </dt>
-                            <dd class="text-sm">
-                                {{ api.build_time | dateTime }}
-                            </dd>
-                        </dl>
-                    </div>
-                }
+                <simple-table
+                    class="block overflow-auto text-sm"
+                    role="region"
+                    [attr.aria-label]="'ADMIN.BACKEND_SERVICES' | translate"
+                    tabindex="0"
+                    [data]="api_details.value()"
+                    [columns]="[
+                        {
+                            key: 'service',
+                            name: 'DRIVERS.SERVICE' | translate,
+                            size: 'minmax(10rem, 1.3fr)',
+                        },
+                        {
+                            key: 'version',
+                            name: 'COMMON.VERSION' | translate,
+                            size: 'minmax(7rem, 1fr)',
+                            content: version,
+                        },
+                        {
+                            key: 'platform_version',
+                            name: 'ADMIN.PLATFORM' | translate,
+                            size: 'minmax(7rem, 1fr)',
+                            content: version,
+                        },
+                        {
+                            key: 'commit',
+                            name: 'COMMON.GIT_COMMIT' | translate,
+                            size: 'minmax(8rem, 1fr)',
+                            content: commit,
+                        },
+                        {
+                            key: 'build_time',
+                            name: 'ADMIN.BUILT_AT' | translate,
+                            size: 'minmax(13rem, 1.4fr)',
+                            content: built_at,
+                        },
+                    ]"
+                />
+                <ng-template #version let-value="data">
+                    <span class="mono px-4 py-3 text-xs wrap-anywhere">{{
+                        value
+                    }}</span>
+                </ng-template>
+                <ng-template #commit let-value="data">
+                    <code class="mx-4">{{ value | slice: 0 : 8 }}</code>
+                </ng-template>
+                <ng-template #built_at let-value="data">
+                    <span class="px-4 py-3">{{ value | dateTime }}</span>
+                </ng-template>
             } @else {
                 <p
-                    class="text-muted border-divider col-span-full rounded-lg border p-4 text-center"
+                    class="text-muted border-divider rounded-lg border p-4 text-center"
                 >
                     {{ 'ADMIN.BACKEND_SERVICES_EMPTY' | translate }}
                 </p>
@@ -212,6 +229,7 @@ import { TenancyStatusComponent } from './tenancy-status.component';
     ],
     imports: [
         IconComponent,
+        SimpleTableComponent,
         SpinnerComponent,
         DateTimePipe,
         TranslatePipe,
