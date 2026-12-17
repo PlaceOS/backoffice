@@ -34,7 +34,7 @@ import { ZonesStateService } from './zones-state.service';
                 [class.invisible]="!loading()"
             />
             <simple-table
-                class="block min-h-0 w-full min-w-lg flex-1 text-sm"
+                class="block min-h-0 w-full flex-1 text-sm"
                 [virtual_row_height]="64"
                 [data]="children()"
                 [columns]="[
@@ -69,7 +69,8 @@ import { ZonesStateService } from './zones-state.service';
             </ng-template>
             <ng-template #description_template let-data="data">
                 <div
-                    class="line-clamp-3 w-full overflow-hidden px-4 py-2 text-xs select-text"
+                    class="line-clamp-3 w-full px-4 text-xs wrap-anywhere select-text"
+                    [title]="data || ''"
                 >
                     {{ data }}
                     @if (!data) {

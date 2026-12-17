@@ -235,6 +235,47 @@ test.describe('Zones', () => {
     });
 
     test.describe('US-ZON-007: View Systems in Zone', () => {
+        test('a narrow table scrolls both ways and shrinks to the filtered rows', async ({
+            page,
+        }) => {
+            await zones.gotoItem(GROUND_FLOOR, 'systems');
+            await page.setViewportSize({ width: 390, height: 740 });
+            const table = zones.tabContent.getByRole('table');
+            const search = zones.tabContent.getByRole('textbox');
+            const first = table.getByRole('link', { name: /Sydney Harbour/ });
+            const last = table.getByRole('link', { name: /Strategy Center/ });
+            const created = table.getByRole('columnheader').last();
+            await expect(first).toBeInViewport();
+            await first.hover();
+            await page.mouse.wheel(0, 600);
+            await expect(last).toBeInViewport({ ratio: 1 });
+            await page.mouse.wheel(600, 0);
+            await expect(created).toBeInViewport({ ratio: 1 });
+            await expect(search).toBeInViewport({ ratio: 1 });
+
+            await search.fill('Sydney Harbour');
+            await expect(table).toHaveAttribute('aria-rowcount', '2');
+            const row = table
+                .getByRole('row')
+                .filter({ hasText: 'Sydney Harbour' });
+            const height = await table.evaluate((el) => el.clientHeight);
+            const header_height = await created.evaluate(
+                (el) => el.offsetHeight,
+            );
+            expect(height - header_height).toBeCloseTo(
+                await row.evaluate((el) => el.offsetHeight),
+                0,
+            );
+            await search.fill('no matching room');
+            await expect(
+                table.getByText('No systems with the selected zone'),
+            ).toBeInViewport({ ratio: 1 });
+
+            await search.clear();
+            await expect(table).toHaveAttribute('aria-rowcount', '9');
+            await expect(first).toBeVisible();
+        });
+
         test('AC-ZON-007-1: lists the systems and links to them', async ({
             page,
         }) => {

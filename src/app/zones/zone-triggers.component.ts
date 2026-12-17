@@ -14,7 +14,7 @@ import { ZonesStateService } from './zones-state.service';
 @Component({
     selector: 'zone-triggers',
     template: `
-        <div class="p-4">
+        <div class="flex h-full flex-col p-4">
             <section class="mb-4 flex items-center space-x-2">
                 <app-form-field class="h-12 flex-1">
                     <div class="prefix" prefix>
@@ -33,20 +33,21 @@ import { ZonesStateService } from './zones-state.service';
                     {{ 'TRIGGERS.ADD' | translate }}
                 </button>
             </section>
-            <section>
+            <section class="min-h-0 overflow-auto">
                 <app-progress-bar
                     mode="indeterminate"
                     class="w-full"
                     [class.invisible]="!loading()"
                 />
                 <simple-table
-                    class="block min-w-lg text-sm"
+                    class="block text-sm"
                     [data]="triggers()"
                     [columns]="[
                         {
                             key: 'name',
                             name: 'COMMON.FIELD_NAME' | translate,
                             content: name_template,
+                            size: 'minmax(10rem, 1fr)',
                         },
                         {
                             key: 'added',

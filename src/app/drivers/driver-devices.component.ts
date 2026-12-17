@@ -50,7 +50,7 @@ import { DriverStateService } from './driver-state.service';
                 />
                 <!-- Virtual rows: only the visible modules render -->
                 <simple-table
-                    class="block min-h-0 w-full min-w-lg flex-1 text-sm"
+                    class="block min-h-0 w-full flex-1 text-sm"
                     [virtual_row_height]="64"
                     [data]="modules()"
                     [columns]="[
@@ -71,7 +71,7 @@ import { DriverStateService } from './driver-state.service';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '6rem',
+                            size: '5.5rem',
                             sortable: false,
                         },
                     ]"

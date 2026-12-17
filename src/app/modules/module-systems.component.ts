@@ -13,7 +13,7 @@ import { ModuleStateService } from './module-state.service';
 @Component({
     selector: 'module-systems',
     template: `
-        <div class="p-4">
+        <div class="flex h-full flex-col p-4">
             <section class="mb-4 flex items-center">
                 <app-form-field class="h-12 flex-1">
                     <div class="prefix" prefix>
@@ -29,20 +29,21 @@ import { ModuleStateService } from './module-state.service';
                     />
                 </app-form-field>
             </section>
-            <section>
+            <section class="min-h-0 overflow-auto">
                 <app-progress-bar
                     mode="indeterminate"
                     class="w-full"
                     [class.invisible]="loading() !== true"
                 />
                 <simple-table
-                    class="block min-w-lg text-sm"
+                    class="block text-sm"
                     [data]="system_list()"
                     [columns]="[
                         {
                             key: 'name',
                             name: 'COMMON.FIELD_NAME' | translate,
                             content: name_template,
+                            size: 'minmax(10rem, 1fr)',
                         },
                         {
                             key: 'module_count',

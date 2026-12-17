@@ -83,7 +83,7 @@ import { TriggerStateService } from './trigger-state.service';
             </header>
             <section>
                 <simple-table
-                    class="mb-4 block w-full min-w-lg text-sm"
+                    class="mb-4 block w-full overflow-auto text-sm"
                     [data]="comparisons()"
                     [columns]="[
                         {
@@ -106,7 +106,7 @@ import { TriggerStateService } from './trigger-state.service';
                     "
                 />
                 <simple-table
-                    class="block w-full min-w-lg text-sm"
+                    class="block w-full overflow-auto text-sm"
                     [data]="time_dependents()"
                     [columns]="[
                         {
@@ -139,13 +139,21 @@ import { TriggerStateService } from './trigger-state.service';
                     </div>
                 </ng-template>
                 <ng-template #comparison_template let-row="row">
-                    <div class="mono flex items-center gap-4 px-4 py-3 text-xs">
-                        <pre class="select-text">{{ row.left | json }}</pre>
+                    <div
+                        class="mono flex flex-wrap items-center gap-4 px-4 py-3 text-xs"
+                    >
+                        <pre
+                            class="wrap-anywhere whitespace-pre-wrap select-text"
+                            >{{ row.left | json }}</pre
+                        >
                         <!-- A span, as the global code style would cancel the tag -->
                         <span tag="success" class="font-mono select-text">
                             {{ row.operator }}
                         </span>
-                        <pre class="select-text">{{ row.right | json }}</pre>
+                        <pre
+                            class="wrap-anywhere whitespace-pre-wrap select-text"
+                            >{{ row.right | json }}</pre
+                        >
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
@@ -191,7 +199,7 @@ import { TriggerStateService } from './trigger-state.service';
             </header>
             <section>
                 <simple-table
-                    class="mb-4 block w-full min-w-lg text-sm"
+                    class="mb-4 block w-full overflow-auto text-sm"
                     #function_table
                     [data]="functions()"
                     [columns]="[
@@ -214,7 +222,7 @@ import { TriggerStateService } from './trigger-state.service';
                     [empty_message]="'TRIGGERS.ACTION_FN_EMPTY' | translate"
                 />
                 <simple-table
-                    class="mb-4 block w-full min-w-lg text-sm"
+                    class="mb-4 block w-full overflow-auto text-sm"
                     #mailer_table
                     [data]="mailers()"
                     [columns]="[
@@ -237,11 +245,14 @@ import { TriggerStateService } from './trigger-state.service';
                     [empty_message]="'TRIGGERS.ACTION_EMAIL_EMPTY' | translate"
                 />
                 <ng-template #function_call_template let-row="row">
-                    <div class="mono flex gap-2 px-4 py-3 text-xs">
+                    <div
+                        class="mono flex flex-wrap gap-2 px-4 py-3 text-xs wrap-anywhere"
+                    >
                         <div>
                             <code class="select-text">{{ row.mod }}</code>
                         </div>
-                        <pre class="select-text"
+                        <pre
+                            class="wrap-anywhere whitespace-pre-wrap select-text"
                             >{{ row.method }}({{ row.args | json }})</pre
                         >
                     </div>

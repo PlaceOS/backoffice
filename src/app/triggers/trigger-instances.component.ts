@@ -21,7 +21,7 @@ import { TriggerStateService } from './trigger-state.service';
                 [class.invisible]="!loading()"
             />
             <simple-table
-                class="block min-w-lg text-sm"
+                class="block text-sm"
                 [data]="instances"
                 [columns]="[
                     {
@@ -35,6 +35,7 @@ import { TriggerStateService } from './trigger-state.service';
                         key: 'name',
                         name: 'TRIGGERS.FIELD_INSTANCE_NAME' | translate,
                         content: name_template,
+                        size: 'minmax(10rem, 1fr)',
                     },
                     {
                         key: 'actions',

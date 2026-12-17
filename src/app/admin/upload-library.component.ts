@@ -131,7 +131,7 @@ const UPLOAD_RELOAD_MS = 1000;
                 />
                 @if (uploads_list().length > 0) {
                     <simple-table
-                        class="block min-h-0 w-full min-w-240 flex-1 text-sm"
+                        class="block min-h-0 w-full flex-1 text-sm"
                         [virtual_row_height]="48"
                         [data]="uploads_list()"
                         [columns]="[
@@ -139,6 +139,7 @@ const UPLOAD_RELOAD_MS = 1000;
                                 key: 'file_name',
                                 name: 'COMMON.FIELD_NAME' | translate,
                                 content: name_template,
+                                size: 'minmax(16rem, 1fr)',
                             },
                             {
                                 key: 'mime_type',

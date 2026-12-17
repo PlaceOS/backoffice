@@ -11,7 +11,7 @@ import { RepositoriesStateService } from './repositories-state.service';
 @Component({
     selector: 'repository-drivers',
     template: `
-        <div class="h-full w-full overflow-auto p-4">
+        <div class="flex h-full w-full flex-col overflow-auto p-4">
             <h3 class="mb-2 text-lg font-medium">
                 {{ 'REPOS.AVAILABLE_DRIVERS' | translate }}
             </h3>
@@ -38,7 +38,7 @@ import { RepositoriesStateService } from './repositories-state.service';
                 </div>
             }
             <simple-table
-                class="block min-w-lg text-sm"
+                class="block min-h-0 overflow-auto text-sm"
                 [data]="driver_list"
                 [columns]="[
                     {
@@ -61,7 +61,7 @@ import { RepositoriesStateService } from './repositories-state.service';
             <div class="h-8 w-full"></div>
             <ng-template #name_template let-row="row">
                 <div
-                    class="flex items-center px-4 py-3 font-mono text-sm"
+                    class="flex items-center px-4 py-3 font-mono text-sm wrap-anywhere"
                     [innerHTML]="row | driverFormat"
                 ></div>
             </ng-template>

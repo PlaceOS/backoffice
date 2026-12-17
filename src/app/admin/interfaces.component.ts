@@ -21,15 +21,19 @@ import { TranslatePipe } from '../ui/translate.pipe';
                 [class.invisible]="!loading()"
             />
             <simple-table
-                class="block min-w-xl text-sm"
+                class="block overflow-auto text-sm"
                 [data]="interfaces()"
                 [columns]="[
-                    { key: 'id', name: 'REPOS.SINGULAR' | translate },
+                    {
+                        key: 'id',
+                        name: 'REPOS.SINGULAR' | translate,
+                        size: 'minmax(12rem, 1fr)',
+                    },
                     {
                         key: 'name',
                         name: 'COMMON.GIT_COMMIT' | translate,
                         content: name_template,
-                        size: '24rem',
+                        size: 'minmax(10rem, 24rem)',
                     },
                 ]"
                 [sortable]="true"
@@ -39,7 +43,9 @@ import { TranslatePipe } from '../ui/translate.pipe';
             <ng-template #name_template let-row="row">
                 <div class="px-4 py-3">
                     @if (row.name) {
-                        <div class="font-mono text-xs">{{ row.name }}</div>
+                        <div class="font-mono text-xs wrap-anywhere">
+                            {{ row.name }}
+                        </div>
                     }
                     @if (!row.name) {
                         <span class="text-xs opacity-60">

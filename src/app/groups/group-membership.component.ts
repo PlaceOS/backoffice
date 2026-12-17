@@ -29,7 +29,7 @@ import { groupPermissionLabels } from './group-permissions';
             <section class="flex items-center gap-2 p-4">
                 <item-search-field
                     [placeholder]="opts.search | translate"
-                    class="h-12 flex-1"
+                    class="h-12 min-w-0 flex-1"
                     [query_fn]="query_fn"
                     [exclude]="exclude_fn"
                     [clear_on_select]="true"
@@ -48,7 +48,7 @@ import { groupPermissionLabels } from './group-permissions';
                 </button>
             </section>
             <section
-                class="flex h-1/2 min-h-0 w-full flex-1 flex-col overflow-auto px-4"
+                class="flex h-1/2 min-h-0 w-full flex-1 flex-col px-4"
             >
                 <app-progress-bar
                     mode="indeterminate"
@@ -57,7 +57,6 @@ import { groupPermissionLabels } from './group-permissions';
                 />
                 <simple-table
                     class="block min-h-0 w-full flex-1 text-sm"
-                    [class]="opts.show_deny ? 'min-w-[64rem]' : 'min-w-[56rem]'"
                     [virtual_row_height]="72"
                     [data]="rows()"
                     [columns]="columns()"

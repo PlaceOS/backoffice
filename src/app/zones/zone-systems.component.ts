@@ -35,7 +35,7 @@ import { ZonesStateService } from './zones-state.service';
                 [class.invisible]="!loading()"
             />
             <simple-table
-                class="block min-h-0 w-full min-w-lg flex-1 text-sm"
+                class="block min-h-0 w-full flex-1 text-sm"
                 [virtual_row_height]="64"
                 [data]="systems()"
                 [columns]="[
