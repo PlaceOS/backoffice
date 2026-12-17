@@ -783,6 +783,10 @@ app-select {
     max-height: min(280px, 45dvh);
     overflow-y: auto;
 }
+/* Show all five languages at touch density when the viewport has room. */
+.select-panel:has(.language-option) {
+    max-height: min(22rem, 60dvh);
+}
 .cdk-menu {
     min-width: 175px;
     margin-block: 5px;

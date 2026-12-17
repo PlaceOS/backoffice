@@ -67,6 +67,25 @@ test.describe('Mobile', () => {
             await expect(systems.menuButton).toBeFocused();
         });
 
+        test('Touch shows the last language and keeps the choice on the same page', async ({
+            page,
+        }) => {
+            await page.goto('/#/systems/space-1/zones');
+            await systems.openMenu();
+            await systems.menu.locator('button[user]').tap();
+            const menu = page.locator('user-menu-tooltip');
+            await menu.getByText('Touch', { exact: true }).tap();
+            await menu.getByRole('combobox', { name: 'Language' }).tap();
+            const arabic = page.getByRole('option', { name: /العربية Arabic/ });
+            await expect(arabic).toBeInViewport({ ratio: 1 });
+            await arabic.tap();
+            await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+            await expect(page).toHaveURL(/systems\/space-1\/zones$/);
+            await systems.openMenu();
+            await systems.menu.locator('button[user]').tap();
+            await expect(menu.getByRole('combobox')).toContainText('العربية');
+        });
+
         test('menu links open each section', async ({ page }) => {
             for (const section of MENU_SECTIONS) {
                 await test.step(section.name, async () => {

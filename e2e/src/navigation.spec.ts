@@ -125,6 +125,50 @@ test.describe('Navigation', () => {
             await expect(search).toHaveCSS('height', '40px');
         });
 
+        test('the language picker previews choices and saves only on selection', async ({
+            page,
+        }) => {
+            await page.goto('/#/systems/space-1/zones?lang=en-GB');
+            const user = page.locator('sidebar-menu button[user]');
+            const menu = page.locator('user-menu-tooltip');
+            const picker = menu.getByRole('combobox');
+            const french = page.getByRole('option', {
+                name: /Français French/,
+            });
+            await user.click();
+            await expect(picker).toHaveAccessibleName('Language');
+            await expect(picker).toContainText('English');
+            await picker.press('Enter');
+            await expect(
+                page.getByRole('option', {
+                    name: 'English',
+                    selected: true,
+                }),
+            ).toHaveClass(/active/);
+            await picker.press('ArrowDown');
+            await picker.press('ArrowDown');
+            await expect(french).toHaveClass(/active/);
+            await picker.press('Escape');
+            await expect(page.getByRole('listbox')).toBeHidden();
+            await expect(picker).toBeFocused();
+            await expect(picker).toContainText('English');
+
+            await picker.click();
+            await french.click();
+            await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+            await expect(page).toHaveURL(/systems\/space-1\/zones\?lang=fr/);
+            await user.click();
+            await expect(picker).toHaveAccessibleName('Langue');
+            await expect(picker).toContainText('Français');
+            await picker.press('Enter');
+            await expect(french).toHaveAttribute('aria-selected', 'true');
+            await expect(french).toHaveClass(/active/);
+            await picker.press('ArrowUp');
+            await picker.press('ArrowUp');
+            await picker.press('Enter');
+            await expect(page.locator('html')).toHaveAttribute('lang', 'en-AU');
+        });
+
         test('a tooltip stays open when the pointer returns during its exit', async ({
             page,
         }) => {
