@@ -3,7 +3,6 @@ import { Component, computed, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { DateFromPipe } from '../ui/pipes/date-from.pipe';
@@ -13,6 +12,7 @@ import { ZonesStateService } from './zones-state.service';
 
 @Component({
     selector: 'zone-triggers',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full flex-col p-4">
             <section class="mb-4 flex items-center space-x-2">
@@ -34,11 +34,6 @@ import { ZonesStateService } from './zones-state.service';
                 </button>
             </section>
             <section class="min-h-0 overflow-auto">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="triggers()"
@@ -111,7 +106,6 @@ import { ZonesStateService } from './zones-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         FormFieldComponent,
         IconComponent,

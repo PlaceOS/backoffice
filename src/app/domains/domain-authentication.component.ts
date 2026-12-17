@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
@@ -9,6 +8,7 @@ import { DomainStateService } from './domain-state.service';
 
 @Component({
     selector: 'domain-authentication',
+    host: { '[class.section-loading]': 'loading() === true' },
     template: `
         <div class="flex h-full w-full flex-col">
             <div header class="p-4">
@@ -21,11 +21,6 @@ import { DomainStateService } from './domain-state.service';
                 </button>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="loading() !== true"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="auth_sources"
@@ -104,7 +99,6 @@ import { DomainStateService } from './domain-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         SimpleTableComponent,
         IconComponent,

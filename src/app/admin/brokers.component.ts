@@ -10,7 +10,6 @@ import { escapeHtml } from '../common/general';
 import { notifyError } from '../common/notifications';
 import { newItem } from '../common/placeos';
 import { confirmAndRun } from '../overlays/confirm-modal.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
@@ -19,6 +18,7 @@ import { BrokerFormComponent } from './broker-form.component';
 
 @Component({
     selector: 'app-brokers',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
@@ -40,11 +40,6 @@ import { BrokerFormComponent } from './broker-form.component';
                 </div>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="brokers()"
@@ -185,7 +180,6 @@ import { BrokerFormComponent } from './broker-form.component';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

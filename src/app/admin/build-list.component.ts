@@ -24,7 +24,6 @@ import { escapeHtml } from '../common/general';
 import { i18n } from '../common/locale.service';
 import { confirmAndRun } from '../overlays/confirm-modal.component';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TabsComponent } from '../ui/controls/tabs.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
@@ -206,6 +205,7 @@ function cancelBuildJob(job: string) {
 
 @Component({
     selector: '[admin-build-list]',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex flex-wrap items-center gap-2 px-4">
@@ -253,11 +253,6 @@ function cancelBuildJob(job: string) {
                 [id]="tabs.panelId(filter_index())"
                 [attr.aria-labelledby]="tabs.tabId(filter_index())"
             >
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 @if (load_error()) {
                     <p
                         role="alert"
@@ -438,7 +433,6 @@ function cancelBuildJob(job: string) {
         FormsModule,
         FormFieldComponent,
         TabsComponent,
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

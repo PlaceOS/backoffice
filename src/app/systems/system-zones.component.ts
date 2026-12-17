@@ -7,7 +7,6 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
 import { IconComponent } from '../ui/icon.component';
@@ -17,6 +16,7 @@ import { SystemStateService } from './system-state.service';
 
 @Component({
     selector: 'system-zones',
+    host: { '[class.section-loading]': 'loading().zones' },
     template: `
         <div class="flex h-full w-full flex-col">
             <section class="mt-4 mb-2 flex items-center space-x-2 px-4">
@@ -72,11 +72,6 @@ import { SystemStateService } from './system-state.service';
                 </div>
             }
             <section class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading().zones"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="viewing_original() ? original_zones() : zones()"
@@ -182,7 +177,6 @@ import { SystemStateService } from './system-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

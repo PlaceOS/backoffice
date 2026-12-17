@@ -21,7 +21,6 @@ import { authority, setAuthCookie, withOrganisation } from '../common/placeos';
 import { UploadsService } from '../common/uploads.service';
 import { confirmAndRun } from '../overlays/confirm-modal.component';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { RelativeTimeComponent } from '../ui/relative-time.component';
@@ -83,6 +82,7 @@ const UPLOAD_RELOAD_MS = 1000;
 
 @Component({
     selector: 'upload-library',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <!-- On a phone the search and upload go below the title -->
@@ -124,11 +124,6 @@ const UPLOAD_RELOAD_MS = 1000;
                 </div>
             </div>
             <div class="flex h-1/2 min-h-0 w-full flex-1 flex-col px-4 pb-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 @if (uploads_list().length > 0) {
                     <simple-table
                         class="block min-h-0 w-full flex-1 text-sm"
@@ -279,7 +274,6 @@ const UPLOAD_RELOAD_MS = 1000;
     `,
     imports: [
         RelativeTimeComponent,
-        ProgressBarComponent,
         TooltipDirective,
         FormFieldComponent,
         IconComponent,

@@ -9,7 +9,6 @@ import {
 import { copyText } from '../../common/clipboard';
 import { i18n } from '../../common/locale.service';
 import { tenancyEnforced } from '../../common/organisation-access';
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { IconComponent } from '../../ui/icon.component';
 import { RelativeTimeComponent } from '../../ui/relative-time.component';
@@ -25,6 +24,7 @@ import {
 
 @Component({
     selector: 'admin-device-proxies',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <div
@@ -77,11 +77,6 @@ import {
                 }
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 @if (load_error()) {
                     <div
                         role="alert"
@@ -315,7 +310,6 @@ import {
     imports: [
         AdminDomainSelectComponent,
         IconComponent,
-        ProgressBarComponent,
         RelativeTimeComponent,
         SimpleTableComponent,
         TooltipDirective,

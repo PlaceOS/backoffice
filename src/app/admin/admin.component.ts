@@ -12,6 +12,7 @@ import {
     isClusterOnlySectionHidden,
 } from '../common/organisation-access';
 import { SettingsService } from '../common/settings.service';
+import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { DebugOutputComponent } from '../ui/debug-output.component';
 import { IconComponent } from '../ui/icon.component';
 import { ItemTab } from '../ui/item-tablist.component';
@@ -110,8 +111,11 @@ import { TranslatePipe } from '../ui/translate.pipe';
                         id="main-content"
                         tabindex="-1"
                         page-transition
-                        class="relative z-0 h-full w-1/2 flex-1 overflow-auto outline-none"
+                        class="section-scroll relative z-0 h-full w-1/2 flex-1 overflow-auto outline-none"
                     >
+                        <div class="section-progress">
+                            <app-progress-bar floating mode="indeterminate" />
+                        </div>
                         <router-outlet />
                     </main>
                 </div>
@@ -153,6 +157,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
         CdkMenu,
         CdkMenuItem,
         CdkMenuTrigger,
+        ProgressBarComponent,
         TranslatePipe,
         DebugOutputComponent,
         IconComponent,

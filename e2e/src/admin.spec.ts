@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test';
 import {
     expect,
+    holdResponse,
     seedMockData,
     seedSession,
     test,
@@ -235,6 +236,33 @@ test.describe('Admin', () => {
     });
 
     test.describe('Build Jobs', () => {
+        test('floats progress at the bottom of the jobs panel while it loads', async ({
+            page,
+        }) => {
+            const release = await holdResponse(page, 'build_jobs');
+            await admin.gotoSection('build-jobs');
+            const panel = admin.section.getByRole('tabpanel');
+            const bar = page.getByRole('main').getByRole('progressbar');
+            await expect(bar).toBeInViewport({ ratio: 1 });
+            await expect(bar).toHaveCSS('pointer-events', 'none');
+            const bounds = await panel.boundingBox();
+            const progress = await bar.boundingBox();
+            if (!bounds || !progress)
+                throw new Error(
+                    'Expected the jobs panel and loading bar to be visible',
+                );
+            expect(
+                bounds.y + bounds.height - progress.y - progress.height,
+            ).toBeCloseTo(16, 0);
+            expect(progress.x + progress.width / 2).toBeCloseTo(
+                bounds.x + bounds.width / 2,
+                0,
+            );
+            await release();
+            await expect(bar).toBeHidden();
+            await expect(panel).toContainText('drivers/place/meet.cr');
+        });
+
         test('lists the build jobs and cancels one', async ({ page }) => {
             await admin.gotoSection('build-jobs');
             const row = await admin.tableRow(

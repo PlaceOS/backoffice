@@ -67,7 +67,7 @@ export async function seedMockData(
  */
 export async function holdResponse(
     page: Page,
-    name: 'metadata' | 'update',
+    name: 'metadata' | 'update' | 'build_jobs',
 ): Promise<() => Promise<void>> {
     const hold = 'PLACEOS.mocks.hold_' + name;
     await page.addInitScript(

@@ -3,7 +3,6 @@ import { Component, computed, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { IconComponent } from '../ui/icon.component';
 import { DateFromPipe } from '../ui/pipes/date-from.pipe';
 import { SimpleTableComponent } from '../ui/simple-table.component';
@@ -12,6 +11,7 @@ import { ModuleStateService } from './module-state.service';
 
 @Component({
     selector: 'module-systems',
+    host: { '[class.section-loading]': 'loading() === true' },
     template: `
         <div class="flex h-full flex-col p-4">
             <section class="mb-4 flex items-center">
@@ -30,11 +30,6 @@ import { ModuleStateService } from './module-state.service';
                 </app-form-field>
             </section>
             <section class="min-h-0 overflow-auto">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="loading() !== true"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="system_list()"
@@ -95,7 +90,6 @@ import { ModuleStateService } from './module-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         FormFieldComponent,
         DateFromPipe,
         SimpleTableComponent,

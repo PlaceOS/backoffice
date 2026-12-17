@@ -11,12 +11,12 @@ import { StorageProviderModalComponent } from './storage-provider-modal.componen
 import { PlaceStorage, queryStorage, removeStorage } from './storage.fn';
 
 import { Dialog } from '@angular/cdk/dialog';
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { RelativeTimeComponent } from '../../ui/relative-time.component';
 import { AdminDomainSelectComponent } from '../admin-domain-select.component';
 @Component({
     selector: 'app-storage',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
@@ -44,11 +44,6 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                 </div>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="storage_list()"
@@ -174,7 +169,6 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     styles: [``],
     imports: [
         RelativeTimeComponent,
-        ProgressBarComponent,
         TooltipDirective,
         AdminDomainSelectComponent,
         IconComponent,

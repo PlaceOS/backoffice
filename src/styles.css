@@ -1197,6 +1197,30 @@ input[type='checkbox']:disabled {
     box-shadow: var(--shadow-inset);
     border-radius: 4px;
 }
+/* A zero-height anchor at the bottom of the scrollport keeps the bar in
+   view even when the record heading and tabs scroll on short screens. */
+.section-progress {
+    display: none;
+    position: sticky;
+    top: 100%;
+    z-index: 20;
+}
+.section-scroll:has(.section-loading) > .section-progress {
+    display: block;
+}
+.progress-bar[floating] {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 1rem;
+    pointer-events: none;
+    margin-inline: auto;
+    width: min(16rem, calc(100% - 2rem));
+    height: 14px;
+    border: 3px solid var(--surface);
+    border-radius: 999px;
+    outline: 1px solid var(--rim);
+    box-shadow: var(--shadow-inset), var(--shadow-floating);
+}
 .progress-fill,
 .progress-loop {
     height: 100%;

@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { DriverFormatPipe } from '../ui/pipes/driver-format.pipe';
@@ -10,16 +9,12 @@ import { RepositoriesStateService } from './repositories-state.service';
 
 @Component({
     selector: 'repository-drivers',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col overflow-auto p-4">
             <h3 class="mb-2 text-lg font-medium">
                 {{ 'REPOS.AVAILABLE_DRIVERS' | translate }}
             </h3>
-            <app-progress-bar
-                mode="indeterminate"
-                class="w-full"
-                [class.invisible]="!loading()"
-            />
             @if (driver_list_error()) {
                 <div
                     class="border-error bg-error/10 text-error my-4 rounded-sm border p-3 text-sm"
@@ -93,7 +88,6 @@ import { RepositoriesStateService } from './repositories-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

@@ -11,6 +11,7 @@ import { RouterModule } from '@angular/router';
 import { PlaceDebugService } from '../common/debug.service';
 import { ActiveItemService } from '../common/item.service';
 import { mediaQuery } from '../common/media-query';
+import { ProgressBarComponent } from './controls/progress-bar.component';
 import { TooltipDirective } from './controls/tooltip.directive';
 import { DebugOutputComponent } from './debug-output.component';
 import { IconComponent } from './icon.component';
@@ -84,9 +85,15 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                         </item-selection>
                         <!-- The open phone picker covers this, so Tab must not reach it -->
                         <div
-                            class="flex h-1/2 min-h-0 flex-1 flex-col overflow-auto"
+                            class="section-scroll flex h-1/2 min-h-0 flex-1 flex-col overflow-auto"
                             [inert]="!large_screen() && picker.show_view()"
                         >
+                            <div class="section-progress">
+                                <app-progress-bar
+                                    floating
+                                    mode="indeterminate"
+                                />
+                            </div>
                             @if (loading()) {
                                 <item-details-skeleton />
                             } @else if (failed_item_id(); as id) {
@@ -213,6 +220,7 @@ const LARGE_SCREEN = '(min-width: 64rem)';
     `,
     imports: [
         NgTemplateOutlet,
+        ProgressBarComponent,
         TooltipDirective,
         DebugOutputComponent,
         IconComponent,

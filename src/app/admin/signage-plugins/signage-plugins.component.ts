@@ -14,7 +14,6 @@ import { notifyError } from '../../common/notifications';
 import { newItem, toBody } from '../../common/placeos';
 import { DialogEvent } from '../../common/types';
 import { confirmAndRun } from '../../overlays/confirm-modal.component';
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { IconComponent } from '../../ui/icon.component';
 import { SimpleTableComponent } from '../../ui/simple-table.component';
@@ -25,6 +24,7 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
 
 @Component({
     selector: 'admin-signage-plugins',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
@@ -63,11 +63,6 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                 </div>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="plugins()"
@@ -211,7 +206,6 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

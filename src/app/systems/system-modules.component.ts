@@ -33,7 +33,6 @@ import {
 import { BindingDirective } from '../ui/binding.directive';
 import { ContextMenuComponent } from '../ui/context-menu.component';
 import { MENU_POSITIONS } from '../ui/controls/overlay';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
 import { ExecuteMethodFieldComponent } from '../ui/custom-fields/system-exec/execute-method-field.component';
@@ -45,6 +44,7 @@ import { SystemStateService } from './system-state.service';
 
 @Component({
     selector: 'system-modules',
+    host: { '[class.section-loading]': 'loading().modules' },
     template: `
         @if (item) {
             @if (item.id && item.modules && !hide_exec) {
@@ -107,11 +107,6 @@ import { SystemStateService } from './system-state.service';
                 </button>
             </section>
             <section device-list class="min-h-[calc(100%-20rem)] p-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading().modules"
-                />
                 @if (module_order()) {
                     <div module-order class="mb-2 flex items-center gap-2">
                         <button
@@ -434,7 +429,6 @@ import { SystemStateService } from './system-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         CdkMenu,
         CdkMenuItem,

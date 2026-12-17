@@ -14,7 +14,6 @@ import {
 } from '../modules/modules.utilities';
 import { BindingDirective } from '../ui/binding.directive';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { SpinnerComponent } from '../ui/controls/spinner.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { CustomTooltipComponent } from '../ui/custom-tooltip.component';
@@ -25,6 +24,7 @@ import { DriverStateService } from './driver-state.service';
 
 @Component({
     selector: 'driver-devices',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full min-h-0 w-full flex-col p-4">
             <section class="mb-4 flex items-center">
@@ -43,11 +43,6 @@ import { DriverStateService } from './driver-state.service';
                 </app-form-field>
             </section>
             <section class="flex min-h-0 flex-1 flex-col">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <!-- Virtual rows: only the visible modules render -->
                 <simple-table
                     class="block min-h-0 w-full flex-1 text-sm"
@@ -257,7 +252,6 @@ import { DriverStateService } from './driver-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         SpinnerComponent,
         TooltipDirective,
         FormFieldComponent,

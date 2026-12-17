@@ -223,11 +223,6 @@ function findingKey(item: ReconciliationFinding) {
                             }
                         }
                     </p>
-                    <app-progress-bar
-                        mode="indeterminate"
-                        class="w-full"
-                        [class.invisible]="!findings_loading()"
-                    />
                     <!-- Keyboard users can focus the area to scroll it -->
                     <div
                         role="region"
@@ -421,6 +416,11 @@ function findingKey(item: ReconciliationFinding) {
                             </tbody>
                         </table>
                     </div>
+                    @if (findings_loading()) {
+                        <div class="sticky bottom-0 z-20">
+                            <app-progress-bar floating mode="indeterminate" />
+                        </div>
+                    }
                     <div
                         class="border-base-200 flex flex-wrap items-center justify-between gap-2 border-t p-2"
                     >

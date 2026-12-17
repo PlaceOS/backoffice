@@ -4,22 +4,17 @@ import { orThrow } from '@placeos/ts-client/compat';
 
 import { describeError } from '../common/errors';
 import { notifyError } from '../common/notifications';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 
 @Component({
     selector: 'app-interfaces',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="px-4">
             <div class="my-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 class="page-heading">PlaceOS Interfaces</h2>
             </div>
-            <app-progress-bar
-                mode="indeterminate"
-                class="w-full"
-                [class.invisible]="!loading()"
-            />
             <simple-table
                 class="block overflow-auto text-sm"
                 [data]="interfaces()"
@@ -64,7 +59,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
             }
         `,
     ],
-    imports: [ProgressBarComponent, SimpleTableComponent, TranslatePipe],
+    imports: [SimpleTableComponent, TranslatePipe],
 })
 export class AdminInterfacesComponent implements OnInit {
     /** List of interfaces */

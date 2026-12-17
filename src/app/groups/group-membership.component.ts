@@ -8,7 +8,6 @@ import {
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { i18n } from '../common/locale.service';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
 import { IconComponent } from '../ui/icon.component';
@@ -23,6 +22,7 @@ import { groupPermissionLabels } from './group-permissions';
 /** Tab content that lists, adds and edits one kind of group membership */
 @Component({
     selector: 'group-membership',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         @let opts = members().options;
         <div class="flex h-full min-w-0 flex-col">
@@ -50,11 +50,6 @@ import { groupPermissionLabels } from './group-permissions';
             <section
                 class="flex h-1/2 min-h-0 w-full flex-1 flex-col px-4"
             >
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block min-h-0 w-full flex-1 text-sm"
                     [virtual_row_height]="72"
@@ -140,7 +135,6 @@ import { groupPermissionLabels } from './group-permissions';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         FormsModule,
         IconComponent,

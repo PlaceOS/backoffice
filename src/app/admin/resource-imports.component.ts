@@ -24,7 +24,6 @@ import {
 } from '../common/notifications';
 import { collectPages } from '../common/types';
 import { openConfirmModal } from '../overlays/confirm-modal.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
@@ -53,6 +52,7 @@ export interface ExternalResource {
 
 @Component({
     selector: 'resource-imports',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <!-- On a phone the controls go below the title -->
@@ -111,11 +111,6 @@ export interface ExternalResource {
                 </div>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="sticky left-0 w-full"
-                    [class.invisible]="!loading()"
-                />
                 @if (load_error()) {
                     <div
                         role="alert"
@@ -246,7 +241,6 @@ export interface ExternalResource {
     `,
     styles: [``],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         AdminDomainSelectComponent,
         IconComponent,

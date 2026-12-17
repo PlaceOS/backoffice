@@ -3,7 +3,6 @@ import { Component, computed, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { IconComponent } from '../ui/icon.component';
 import { DateFromPipe } from '../ui/pipes/date-from.pipe';
 import { SimpleTableComponent } from '../ui/simple-table.component';
@@ -12,6 +11,7 @@ import { ZonesStateService } from './zones-state.service';
 
 @Component({
     selector: 'zone-systems',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full min-h-0 w-full flex-col p-4">
             <div class="flex">
@@ -29,11 +29,6 @@ import { ZonesStateService } from './zones-state.service';
                     />
                 </app-form-field>
             </div>
-            <app-progress-bar
-                mode="indeterminate"
-                class="w-full"
-                [class.invisible]="!loading()"
-            />
             <simple-table
                 class="block min-h-0 w-full flex-1 text-sm"
                 [virtual_row_height]="64"
@@ -91,7 +86,6 @@ import { ZonesStateService } from './zones-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         FormFieldComponent,
         DateFromPipe,
         RouterModule,
