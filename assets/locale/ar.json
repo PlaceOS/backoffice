@@ -58,6 +58,7 @@
         "SETTINGS_LOAD_ERROR": "تعذّر تحميل الإعدادات. تحقق من الاتصال وأعد المحاولة.",
         "STARTUP_ERROR": "تعذّر بدء تشغيل Backoffice. تحقق من اتصالك وأعد المحاولة.",
         "IMAGES": "صور",
+        "NEW": "جديد",
         "NEW_ITEM": "عنصر جديد",
         "ITEM_ADD": "إضافة {{ item }}",
         "ITEM_ADD_SELECTED": "إضافة المحدد",
