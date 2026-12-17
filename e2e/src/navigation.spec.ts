@@ -83,6 +83,37 @@ test.describe('Navigation', () => {
             await expect(collapse).toHaveAttribute('aria-expanded', 'true');
         });
 
+        test('a tooltip stays open when the pointer returns during its exit', async ({
+            page,
+        }) => {
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+            const systems = new FeaturePage(page, 'systems');
+            await systems.goto();
+            await systems.sidebarItems.first().waitFor();
+            const trigger = page.getByTestId('organisation-switcher');
+            const tip = page.locator('app-tooltip-panel');
+            await trigger.hover();
+            await expect(tip).toHaveCSS('opacity', '1');
+
+            // Dismiss and return in one frame, before the exit can finish.
+            const closing = await trigger.evaluate((button) => {
+                const panel = document.querySelector('app-tooltip-panel')!;
+                button.dispatchEvent(
+                    new KeyboardEvent('keydown', { key: 'Escape' }),
+                );
+                const animating = panel.getAnimations().length > 0;
+                button.dispatchEvent(new MouseEvent('mouseenter'));
+                return animating;
+            });
+            expect(closing).toBe(true);
+            await expect
+                .poll(() => tip.evaluate((el) => el.getAnimations().length))
+                .toBe(0);
+            await expect(tip).toHaveCSS('opacity', '1');
+            await page.keyboard.press('Escape');
+            await expect(tip).toBeHidden();
+        });
+
         test('opens Manage Instance', async ({ page }) => {
             await new FeaturePage(page, 'systems').goto();
             await menuLink(page, 'admin').click();

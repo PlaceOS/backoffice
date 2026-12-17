@@ -1,7 +1,7 @@
 {
     "name": "PlaceOS Backoffice",
     "short_name": "Backoffice",
-    "theme_color": "#c92366",
+    "theme_color": "#ce421b",
     "background_color": "#f5f6fa",
     "display": "standalone",
     "scope": "./",

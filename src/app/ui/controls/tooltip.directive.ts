@@ -190,6 +190,7 @@ export class TooltipDirective implements OnDestroy {
     private _raise = 0;
     private _described = '';
     private _hide_timer: ReturnType<typeof setTimeout> | undefined;
+    private _exit?: Animation;
     /** Whether the trigger has keyboard focus, which keeps the tooltip */
     private _keyboard_focus = false;
 
@@ -223,7 +224,7 @@ export class TooltipDirective implements OnDestroy {
 
     /** A picker can handle Escape before it reaches the CDK overlay. */
     public dismissTooltip(event: Event) {
-        if (!this._panel) return;
+        if (!this._panel || this._exit) return;
         event.preventDefault();
         event.stopPropagation();
         this.hide();
@@ -232,7 +233,15 @@ export class TooltipDirective implements OnDestroy {
     public show() {
         clearTimeout(this._hide_timer);
         const text = this.text();
-        if (!text || this._panel) return;
+        if (!text) return;
+        if (this._panel) {
+            if (this._exit) {
+                this._exit = undefined;
+                this._overlay_ref.overlayElement.style.pointerEvents = 'auto';
+                this._panel.location.nativeElement.classList.remove('closing');
+            }
+            return;
+        }
         const position = this.position();
         if (!this._overlay_ref) {
             const strategy = (this._strategy = this._overlay
@@ -255,7 +264,7 @@ export class TooltipDirective implements OnDestroy {
                 panelClass: 'tooltip-pane',
                 // Take only Escape, so other keys go to overlays below
                 eventPredicate: (event) =>
-                    (event as KeyboardEvent).key === 'Escape',
+                    !this._exit && (event as KeyboardEvent).key === 'Escape',
             });
             this._overlay_ref.keydownEvents().subscribe((event) => {
                 event.preventDefault();
@@ -263,6 +272,7 @@ export class TooltipDirective implements OnDestroy {
             });
             // The scroll strategy detaches the tooltip without a call to hide
             this._overlay_ref.detachments().subscribe(() => {
+                this._exit = undefined;
                 this._panel = undefined;
                 this._resize?.unsubscribe();
             });
@@ -316,8 +326,22 @@ export class TooltipDirective implements OnDestroy {
 
     public hide() {
         clearTimeout(this._hide_timer);
-        this._overlay_ref?.detach();
-        this._panel = undefined;
+        if (!this._panel || this._exit) return;
+        const panel: HTMLElement = this._panel.location.nativeElement;
+        this._overlay_ref.overlayElement.style.pointerEvents = 'none';
+        panel.classList.add('closing');
+        const exit = panel.getAnimations?.()[0];
+        // Reduced motion and panels dismissed before first paint have no transition.
+        if (!exit) {
+            this._overlay_ref.detach();
+            return;
+        }
+        this._exit = exit;
+        const finish = () => {
+            // A quick return to the trigger cancels this exit.
+            if (this._exit === exit) this._overlay_ref.detach();
+        };
+        exit.finished.then(finish, finish);
     }
 
     public ngOnDestroy() {

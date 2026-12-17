@@ -118,7 +118,7 @@ let last_indicator: IndicatorPlace = {
                         <img class="light" src="assets/img/placeos-wordmark.svg" alt="" />
                         <img class="dark" src="assets/img/placeos-wordmark.svg#dark" alt="" />
                     </span>
-                    <img src="favicon.svg" class="hidden h-9 w-9" [class.sm:block]="compact()" alt="" />
+                    <img src="assets/img/placeos-icon.svg" class="hidden h-9 w-9" [class.sm:block]="compact()" alt="" />
                 </a>
                 <div
                     #link_list

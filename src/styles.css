@@ -194,7 +194,7 @@ html {
 }
 
 span.highlight {
-    color: var(--primary);
+    color: var(--accent);
 }
 
 .mono {
@@ -1287,72 +1287,196 @@ input[type='checkbox']:disabled {
     }
 }
 
+/* Tooltips. A bordered bubble with an arrow, after Sentry's.
+   `data-side` is the side of the trigger that the tooltip is on, and
+   `--arrow-at` is where the trigger's centre is along that side. */
 .tooltip-panel {
-    display: block;
-    color: var(--text);
+    --arrow: 6px;
+    --shadow: 2px;
     position: relative;
+    display: block;
     max-width: 14rem;
-    padding: 6px 10px;
-    font: var(--font-caption);
-    border: 1px solid var(--rim);
-    border-radius: 6px;
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--base-300);
+    border-radius: var(--radius-md);
+    background-color: var(--base-100);
+    color: var(--base-content);
+    box-shadow: 0 var(--shadow) 0 var(--base-300);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: center;
     overflow-wrap: anywhere;
-}
 
-/* Keep the tooltip open across the gap between it and the trigger. */
-.tooltip-bridge,
-.tooltip-panel::before {
-    position: absolute;
-}
-.tooltip-panel::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    background: inherit;
-    border: solid var(--rim);
-    border-width: 1px 0 0 1px;
-}
-.tooltip-panel:is([data-side='above'], [data-side='below']) .tooltip-bridge {
-    inset-inline: 0;
-    height: calc(var(--bridge) + 1px);
-}
-.tooltip-panel:is([data-side='left'], [data-side='right']) .tooltip-bridge {
-    inset-block: 0;
-    width: calc(var(--bridge) + 1px);
-}
-.tooltip-panel[data-side='above'] .tooltip-bridge {
-    top: 100%;
-}
-.tooltip-panel[data-side='below'] .tooltip-bridge {
-    bottom: 100%;
-}
-.tooltip-panel[data-side='left'] .tooltip-bridge {
-    left: 100%;
-}
-.tooltip-panel[data-side='right'] .tooltip-bridge {
-    right: 100%;
-}
-.tooltip-panel[data-side='above']::before {
-    top: 100%;
-    left: var(--arrow-at);
-    transform: translate(-50%, -50%) rotate(225deg);
-}
-.tooltip-panel[data-side='below']::before {
-    top: 0;
-    left: var(--arrow-at);
-    transform: translate(-50%, -50%) rotate(45deg);
-}
-.tooltip-panel[data-side='left']::before {
-    left: 100%;
-    top: var(--arrow-at);
-    transform: translate(-50%, -50%) rotate(135deg);
-}
-.tooltip-panel[data-side='right']::before {
-    left: 0;
-    top: var(--arrow-at);
-    transform: translate(-50%, -50%) rotate(-45deg);
+    /* Slide from the trigger. Re-entering reverses the fade in place. */
+    @media (prefers-reduced-motion: no-preference) {
+        transition:
+            opacity 150ms ease-out,
+            translate 150ms var(--enter);
+
+        &[data-side='above'] {
+            --shift: 0 4px;
+        }
+        &[data-side='below'] {
+            --shift: 0 -4px;
+        }
+        &[data-side='left'] {
+            --shift: 4px 0;
+        }
+        &[data-side='right'] {
+            --shift: -4px 0;
+        }
+
+        @starting-style {
+            opacity: 0;
+            translate: var(--shift);
+        }
+
+        &.closing {
+            opacity: 0;
+            translate: var(--shift);
+            transition:
+                opacity 100ms ease-in,
+                translate 100ms ease-in;
+        }
+    }
+
+    /* The arrow is two triangles at 45 degrees: the border colour, then the
+       background inset by the 1px border. Their base sits on the inside of
+       the bubble's border, so the outlines join without a seam. The tip
+       reaches exactly --arrow past the bubble; TOOLTIP_ARROW in overlay.ts
+       must match. Offsets start inside the border, so they take 1px off. */
+    --arrow-out: calc(var(--arrow) + 1px);
+    --arrow-in: calc(var(--arrow) + 1px - 1.4142px);
+    --arrow-at-inside: calc(var(--arrow-at, calc(50% + 1px)) - 1px);
+
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        --size: var(--arrow-out);
+    }
+
+    &::before {
+        background-color: var(--base-300);
+    }
+
+    &::after {
+        --size: var(--arrow-in);
+        background-color: var(--base-100);
+    }
+
+    /* Tooltip above the trigger: the arrow points down */
+    &[data-side='above']::before,
+    &[data-side='above']::after {
+        top: 100%;
+        left: calc(var(--arrow-at-inside) - var(--size));
+        width: calc(var(--size) * 2);
+        height: var(--size);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    /* The bubble's shadow falls below it, so it continues under this arrow:
+       the border triangle also covers a copy of itself moved down by the
+       shadow */
+    &[data-side='above']::before {
+        height: calc(var(--size) + var(--shadow));
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% var(--shadow),
+            50% 100%,
+            0 var(--shadow)
+        );
+    }
+
+    &[data-side='below']::before,
+    &[data-side='below']::after {
+        bottom: 100%;
+        left: calc(var(--arrow-at-inside) - var(--size));
+        width: calc(var(--size) * 2);
+        height: var(--size);
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    /* Tooltip left of the trigger: the arrow points right */
+    &[data-side='left']::before,
+    &[data-side='left']::after {
+        left: 100%;
+        top: calc(var(--arrow-at-inside) - var(--size));
+        width: var(--size);
+        height: calc(var(--size) * 2);
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    &[data-side='right']::before,
+    &[data-side='right']::after {
+        right: 100%;
+        top: calc(var(--arrow-at-inside) - var(--size));
+        width: var(--size);
+        height: calc(var(--size) * 2);
+        clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    }
+
+    /* Side arrows cast the shadow below their lower edge, like the bubble's
+       bottom edge: the border triangle also covers a copy of itself moved
+       down by the shadow */
+    &[data-side='left']::before {
+        height: calc(var(--size) * 2 + var(--shadow));
+        clip-path: polygon(
+            0 0,
+            100% var(--size),
+            100% calc(var(--size) + var(--shadow)),
+            0 100%
+        );
+    }
+
+    &[data-side='right']::before {
+        height: calc(var(--size) * 2 + var(--shadow));
+        clip-path: polygon(
+            100% 0,
+            0 var(--size),
+            0 calc(var(--size) + var(--shadow)),
+            100% 100%
+        );
+    }
+
+    /* A clear area over the gap between the tooltip and the trigger, so the
+       pointer stays on the tooltip as it moves across. `--bridge` is the gap.
+       Offsets start inside the 1px border, so the area also covers it. */
+    .tooltip-bridge {
+        position: absolute;
+        --reach: calc(var(--bridge, 0px) + 1px);
+    }
+
+    &[data-side='above'] .tooltip-bridge,
+    &[data-side='below'] .tooltip-bridge {
+        left: -1px;
+        right: -1px;
+        height: var(--reach);
+    }
+
+    &[data-side='above'] .tooltip-bridge {
+        top: 100%;
+    }
+
+    &[data-side='below'] .tooltip-bridge {
+        bottom: 100%;
+    }
+
+    &[data-side='left'] .tooltip-bridge,
+    &[data-side='right'] .tooltip-bridge {
+        top: -1px;
+        bottom: -1px;
+        width: var(--reach);
+    }
+
+    &[data-side='left'] .tooltip-bridge {
+        left: 100%;
+    }
+
+    &[data-side='right'] .tooltip-bridge {
+        right: 100%;
+    }
 }
 
 /* Tabs change the panel within a page. */

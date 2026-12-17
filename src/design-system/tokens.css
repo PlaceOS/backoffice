@@ -1,7 +1,7 @@
 /* Put this class on the root that owns both the app and its overlays. */
 .placeos-ui {
     color-scheme: light;
-    --primary: #c92366;
+    --primary: #ce421b;
     --primary-content: #ffffff;
     --canvas: #f5f6fa;
     --surface: #ffffff;
@@ -19,7 +19,7 @@
     --error-surface: #ffe7e7;
     --info: #2258a7;
     --info-surface: #e6f0ff;
-    --chart-1: #c92366;
+    --chart-1: var(--primary);
     --chart-2: #2367bf;
     --chart-3: #6853bb;
     --message-info: hsl(217 91% 60%);
@@ -81,7 +81,7 @@
     --error-surface: #49242d;
     --info: #96c5ff;
     --info-surface: #1b345d;
-    --chart-1: #ff83b5;
+    --chart-1: var(--accent);
     --chart-2: #78b3ff;
     --chart-3: #b3a0ff;
     --rim: #626d8e;
@@ -103,7 +103,7 @@
     --shadow-drawer: -2px 0 0 var(--drop), -2px 0 24px var(--shade);
 }
 .placeos-ui.theme-dark {
-    --accent: color-mix(in srgb, var(--primary) 45%, var(--text));
+    --accent: #ffa078;
     --tint: color-mix(in srgb, var(--primary) 20%, var(--surface));
     --shadow-inset: inset 0 1px 0 #080c1b;
 }
