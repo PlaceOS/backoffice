@@ -1,10 +1,12 @@
 import {
     afterEveryRender,
+    afterNextRender,
     Component,
     computed,
     ElementRef,
     inject,
-    model,
+    effect,
+    Injector,
     OnInit,
     signal,
     viewChild,
@@ -28,6 +30,7 @@ import {
     selectionRequired,
     switchOrganisation,
 } from '../common/organisation-access';
+import { mediaQuery } from '../common/media-query';
 import { backofficeConfig } from '../common/placeos';
 import { SettingsService } from '../common/settings.service';
 import {
@@ -79,40 +82,46 @@ let last_indicator: IndicatorPlace = {
 
 @Component({
     selector: 'sidebar-menu',
+    host: { '(keydown.escape)': 'closeMenu()' },
     template: `
         <!-- Close the mobile menu so the content it skips to is visible -->
-        <skip-to-content (click)="open.set(false)" />
+        <skip-to-content (click)="closeMenu(true)" />
         <div
             sidebar-menu
-            class="bg-base-200 pointer-events-none absolute inset-0 z-40 hidden h-full flex-col justify-between sm:pointer-events-auto sm:relative sm:inset-auto sm:z-10 sm:flex"
+            class="bg-canvas pointer-events-none absolute inset-0 z-40 hidden h-full flex-col justify-between overflow-y-auto sm:pointer-events-auto sm:relative sm:inset-auto sm:z-10 sm:flex"
             [class.compact]="compact()"
-            [class.sm:w-52]="!compact()"
             [class.!flex]="open()"
             [class.open]="open()"
             [class.pointer-events-auto!]="open()"
         >
             <nav
-                class="flex h-1/2 flex-1 flex-col items-center space-y-2"
+                class="flex min-h-32 flex-1 flex-col items-center gap-2"
                 [attr.aria-label]="'COMMON.MAIN_MENU' | translate"
             >
+                <button
+                    class="absolute top-3 left-3 sm:hidden"
+                    icon
+                    ripple
+                    #close_button
+                    (click)="closeMenu()"
+                    [attr.aria-label]="'COMMON.CLOSE' | translate"
+                >
+                    <icon>close</icon>
+                </button>
                 <a
                     [routerLink]="['/']"
-                    class="font-heading mt-4 ml-16 text-4xl sm:mb-2 sm:ml-0"
-                    [style.width]="compact() ? 'auto' : 'calc(100%-2rem)'"
+                    class="mt-3 flex h-11 shrink-0 items-center justify-center"
+                    aria-label="PlaceOS"
                 >
-                    <div [class.sm:hidden]="compact()">
-                        Place<span class="font-heading text-primary">OS</span>
-                    </div>
-                    <img
-                        src="assets/img/placeos-icon.svg"
-                        class="hidden h-12 w-12"
-                        [class.sm:block]="compact()"
-                        alt="PlaceOS logo"
-                    />
+                    <span class="wordmark" [class.sm:hidden]="compact()">
+                        <img class="light" src="assets/img/placeos-wordmark.svg" alt="" />
+                        <img class="dark" src="assets/img/placeos-wordmark.svg#dark" alt="" />
+                    </span>
+                    <img src="assets/img/placeos-icon.svg" class="hidden h-9 w-9" [class.sm:block]="compact()" alt="" />
                 </a>
                 <div
                     #link_list
-                    class="relative isolate w-full flex-1 space-y-2 overflow-auto pb-2"
+                    class="relative isolate flex min-h-12 w-full flex-1 flex-col gap-1 overflow-auto pb-2"
                 >
                     <!-- Slides behind the links to the active link. The text
                          stays in place. It stays in the DOM when no link is
@@ -134,7 +143,7 @@ let last_indicator: IndicatorPlace = {
                                     btn
                                     link
                                     ripple
-                                    class="clear hover:bg-base-100 mx-auto w-[calc(100%-1rem)] text-left"
+                                    class="clear hover:bg-inset shrink-0 mx-auto w-[calc(100%-1rem)] text-left"
                                     [href]="link.external()"
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -149,8 +158,7 @@ let last_indicator: IndicatorPlace = {
                                         [class.sm:justify-center]="compact()"
                                     >
                                         <icon
-                                            class="text-xl"
-                                            [class.sm:text-2xl]="compact()"
+                                            class="text-(length:--icon-size)"
                                             [class.sm:mx-auto]="compact()"
                                             >{{ link.icon }}</icon
                                         >
@@ -164,9 +172,9 @@ let last_indicator: IndicatorPlace = {
                                     btn
                                     link
                                     ripple
-                                    class="clear hover:bg-base-100 relative mx-auto w-[calc(100%-1rem)] text-left transition-colors"
+                                    class="clear hover:bg-inset shrink-0 relative mx-auto w-[calc(100%-1rem)] text-left transition-colors"
                                     [routerLink]="[link.route]"
-                                    routerLinkActive="text-secondary-content hover:bg-transparent!"
+                                    routerLinkActive="text-accent hover:bg-transparent!"
                                     ariaCurrentWhenActive="page"
                                     [appTooltip]="
                                         compact() ? (link.name | translate) : ''
@@ -179,8 +187,7 @@ let last_indicator: IndicatorPlace = {
                                         [class.sm:justify-center]="compact()"
                                     >
                                         <icon
-                                            class="text-xl transition-opacity"
-                                            [class.sm:text-2xl]="compact()"
+                                            class="text-(length:--icon-size) transition-opacity"
                                             [class.sm:mx-auto]="compact()"
                                             [class.sm:opacity-25]="
                                                 compact() &&
@@ -209,14 +216,6 @@ let last_indicator: IndicatorPlace = {
                             }
                         }
                     }
-                    <button
-                        class="absolute top-1 left-1 sm:hidden"
-                        icon
-                        ripple
-                        (click)="open.set(false)"
-                     [attr.aria-label]="'COMMON.CLOSE' | translate">
-                        <icon>close</icon>
-                    </button>
                 </div>
             </nav>
             @if (show_application_picker()) {
@@ -225,7 +224,7 @@ let last_indicator: IndicatorPlace = {
                     link
                     ripple
                     customTooltip
-                    class="clear hover:bg-base-100 mx-auto mb-2 w-[calc(100%-1rem)] text-left"
+                    class="clear hover:bg-inset shrink-0 mx-auto mb-2 w-[calc(100%-1rem)] text-left"
                     [content]="application_picker"
                     [appTooltip]="compact() ? 'Applications' : ''"
                     appTooltipPosition="right"
@@ -237,8 +236,7 @@ let last_indicator: IndicatorPlace = {
                         [class.sm:justify-center]="compact()"
                     >
                         <icon
-                            class="text-xl"
-                            [class.sm:text-2xl]="compact()"
+                            class="text-(length:--icon-size)"
                             [class.sm:mx-auto]="compact()"
                             >apps</icon
                         >
@@ -248,13 +246,13 @@ let last_indicator: IndicatorPlace = {
             }
             @if (support_groups().length) {
                 <button ripple type="button"
-                    class="hover:bg-base-100 flex min-h-14 items-center gap-2 border-t border-base-300 p-3 text-left"
+                    class="hover:bg-base-100 flex min-h-(--table-row-height) items-center gap-2 border-t border-base-300 p-3 text-left"
                     [class.justify-center]="compact()"
                     [attr.aria-label]="'GROUPS.SWITCH_GROUP' | translate"
                     [appTooltip]="selected_group()?.group.name || ('GROUPS.ALL_GROUPS' | translate)"
                     appTooltipPosition="right"
                     (click)="switchGroup()">
-                    <icon class="text-2xl">groups</icon>
+                    <icon class="text-(length:--icon-size)">groups</icon>
                     <span class="min-w-0 flex-1 truncate" [class.sm:hidden]="compact()">
                         {{ selected_group()?.group.name || ('GROUPS.ALL_GROUPS' | translate) }}
                     </span>
@@ -268,7 +266,7 @@ let last_indicator: IndicatorPlace = {
                     ripple
                     type="button"
                     data-testid="organisation-switcher"
-                    class="hover:bg-base-100 border-base-300 flex min-h-14 items-center gap-2 border-t p-3 text-left"
+                    class="hover:bg-base-100 border-base-300 flex min-h-(--table-row-height) items-center gap-2 border-t p-3 text-left"
                     [class.justify-center]="compact()"
                     [class.bg-warning/20]="selection_required()"
                     [attr.aria-label]="
@@ -280,7 +278,7 @@ let last_indicator: IndicatorPlace = {
                     appTooltipPosition="right"
                     (click)="openOrganisationPicker()"
                 >
-                    <icon class="text-2xl">{{
+                    <icon class="text-(length:--icon-size)">{{
                         selection_required() ? 'warning' : 'corporate_fare'
                     }}</icon>
                     <span
@@ -293,9 +291,10 @@ let last_indicator: IndicatorPlace = {
             }
             <button
                 ripple
-                class="border-base-300 flex min-h-16 items-center space-x-2 border-t p-2 text-left"
+                class="border-base-300 flex min-h-[calc(var(--table-row-height)+8px)] items-center space-x-2 border-t p-2 text-left"
                 customTooltip
                 user
+                [attr.aria-label]="user?.name"
                 [content]="user_controls"
                 yPosition="bottom"
                 xPosition="start"
@@ -311,7 +310,7 @@ let last_indicator: IndicatorPlace = {
                     [class.sm:hidden]="compact()"
                 >
                     <div class="w-full truncate">{{ user?.name }}</div>
-                    <div class="w-full truncate text-xs opacity-30">
+                    <div class="text-muted w-full truncate text-xs">
                         {{
                             (user?.sys_admin
                                 ? 'COMMON.USER_ADMIN'
@@ -324,30 +323,57 @@ let last_indicator: IndicatorPlace = {
                 </div>
             </button>
             <button
-                icon
                 ripple
-                class="border-base-200 bg-base-100 hover:bg-base-200 absolute right-0 bottom-12 z-999 hidden h-6 w-6 min-w-6 translate-x-1/2 rounded-full border shadow-sm sm:flex"
+                [class.justify-center]="compact()"
+                [attr.aria-expanded]="!compact()"
+                class="text-muted hover:bg-inset mx-3 my-2 hidden min-h-(--control-height) items-center gap-2 rounded-md px-2 text-left sm:flex"
                 [attr.aria-label]="
                     (compact() ? 'COMMON.MENU_EXPAND' : 'COMMON.MENU_COLLAPSE')
                         | translate
                 "
                 (click)="toggleCompactMode()"
             >
-                <icon>
+                <icon class="text-(length:--icon-size)">
                     {{ compact() ? 'chevron_right' : 'chevron_left' }}
                 </icon>
+                @if (!compact()) {
+                    {{ 'COMMON.MENU_COLLAPSE' | translate }}
+                }
             </button>
         </div>
     `,
     styles: [
         `
             [sidebar-menu] {
-                transition: width 200ms;
+                transition: width var(--layout);
             }
-
-            .active {
-                background-color: var(--secondary);
-                color: var(--secondary-content);
+            .wordmark {
+                width: 9rem;
+            }
+            .wordmark .dark,
+            :host-context(.theme-dark) .wordmark .light {
+                display: none;
+            }
+            :host-context(.theme-dark) .wordmark .dark {
+                display: block;
+            }
+            [link] {
+                font-weight: 450;
+                border-radius: 7px;
+            }
+            [link]:not([aria-current]) icon {
+                color: var(--muted);
+            }
+            [link][aria-current] {
+                font-weight: 550;
+            }
+            [link]:focus-visible {
+                outline-offset: -2px;
+            }
+            @media (forced-colors: active) {
+                [link][aria-current] {
+                    text-decoration: underline;
+                }
             }
 
             [menu-indicator] {
@@ -355,21 +381,18 @@ let last_indicator: IndicatorPlace = {
                 top: 0;
                 inset-inline: 0.5rem;
                 z-index: -1;
-                border-radius: var(--radius-lg);
-                background-color: var(--secondary);
+                border-radius: 7px;
+                background-color: var(--tint);
                 transition:
-                    transform 200ms var(--ease-enter),
-                    height 200ms var(--ease-enter),
-                    opacity 150ms;
+                    transform var(--layout),
+                    height var(--layout),
+                    opacity var(--hover);
             }
 
-            @media (prefers-reduced-motion: reduce) {
-                [menu-indicator] {
-                    transition: none;
+            @media screen and (min-width: 40rem) {
+                [sidebar-menu]:not(.compact) {
+                    width: calc(10rem + 4 * var(--control-padding));
                 }
-            }
-
-            @media screen and (min-width: 512px) {
                 .compact {
                     width: 4.5rem;
                 }
@@ -378,7 +401,7 @@ let last_indicator: IndicatorPlace = {
             /* On small screens the menu covers the page. It slides in when it opens. */
             @media (max-width: 39.99rem) and (prefers-reduced-motion: no-preference) {
                 .open {
-                    animation: menu-enter 200ms var(--ease-enter);
+                    animation: menu-enter var(--dialog-enter);
                 }
             }
 
@@ -409,7 +432,36 @@ export class SidebarMenuComponent extends AsyncHandler implements OnInit {
     public readonly support_groups = support_groups;
     public readonly selected_group = selected_support_group;
 
-    public readonly open = model(true);
+    public readonly open = signal(false);
+    private readonly _desktop = mediaQuery('(min-width: 40rem)');
+    private readonly _injector = inject(Injector);
+    private readonly _close_button =
+        viewChild.required<ElementRef<HTMLButtonElement>>('close_button');
+    private _trigger?: HTMLButtonElement;
+
+    // Release the page when the menu moves into the desktop layout.
+    private readonly _reset_menu = effect(() => {
+        if (this._desktop()) this.open.set(false);
+    });
+
+    public show(trigger: HTMLButtonElement) {
+        this._trigger = trigger;
+        this.open.set(true);
+        afterNextRender(() => this._close_button().nativeElement.focus(), {
+            injector: this._injector,
+        });
+    }
+
+    public closeMenu(skip = false) {
+        if (!this.open()) return;
+        this.open.set(false);
+        // Wait until the page is no longer inert.
+        afterNextRender(() => {
+            const target = skip ? document.getElementById('main-content') : this._trigger;
+            target?.focus();
+        }, { injector: this._injector });
+    }
+
     public readonly compact = signal(false);
     public readonly loading_route = signal('');
     public readonly show_application_picker = computed(
@@ -596,6 +648,7 @@ export class SidebarMenuComponent extends AsyncHandler implements OnInit {
         this.subscription(
             'route_load',
             this._router.events.subscribe((event) => {
+                if (event instanceof NavigationEnd) this.open.set(false);
                 if (event instanceof RouteConfigLoadStart) {
                     this.loading_route.set(`/${event.route.path || ''}`);
                 }

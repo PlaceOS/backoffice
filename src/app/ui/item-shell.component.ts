@@ -11,6 +11,7 @@ import { RouterModule } from '@angular/router';
 import { PlaceDebugService } from '../common/debug.service';
 import { ActiveItemService } from '../common/item.service';
 import { mediaQuery } from '../common/media-query';
+import { ProgressBarComponent } from './controls/progress-bar.component';
 import { TooltipDirective } from './controls/tooltip.directive';
 import { DebugOutputComponent } from './debug-output.component';
 import { IconComponent } from './icon.component';
@@ -35,13 +36,16 @@ const LARGE_SCREEN = '(min-width: 64rem)';
     selector: 'item-shell',
     template: `
         <div
-            class="divide-base-200 bg-base-100 absolute inset-0 flex items-center divide-y sm:divide-x sm:divide-y-0"
+            class="divide-divider bg-surface absolute inset-0 flex items-center divide-y sm:divide-x sm:divide-y-0"
         >
-            <sidebar-menu [(open)]="open_menu" class="sm:h-full" />
-            <div class="flex h-full w-px flex-1 flex-col overflow-hidden">
+            <sidebar-menu #menu class="sm:h-full" />
+            <div
+                class="flex h-full w-px flex-1 flex-col overflow-hidden"
+                [inert]="menu.open()"
+            >
                 <div class="flex h-px flex-1">
                     <div
-                        class="border-base-200 hidden h-full w-96 max-w-[25vw] min-w-75 flex-col border-r lg:flex"
+                        class="border-divider hidden h-full w-96 max-w-[25vw] min-w-75 flex-col border-r lg:flex"
                     >
                         @defer (when large_screen()) {
                             <item-sidebar
@@ -72,7 +76,8 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                                 btn
                                 icon
                                 class="mr-2 sm:hidden"
-                                (click)="open_menu.set(true)"
+                                #menu_button
+                                (click)="menu.show(menu_button)"
                                 [attr.aria-label]="'COMMON.MENU' | translate"
                             >
                                 <icon>menu</icon>
@@ -80,9 +85,15 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                         </item-selection>
                         <!-- The open phone picker covers this, so Tab must not reach it -->
                         <div
-                            class="flex h-1/2 flex-1 flex-col"
+                            class="section-scroll flex h-1/2 min-h-0 flex-1 flex-col overflow-auto"
                             [inert]="!large_screen() && picker.show_view()"
                         >
+                            <div class="section-progress">
+                                <app-progress-bar
+                                    floating
+                                    mode="indeterminate"
+                                />
+                            </div>
                             @if (loading()) {
                                 <item-details-skeleton />
                             } @else if (failed_item_id(); as id) {
@@ -133,7 +144,7 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                                     <div
                                         #el
                                         page-transition
-                                        class="animate-fade-in relative z-0 h-1/2 w-full flex-1 overflow-auto"
+                                        class="animate-fade-in relative z-0 h-1/2 min-h-48 w-full flex-1 overflow-auto"
                                         (scroll)="scroll.set(el.scrollTop)"
                                     >
                                         <router-outlet />
@@ -142,7 +153,9 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                                     <item-details-skeleton />
                                 }
                             } @else if (large_screen()) {
-                                <p class="m-auto p-6 text-center opacity-75">
+                                <p
+                                    class="text-muted m-auto max-w-sm p-6 text-center"
+                                >
                                     {{
                                         'COMMON.SELECT_FOR_DETAILS' | translate
                                     }}
@@ -151,7 +164,7 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                         </div>
                         @if (!large_screen()) {
                             <div
-                                class="bg-base-100 border-base-200 z-30 shrink-0 border-t"
+                                class="bg-base-100 border-divider z-30 shrink-0 border-t"
                             >
                                 <ng-container *ngTemplateOutlet="actions" />
                             </div>
@@ -163,7 +176,11 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                 }
             </div>
             @if (debug() && debug_position() === 'side') {
-                <app-debug-output side class="h-full max-w-120" />
+                <app-debug-output
+                    side
+                    [inert]="menu.open()"
+                    class="h-full max-w-120"
+                />
             }
         </div>
         <ng-template #actions>
@@ -172,8 +189,7 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                 <button
                     btn
                     ripple
-                    class="min-w-0 flex-1 gap-2 lg:min-h-10 lg:gap-1 lg:px-2"
-                    [class.inverse]="large_screen()"
+                    class="min-w-0 flex-1 gap-2 lg:flex-none lg:gap-1 lg:px-2"
                     [attr.aria-label]="create_label"
                     [disabled]="!canCreate()"
                     (click)="newItem()"
@@ -202,23 +218,9 @@ const LARGE_SCREEN = '(min-width: 64rem)';
             </div>
         </ng-template>
     `,
-    styles: [
-        `
-            item-sidebar button {
-                box-shadow: none;
-                transform: none;
-                color: var(--secondary);
-            }
-            item-sidebar button:hover {
-                background: var(--base-200);
-            }
-            :host-context(.theme-dark) item-sidebar button {
-                color: var(--base-content);
-            }
-        `,
-    ],
     imports: [
         NgTemplateOutlet,
+        ProgressBarComponent,
         TooltipDirective,
         DebugOutputComponent,
         IconComponent,
@@ -250,7 +252,6 @@ export class ItemShellComponent {
     /** Show the debug console */
     public readonly debug = input(false, { transform: booleanAttribute });
 
-    public readonly open_menu = signal(false);
     public readonly large_screen = mediaQuery(LARGE_SCREEN);
     public readonly scroll = signal(0);
     public readonly failed_item_id = this._service.failed_item_id;

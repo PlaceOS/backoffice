@@ -25,39 +25,39 @@ import { DriverStateService } from './driver-state.service';
     selector: 'driver-about',
     template: `
         <div class="p-4">
-            <section
-                class="mb-4 flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2"
-            >
-                <div class="flex-1 sm:w-1/3">
-                    <div
-                        class="border-base-200 grid gap-2 rounded-sm border p-4"
-                        [style.gridTemplateColumns]="'6rem auto'"
+            <section class="mb-4 grid gap-3 xl:grid-cols-2">
+                <div class="min-w-0">
+                    <dl
+                        class="record-fields"
+                        item-timestamps
+                        [created_at]="item().created_at"
+                        [updated_at]="item().updated_at"
                     >
                         @if (item().default_uri) {
-                            <div class="flex items-center text-sm font-medium">
+                            <dt>
                                 {{ 'DRIVERS.DEFAULT_URI' | translate }}
-                            </div>
-                            <div class="overflow-hidden underline select-all">
+                            </dt>
+                            <dd class="underline select-all">
                                 <a
-                                    class="mono block w-full truncate text-sm"
+                                    class="mono block w-full text-sm"
                                     [href]="item().default_uri"
                                     target="_blank"
                                     >{{ item().default_uri }}</a
                                 >
-                            </div>
+                            </dd>
                         }
                         @if (item().default_port) {
-                            <div class="flex items-center text-sm font-medium">
+                            <dt>
                                 {{ 'DRIVERS.DEFAULT_PORT' | translate }}
-                            </div>
-                            <div class="mono text-sm select-text">
+                            </dt>
+                            <dd class="mono text-sm select-text">
                                 {{ item().default_port }}
-                            </div>
+                            </dd>
                         }
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'REPOS.SINGULAR' | translate }}
-                        </div>
-                        <div>
+                        </dt>
+                        <dd>
                             <a
                                 [routerLink]="[
                                     '/repositories',
@@ -72,98 +72,109 @@ import { DriverStateService } from './driver-state.service';
                                         | async) || item().repository_id
                                 }}</a
                             >
-                        </div>
-                        <div class="flex items-center text-sm font-medium">
+                        </dd>
+                        <dt>
                             {{ 'DRIVERS.MODULE_NAME' | translate }}
-                        </div>
-                        <div class="mono truncate text-sm select-text">
+                        </dt>
+                        <dd class="mono text-sm select-text">
                             {{ item()?.module_name }}
-                        </div>
-                        <item-timestamps
-                            [created_at]="item().created_at"
-                            [updated_at]="item().updated_at"
-                        />
-                    </div>
+                        </dd>
+                    </dl>
                 </div>
-                <div class="flex-1 sm:w-1/3">
-                    <div
-                        class="border-base-200 grid gap-2 rounded-sm border p-4"
-                        [style.gridTemplateColumns]="'5.5rem auto'"
-                    >
-                        <div class="flex items-center text-sm font-medium">
+                <div class="@container min-w-0">
+                    <dl class="record-fields">
+                        <dt>
                             {{ 'COMMON.GIT_COMMIT' | translate }}
-                        </div>
-                        <div class="flex items-center overflow-hidden">
-                            <button
-                                ripple
-                                type="button"
-                                class="max-w-full"
-                                [appTooltip]="item().commit"
-                                [attr.aria-label]="
-                                    ('COMMON.COPY' | translate) +
-                                    ' ' +
-                                    item().commit
-                                "
-                                (click)="copyCommit()"
-                            >
-                                <code
-                                    class="inline-block max-w-full truncate text-xs select-all"
+                        </dt>
+                        <dd class="flex items-center">
+                            @if (item().commit; as commit) {
+                                <button
+                                    ripple
+                                    type="button"
+                                    [appTooltip]="commit"
+                                    [attr.aria-label]="
+                                        ('COMMON.COPY' | translate) +
+                                        ' ' +
+                                        commit
+                                    "
+                                    (click)="copyCommit(commit)"
                                 >
-                                    {{ item().commit }}
-                                </code>
-                            </button>
-                        </div>
-                        <div class="flex items-center text-sm font-medium">
+                                    <code
+                                        class="inline-block max-w-full text-xs select-all"
+                                    >
+                                        {{ commit }}
+                                    </code>
+                                </button>
+                            } @else {
+                                —
+                            }
+                        </dd>
+                        <dt>
                             {{ 'DRIVERS.FILENAME' | translate }}
-                        </div>
-                        <div class="flex items-center overflow-hidden">
+                        </dt>
+                        <dd class="flex items-center">
                             <div
-                                class="mono truncate text-sm select-text"
+                                class="mono text-sm select-text"
                                 [appTooltip]="item().file_name"
                             >
                                 {{ item().file_name }}
                             </div>
-                        </div>
-                        <div
-                            class="mx-auto mt-2 flex items-center justify-between space-x-2"
+                        </dd>
+                    </dl>
+                    <div
+                        role="group"
+                        [attr.aria-label]="'COMMON.ACTIONS' | translate"
+                        class="mt-2 flex flex-wrap gap-2 @max-[17rem]:flex-col"
+                    >
+                        <button
+                            btn
+                            ripple
+                            type="button"
+                            class="inverse flex-auto"
+                            (click)="updateDriver()"
                         >
-                            <button
-                                icon
-                                default
-                                ripple
-                                [appTooltip]="'COMMON.UPDATE' | translate"
-                                (click)="updateDriver()"
+                            <icon
+                                compact
+                                class="hidden text-lg @min-[22rem]:block"
+                                >update</icon
                             >
-                                <icon>update</icon>
-                            </button>
-                            <button
-                                icon
-                                default
-                                ripple
-                                [appTooltip]="'DRIVERS.RECOMPILE' | translate"
-                                (click)="recompile()"
+                            {{ 'COMMON.UPDATE' | translate }}
+                        </button>
+                        <button
+                            btn
+                            ripple
+                            type="button"
+                            class="inverse flex-auto"
+                            (click)="recompile()"
+                        >
+                            <icon
+                                compact
+                                class="hidden text-lg @min-[22rem]:block"
+                                >build</icon
                             >
-                                <icon>build</icon>
-                            </button>
-                            <button
-                                icon
-                                default
-                                ripple
-                                [appTooltip]="'DRIVERS.RELOAD' | translate"
-                                (click)="reload()"
+                            {{ 'DRIVERS.RECOMPILE' | translate }}
+                        </button>
+                        <button
+                            btn
+                            ripple
+                            type="button"
+                            class="inverse flex-auto"
+                            (click)="reload()"
+                        >
+                            <icon
+                                compact
+                                class="hidden text-lg @min-[22rem]:block"
+                                >refresh</icon
                             >
-                                <icon>refresh</icon>
-                            </button>
-                        </div>
+                            {{ 'DRIVERS.RELOAD' | translate }}
+                        </button>
                     </div>
                 </div>
             </section>
             @if (item()?.description) {
                 <hr class="text-base-300 my-4" />
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div
@@ -255,10 +266,7 @@ export class DriverAboutComponent {
     public readonly reload = () => this._service.reloadDriver();
 
     public readonly item = this._service.item;
-    public copyCommit(): void {
-        void copyText(
-            this.item()?.commit || '',
-            i18n('COMMON.COMMIT_HASH_COPIED'),
-        );
+    public copyCommit(commit: string): void {
+        void copyText(commit, i18n('COMMON.COMMIT_HASH_COPIED'));
     }
 }

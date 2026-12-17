@@ -26,7 +26,7 @@ function textWithoutIcons(element: HTMLElement) {
 @Component({
     selector: 'app-icon,icon',
     template: `
-        <div class="flex h-[1.25em] w-[1.25em] items-center justify-center">
+        <div class="flex h-[1.25em] items-center justify-center">
             @if (!icon() || icon().type !== 'img') {
                 <i [class]="icon()?.class || className()">
                     {{ icon()?.content }}
@@ -44,6 +44,15 @@ function textWithoutIcons(element: HTMLElement) {
     `,
     styles: [
         `
+            div {
+                width: 1.25em;
+            }
+
+            /* Let the gap next to a label start at the glyph's edge. */
+            :host([compact]) div {
+                width: 1em;
+            }
+
             i {
                 font-size: 1em;
             }

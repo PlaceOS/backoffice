@@ -2,13 +2,16 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Overlay } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import {
+    afterNextRender,
     Component,
     DestroyRef,
     effect,
+    ElementRef,
     inject,
     TemplateRef,
     untracked,
     viewChild,
+    viewChildren,
     ViewContainerRef,
 } from '@angular/core';
 import {
@@ -47,6 +50,7 @@ const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
             <div
                 class="toast-stack"
                 role="region"
+                (focusout)="revealNewest($event.relatedTarget)"
                 [attr.aria-label]="'COMMON.NOTIFICATIONS' | translate"
             >
                 @for (toast of list(); track toast.id) {
@@ -55,34 +59,28 @@ const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
                         animate.enter="toast-enter"
                         animate.leave="toast-leave"
                     >
-                        <div class="toast-clip">
-                            <div
-                                #toast_el
-                                class="toast"
-                                [class]="toast.type"
-                                (mouseenter)="pause(toast)"
-                                (focusin)="pause(toast)"
-                                (mouseleave)="resume(toast, toast_el)"
-                                (focusout)="
-                                    resume(
-                                        toast,
-                                        toast_el,
-                                        $event.relatedTarget
-                                    )
-                                "
-                            >
-                                <div class="toast-icon">
-                                    <icon [icon]="iconFor(toast.type)" />
-                                </div>
-                                <span class="toast-message">{{
-                                    toast.message
-                                }}</span>
-                                @if (toast.action) {
-                                    <button type="button" (click)="act(toast)">
-                                        {{ toast.action }}
-                                    </button>
-                                }
+                        <div
+                            #toast_el
+                            class="toast"
+                            [class]="toast.type"
+                            (mouseenter)="pause(toast)"
+                            (focusin)="pause(toast)"
+                            (mouseleave)="resume(toast, toast_el)"
+                            (focusout)="
+                                resume(toast, toast_el, $event.relatedTarget)
+                            "
+                        >
+                            <div class="toast-icon">
+                                <icon [icon]="iconFor(toast.type)" />
                             </div>
+                            <span class="toast-message">{{
+                                toast.message
+                            }}</span>
+                            @if (toast.action) {
+                                <button type="button" (click)="act(toast)">
+                                    {{ toast.action }}
+                                </button>
+                            }
                         </div>
                     </div>
                 }
@@ -94,6 +92,8 @@ const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
 export class ToastOutletComponent {
     private readonly _overlay = inject(Overlay);
     private readonly _announcer = inject(LiveAnnouncer);
+    private readonly _messages =
+        viewChildren<ElementRef<HTMLElement>>('toast_el');
     private readonly _panel = viewChild.required('panel', {
         read: TemplateRef,
     });
@@ -126,6 +126,9 @@ export class ToastOutletComponent {
             } else {
                 this._moveToTop();
             }
+            afterNextRender(() => this.revealNewest(document.activeElement), {
+                injector: view_container.injector,
+            });
             untracked(() =>
                 this._announcer.announce(
                     newest.message,
@@ -134,6 +137,19 @@ export class ToastOutletComponent {
             );
         });
         inject(DestroyRef).onDestroy(() => this._overlay_ref.dispose());
+    }
+
+    /** Keep a focused action in view until focus leaves or its toast expires.
+     * The query excludes toasts that are still playing their exit animation. */
+    public revealNewest(focus: EventTarget | null) {
+        const messages = this._messages();
+        if (
+            focus instanceof Node &&
+            messages.some(({ nativeElement }) => nativeElement.contains(focus))
+        )
+            return;
+        // Start at the first line even when the message is taller than the stack.
+        messages.at(-1)?.nativeElement.scrollIntoView({ block: 'start' });
     }
 
     /** Move the pane above the dialogs opened after it */

@@ -27,90 +27,92 @@ import { ModuleStateService } from './module-state.service';
     template: `
         <div class="p-4">
             <section class="flex flex-col gap-2">
-                <div
-                    class="border-base-200 grid flex-1 gap-2 rounded-sm border p-4"
-                    [style.gridTemplateColumns]="'4.5rem auto'"
+                <dl
+                    class="record-fields flex-1"
+                    item-timestamps
+                    [created_at]="item.created_at"
+                    [updated_at]="item.updated_at"
                 >
                     @if (item.notes) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'MODULES.NOTES' | translate }}
-                        </div>
-                        <div class="select-text">{{ item.notes }}</div>
+                        </dt>
+                        <dd class="select-text">{{ item.notes }}</dd>
                     }
                     @if (item.ip) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'MODULES.IP_ADDRESS' | translate }}
-                        </div>
-                        <div class="mono select-text">{{ item.ip }}</div>
+                        </dt>
+                        <dd class="mono select-text">{{ item.ip }}</dd>
                     }
                     @if (item.port > 1) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'MODULES.PORT_NUMBER' | translate }}
-                        </div>
-                        <div class="mono select-text">{{ item.port }}</div>
+                        </dt>
+                        <dd class="mono select-text">{{ item.port }}</dd>
                     }
                     @if (item.tls || item.udp) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'MODULES.PROTOCOL' | translate }}
-                        </div>
-                        <div class="flex items-center">
+                        </dt>
+                        <dd class="flex items-center">
                             @if (item.tls) {
-                                <code
-                                    class="bg-success text-base-100 select-text"
-                                >
+                                <code tag="success" class="select-text">
                                     TLS
                                 </code>
                             }
                             @if (item.udp) {
-                                <code
-                                    class="bg-success text-base-100 select-text"
-                                >
+                                <code tag="success" class="select-text">
                                     UDP
                                 </code>
                             }
-                        </div>
+                        </dd>
                     }
                     @let driver_value = driver();
                     @if (driver_value) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'DRIVERS.SINGULAR' | translate }}
-                        </div>
-                        <a
-                            class="truncate underline select-text"
-                            [routerLink]="['/drivers', item.driver_id]"
-                        >
-                            {{
-                                driver_value.name ||
-                                    '&lt;' +
-                                        ('COMMON.BLANK_NAME' | translate) +
-                                        '&gt;'
-                            }}
-                        </a>
+                        </dt>
+                        <dd>
+                            <a
+                                class="underline select-text"
+                                [routerLink]="['/drivers', item.driver_id]"
+                            >
+                                {{
+                                    driver_value.name ||
+                                        '&lt;' +
+                                            ('COMMON.BLANK_NAME' | translate) +
+                                            '&gt;'
+                                }}
+                            </a>
+                        </dd>
                     }
                     @let system_value = system();
                     @if (system_value) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.SINGULAR' | translate }}
-                        </div>
-                        <a
-                            class="truncate underline select-text"
-                            [routerLink]="[
-                                '/systems',
-                                system_value.id,
-                                'modules',
-                            ]"
-                        >
-                            {{ system_value.name }}
-                        </a>
+                        </dt>
+                        <dd>
+                            <a
+                                class="underline select-text"
+                                [routerLink]="[
+                                    '/systems',
+                                    system_value.id,
+                                    'modules',
+                                ]"
+                            >
+                                {{ system_value.name }}
+                            </a>
+                        </dd>
                     }
                     @let edge_value = edge();
                     @if (edge_value) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'COMMON.EDGE' | translate }}
-                        </div>
-                        <div class="flex items-center">
+                        </dt>
+                        <dd class="flex items-center">
                             <a
-                                class="truncate underline select-text"
+                                class="underline select-text"
                                 [routerLink]="['/admin', 'edge', edge_value.id]"
                             >
                                 {{ edge_value.name }}
@@ -140,7 +142,7 @@ import { ModuleStateService } from './module-state.service';
                                     >
                                 </button>
                             }
-                        </div>
+                        </dd>
                         <ng-template #edge_desc_template>
                             <div
                                 class="border-base-200 bg-base-100 pointer-events-none max-w-[24rem] rounded-sm border p-2 shadow-sm"
@@ -152,23 +154,21 @@ import { ModuleStateService } from './module-state.service';
                             </div>
                         </ng-template>
                     }
-                    <item-timestamps
-                        [created_at]="item.created_at"
-                        [updated_at]="item.updated_at"
-                    />
-                    @if (item.has_runtime_error && hasSupportRole()) {
-                        <button
-                            btn
-                            ripple
-                            class="col-span-2 flex w-full items-center"
-                            (click)="viewErrors()"
-                        >
-                            {{ 'MODULES.RUNTIME_ERRORS_VIEW' | translate }}
-                        </button>
-                    }
-                </div>
-                <div class="border-base-200 flex gap-2 rounded-xl border p-2">
-                    <h3 class="flex-1 p-2 text-lg font-medium">
+                </dl>
+                @if (item.has_runtime_error && hasSupportRole()) {
+                    <button
+                        btn
+                        ripple
+                        class="mt-2 flex w-full items-center"
+                        (click)="viewErrors()"
+                    >
+                        {{ 'MODULES.RUNTIME_ERRORS_VIEW' | translate }}
+                    </button>
+                }
+                <div
+                    class="border-divider flex items-center gap-2 rounded-lg border px-4 py-3"
+                >
+                    <h3 class="section-heading flex-1">
                         {{ 'MODULES.CONTROLS' | translate }}
                     </h3>
                     <button

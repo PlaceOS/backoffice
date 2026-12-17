@@ -133,7 +133,7 @@ import { TranslatePipe } from './translate.pipe';
                         </ul>
                     } @else {
                         <div
-                            class="m-auto flex w-full flex-col items-center space-y-4 p-8 opacity-30"
+                            class="m-auto flex w-full flex-col items-center space-y-4 p-8 text-muted"
                         >
                             <icon class="text-4xl">cloud_off</icon>
                             <p>{{ 'COMMON.NO_UPLOADS' | translate }}</p>

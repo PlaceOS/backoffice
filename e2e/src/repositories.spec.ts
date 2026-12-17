@@ -262,6 +262,21 @@ test.describe('Repositories', () => {
                 ),
             ).toHaveCount(20);
             await expect(repositories.tabContent).toContainText(DRIVER_FILE);
+
+            // Long driver names wrap after a resize. Each row must grow with its text.
+            await page.setViewportSize({ width: 390, height: 740 });
+            const table = repositories.tabContent.getByRole('table');
+            const cells = table.getByRole('cell');
+            await expect(cells.getByRole('button').first()).toBeInViewport({
+                ratio: 1,
+            });
+            expect(
+                await cells.evaluateAll((items) =>
+                    items.every(
+                        (cell) => cell.scrollHeight <= cell.clientHeight,
+                    ),
+                ),
+            ).toBe(true);
         });
 
         test('AC-REP-008-3: a driver can be added from the repository', async ({

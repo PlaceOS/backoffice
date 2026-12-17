@@ -21,6 +21,7 @@ import type { Domain } from '@placeos/ts-client';
 import { AdminDataService } from '../admin/admin-data.service';
 import { AdminDomainSelectComponent } from '../admin/admin-domain-select.component';
 import { AsyncHandler } from '../common/async-handler.class';
+import { DisplayDensityService } from '../common/display-density.service';
 import { refocusIfLost } from '../common/focus';
 import { HotkeysService } from '../common/hotkeys.service';
 import {
@@ -39,7 +40,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
 
 @Component({
     selector: 'item-selection',
-    host: { '(keydown.escape)': 'onEscape()' },
+    host: { '(keydown.escape)': 'onEscape($event)' },
     template: `
         <div
             class="border-base-300 flex w-full items-center justify-center border-b p-2"
@@ -49,10 +50,10 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                 #trigger
                 (click)="open()"
                 aria-keyshortcuts="Alt+Shift+K"
-                class="border-base-300 flex max-w-[calc(100vw-1rem)] flex-1 items-center rounded-lg border sm:max-w-lg sm:flex-auto"
+                class="border-outline bg-inset shadow-(--shadow-inset) flex min-h-(--control-height) max-w-[calc(100vw-1rem)] flex-1 items-center rounded-lg border sm:max-w-lg sm:flex-auto"
             >
-                <icon class="ml-2 text-2xl">search</icon>
-                <p class="w-1/2 flex-1 p-2 text-left text-lg opacity-70">
+                <icon class="ml-2 text-(length:--icon-size)">search</icon>
+                <p class="w-1/2 flex-1 px-2 py-1 text-left text-(length:--control-text) text-muted">
                     {{ 'COMMON.VIEW_TYPE' | translate: { name: title() } }}
                 </p>
                 <span class="keycap mr-2 hidden text-xs sm:inline-flex" aria-hidden="true"
@@ -64,26 +65,26 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
             <!-- Below the bar, so the menu button in the bar stays usable.
                  A pointer closes the picker here; the keyboard uses Close or Escape. -->
             <div
-                class="animate-fade-in bg-base-100/80 absolute inset-x-0 top-full h-dvh"
+                class="animate-fade-in bg-(--backdrop) absolute inset-x-0 top-full h-dvh"
                 aria-hidden="true"
                 (click)="close()"
             ></div>
             <!-- Leave room for the shell's creation toolbar below the picker. -->
             <div
-                class="animate-dialog-enter bg-base-100 border-base-300 absolute top-[calc(100%+0.5rem)] left-1/2 flex h-[calc(100dvh-9.5rem)] w-lg max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col space-y-2 overflow-y-auto rounded-sm border shadow-sm"
+                class="animate-dialog-enter bg-surface border-rim absolute top-[calc(100%+0.5rem)] left-1/2 flex h-[calc(100dvh-9.5rem)] w-lg max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col space-y-2 overflow-y-auto rounded-lg border shadow-(--shadow-elevated)"
             >
                     <div
                         class="border-base-300 relative flex items-center border-b"
                     >
                         <icon
-                            class="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-2xl"
+                            class="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-(length:--icon-size)"
                         >
                             search
                         </icon>
                         <input
                             #search_input
                             [attr.aria-label]="'COMMON.SEARCH_FOR' | translate: { name: title() }"
-                            class="flex-1 border-none bg-transparent py-4 pr-4 pl-10"
+                            class="min-w-0 flex-1 border-none bg-transparent min-h-(--control-height) py-1 pr-4 pl-10 text-(length:--control-text) focus-visible:-outline-offset-3"
                             [(ngModel)]="search"
                             (ngModelChange)="updateSearch($event)"
                             [placeholder]="
@@ -109,7 +110,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                     </div>
                     @if (filter_options().length) {
                         <app-form-field class="no-subscript px-2">
-                            <icon prefix class="pointer-events-none text-2xl">
+                            <icon prefix class="pointer-events-none text-(length:--icon-size)">
                                 filter_list
                             </icon>
                             <app-select
@@ -151,7 +152,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                     }
                     <div class="flex w-full flex-wrap items-center justify-between gap-x-2 px-4 text-sm">
                         @let t = total();
-                        <span class="opacity-70">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
+                        <span role="status" class="text-muted">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
                         @if (search().trim() || selected_filters().length) {
                             <button type="button" class="min-h-8 underline" (click)="clearSearch()">
                                 {{ 'COMMON.CLEAR_SEARCH' | translate }}
@@ -160,8 +161,11 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                     </div>
                     <div class="border-base-300 flex min-h-48 flex-1 flex-col">
                         @if (items().length) {
+                            <!-- Allow extra space for two lines and the picker margins. -->
                             <virtual-scroll
-                                [item_size]="72"
+                                [item_size]="row_height() + 16"
+                                [min_item_rem]="3.25"
+                                [list_size]="total() || -1"
                                 [items]="items()"
                                 [item_template]="item_display"
                                 (scrolled)="atBottom($event)"
@@ -181,7 +185,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                             </div>
                         } @else {
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-70"
+                                class="bg-base-200 p-2 text-center text-sm text-muted"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
@@ -190,8 +194,10 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                             <ng-template
                                 #item_display
                                 let-item="item"
-                                let-idx="index"
+                                let-size="size"
                             >
+                                <!-- The item-list-label component renders the link content. -->
+                                <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
                                 <a
                                     [routerLink]="
                                         subroute()
@@ -204,13 +210,16 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                                             : ['/', route(), item.id]
                                     "
                                     routerLinkActive="active"
-                                    [appTooltip]="route() === 'zones' ? item.id : ''"
-                                    [class.bg-base-content/5]="idx % 2 === 1"
-                                    class="m-2 block max-w-[calc(100vw-2rem)] rounded-sm p-2 text-left"
+                                    item-list-label
+                                    #label
+                                    [item]="item"
+                                    [route]="route()"
+                                    [appTooltip]="label.tooltip()"
+                                    ariaCurrentWhenActive="page"
+                                    [style.height.px]="size - 8"
+                                    class="mx-2 my-[4px] rounded-md px-3 text-left focus-visible:-outline-offset-2"
                                     (click)="close()"
-                                >
-                                    <item-list-label [item]="item" [route]="route()" />
-                                </a>
+                                ></a>
                             </ng-template>
                         } @else if (list_failed()) {
                             <div
@@ -227,7 +236,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                         } @else if (!loading()) {
                             <!-- The search box shows a spinner while the list loads -->
                             <div
-                                class="flex flex-col items-center justify-center p-8 opacity-70"
+                                class="flex flex-col items-center justify-center p-8 text-muted"
                             >
                                 <p>
                                     {{
@@ -250,11 +259,17 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
                 position: relative;
             }
             a:hover {
-                background-color: rgba(0, 0, 0, 0.2);
+                background: var(--inset);
             }
             a.active {
-                background-color: var(--secondary) !important;
-                color: #fff;
+                background: var(--tint);
+                color: var(--accent);
+                box-shadow: inset 3px 0 var(--primary);
+            }
+            @media (forced-colors: active) {
+                a.active {
+                    text-decoration: underline;
+                }
             }
         `,
     ],
@@ -277,6 +292,7 @@ export class ItemSelectionComponent
     extends AsyncHandler
     implements OnInit, OnChanges, AfterViewInit
 {
+    public readonly row_height = inject(DisplayDensityService).row_height;
     private _router = inject(Router);
     private _hotkeys = inject(HotkeysService);
     private _service = inject(ActiveItemService);
@@ -395,7 +411,8 @@ export class ItemSelectionComponent
         viewChild<ElementRef<HTMLButtonElement>>('trigger');
 
     /** Escape in the open picker closes it */
-    public onEscape() {
+    public onEscape(event: Event) {
+        if (event instanceof KeyboardEvent && event.repeat) return;
         if (!this.show_view() || !this.dismissible()) return;
         this.closeAndFocus(this._trigger().nativeElement);
     }

@@ -6,43 +6,23 @@ import { IconComponent } from './icon.component';
 @Component({
     selector: 'settings-toggle',
     template: `
-        <!-- The button is the checkbox for assistive tech; the inner box is only visual -->
-        <button
-            type="button"
-            role="checkbox"
-            [attr.aria-checked]="!!value()"
-            [attr.aria-description]="info() || null"
-            ripple
-            class="relative flex min-h-12 flex-1 items-center space-x-2 overflow-hidden rounded-sm border px-2"
-            [class.border-base-300]="!value()"
-            [class.border-info]="value()"
-            [disabled]="disabled()"
-            [class.opacity-30]="disabled()"
-            (click)="setValue(!value())"
+        <label
+            class="flex min-h-(--control-height) flex-1 text-(length:--control-text) cursor-pointer items-center gap-2 rounded-md px-1"
+            [class.opacity-50]="disabled()"
         >
-            @if (value()) {
-                <div class="bg-info absolute inset-0 m-0! opacity-10"></div>
+            <input
+                #checkbox
+                type="checkbox"
+                [checked]="!!value()"
+                [attr.aria-description]="info() || null"
+                [disabled]="disabled()"
+                (change)="setValue(checkbox.checked)"
+            />
+            <span class="wrap-anywhere">{{ label() }}<ng-content /></span>
+            @if (info()) {
+                <icon [appTooltip]="info()">info</icon>
             }
-            <div class="ml-2 flex flex-1 items-center space-x-2 text-left">
-                <div>{{ label() }}<ng-content /></div>
-                @if (info()) {
-                    <icon [appTooltip]="info()">info</icon>
-                }
-            </div>
-            <span
-                aria-hidden="true"
-                class="mr-3 flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-xs border-2"
-                [class]="
-                    value()
-                        ? 'border-info bg-info text-info-content'
-                        : 'border-base-content opacity-60'
-                "
-            >
-                @if (value()) {
-                    <icon class="text-sm font-bold">check</icon>
-                }
-            </span>
-        </button>
+        </label>
     `,
     styles: [
         `

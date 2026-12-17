@@ -9,6 +9,13 @@ zones, users, domains, repositories, triggers, and cluster settings.
 Backoffice is built with Angular 22, standalone components, signals, zoneless
 change detection, and the PlaceOS TypeScript client.
 
+## Display density
+
+Open the user menu and select **Compact**, **Standard**, or **Touch** under
+**Display density**. Standard is the default. Backoffice applies the change
+immediately and saves it for your account in this browser. Each device can
+use a different density.
+
 ## Requirements
 
 - [Bun 1.3.11](https://bun.sh/)

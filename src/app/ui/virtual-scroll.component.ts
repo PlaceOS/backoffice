@@ -1,5 +1,6 @@
 import { NgTemplateOutlet, SlicePipe } from '@angular/common';
 import {
+    afterRenderEffect,
     AfterViewInit,
     ChangeDetectionStrategy,
     Component,
@@ -11,6 +12,7 @@ import {
     output,
     signal,
     TemplateRef,
+    untracked,
     viewChild,
 } from '@angular/core';
 
@@ -23,23 +25,35 @@ import {
                 class="w-full"
                 [style.height]="scroll_area() + 'px'"
             ></div>
-            @for (
-                item of items() | slice: offset_start() : offset_end();
-                track $index + offset_start();
-                let i = $index
-            ) {
-                <div
-                    class="absolute w-full"
-                    [style.top]="(offset_start() + i) * item_size() + 'px'"
-                >
-                    <ng-container
-                        *ngTemplateOutlet="
-                            item_template();
-                            context: { item, index: offset_start() + i }
+            @let size = list_size();
+            <div [attr.role]="size ? 'list' : null">
+                @for (
+                    item of items() | slice: offset_start() : offset_end();
+                    track $index + offset_start();
+                    let i = $index
+                ) {
+                    <div
+                        [attr.role]="size ? 'listitem' : null"
+                        [attr.aria-setsize]="size"
+                        [attr.aria-posinset]="
+                            size ? offset_start() + i + 1 : null
                         "
-                    />
-                </div>
-            }
+                        class="absolute w-full"
+                        [style.top.px]="(offset_start() + i) * row_size()"
+                    >
+                        <ng-container
+                            *ngTemplateOutlet="
+                                item_template();
+                                context: {
+                                    item,
+                                    index: offset_start() + i,
+                                    size: row_size(),
+                                }
+                            "
+                        />
+                    </div>
+                }
+            </div>
             <ng-content />
         </div>
     `,
@@ -56,12 +70,23 @@ import {
 })
 export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
     public readonly items = input<unknown[]>([]);
+    /** Omit for non-list content such as terminal lines. Use -1 for an unknown total. */
+    public readonly list_size = input<number>();
     public readonly item_size = input(0);
+    /** Allow text rows to grow with the root font. Other lists keep their fixed size. */
+    public readonly min_item_rem = input(0);
+    private readonly _min_height = signal(0);
+    public readonly row_size = computed(() =>
+        Math.max(this.item_size(), this._min_height()),
+    );
     public readonly item_template = input<TemplateRef<unknown>>(null);
     public readonly buffer = input(2);
     public readonly scrolled = output<[number, number]>();
 
-    public readonly range = signal(0);
+    private readonly _height = signal(0);
+    public readonly range = computed(() =>
+        Math.ceil(this._height() / this.row_size()),
+    );
     public readonly offset = signal(0);
     public readonly offset_start = computed(() =>
         Math.max(this.offset() - this.buffer(), 0),
@@ -70,7 +95,7 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
         () => this.offset_start() + (this.range() + 2 * (this.buffer() || 2)),
     );
     public readonly scroll_area = computed(
-        () => this.items().length * this.item_size(),
+        () => this.items().length * this.row_size(),
     );
 
     private _el = inject(ElementRef<HTMLElement>);
@@ -78,6 +103,16 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
         viewChild<ElementRef<HTMLDivElement>>('scroll_container');
     private _resize_observer: ResizeObserver;
     private readonly _on_scroll = () => this.updateOffsets();
+
+    constructor() {
+        // Changing density can resize the rows without resizing the viewport.
+        afterRenderEffect(() => {
+            this.row_size();
+            untracked(() => {
+                if (this.offset()) this.scrollToIndex(this.offset());
+            });
+        });
+    }
 
     public ngAfterViewInit() {
         this.updateContainer();
@@ -105,7 +140,7 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
     public updateOffsets() {
         const el = this._scroll_container_el()?.nativeElement;
         if (!el) return;
-        const offset = Math.floor(el.scrollTop / this.item_size());
+        const offset = Math.floor(el.scrollTop / this.row_size());
         if (offset === this.offset()) return;
         this.offset.set(offset);
         this.scrolled.emit([offset, offset + this.range()]);
@@ -115,13 +150,21 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
         const el = this._el?.nativeElement;
         if (!el) return;
         const box = el.getBoundingClientRect();
-        this.range.set(Math.ceil(box.height / this.item_size()));
+        if (this.min_item_rem()) {
+            const rem =
+                parseFloat(
+                    getComputedStyle(document.documentElement).fontSize,
+                ) || 16;
+            this._min_height.set(Math.ceil(this.min_item_rem() * rem));
+        }
+        this._height.set(box.height);
+        if (this.min_item_rem()) this.updateOffsets();
     }
 
     public scrollToIndex(index: number) {
         const el = this._scroll_container_el()?.nativeElement;
         if (!el) return;
-        el.scrollTop = index * this.item_size();
+        el.scrollTop = index * this.row_size();
         this.updateOffsets();
     }
 }

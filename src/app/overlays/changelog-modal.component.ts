@@ -20,8 +20,8 @@ export interface ChangelogModalData {
         >
             @if (changelog) {
                 <div
-                    class="markdown changelog items-start"
-                    [innerHTML]="changelog | markdown | async"
+                    class="markdown changelog"
+                    [innerHTML]="changelog | markdown: 'changelog' | async"
                 ></div>
             } @else {
                 <div
@@ -35,7 +35,6 @@ export interface ChangelogModalData {
             }
         </fullscreen-modal-shell>
     `,
-    styles: [``],
     imports: [
         FullscreenModalShellComponent,
         AsyncPipe,

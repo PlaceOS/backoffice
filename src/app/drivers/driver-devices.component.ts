@@ -14,7 +14,6 @@ import {
 } from '../modules/modules.utilities';
 import { BindingDirective } from '../ui/binding.directive';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { SpinnerComponent } from '../ui/controls/spinner.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { CustomTooltipComponent } from '../ui/custom-tooltip.component';
@@ -25,10 +24,11 @@ import { DriverStateService } from './driver-state.service';
 
 @Component({
     selector: 'driver-devices',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full min-h-0 w-full flex-col p-4">
             <section class="mb-4 flex items-center">
-                <app-form-field class="h-12 flex-1">
+                <app-form-field class="no-subscript flex-1">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">
                             search
@@ -43,14 +43,9 @@ import { DriverStateService } from './driver-state.service';
                 </app-form-field>
             </section>
             <section class="flex min-h-0 flex-1 flex-col">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <!-- Virtual rows: only the visible modules render -->
                 <simple-table
-                    class="block min-h-0 w-full min-w-lg flex-1 text-sm"
+                    class="block min-h-0 w-full flex-1 text-sm"
                     [virtual_row_height]="64"
                     [data]="modules()"
                     [columns]="[
@@ -71,7 +66,7 @@ import { DriverStateService } from './driver-state.service';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                         },
                     ]"
@@ -257,7 +252,6 @@ import { DriverStateService } from './driver-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         SpinnerComponent,
         TooltipDirective,
         FormFieldComponent,

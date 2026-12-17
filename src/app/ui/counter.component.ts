@@ -67,7 +67,14 @@ import { TranslatePipe } from './translate.pipe';
             </button>
         </div>
     `,
-    styles: [``],
+    styles: [
+        `
+            /* Include the field border in each stepper's full-height hit area. */
+            button[icon] {
+                margin-block: -1px;
+            }
+        `,
+    ],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

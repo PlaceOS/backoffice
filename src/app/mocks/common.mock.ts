@@ -6,6 +6,18 @@ import {
     registerMockEndpoint,
 } from '@placeos/ts-client/compat';
 
+/* In browser tests, hold the response until the test releases it. */
+export function mockResponse<T>(
+    name: 'metadata' | 'update' | 'build_jobs',
+    result: T,
+) {
+    const hold = 'PLACEOS.mocks.hold_' + name;
+    if (!sessionStorage.getItem(hold)) return result;
+    return new Promise<T>((resolve) => {
+        window.addEventListener(hold, () => resolve(result), { once: true });
+    });
+}
+
 /** Domain of the organisation */
 export const DOMAIN = 'place.tech';
 /** Endpoint where the engine API is located */
@@ -286,7 +298,7 @@ export function generateBasicHandlers<T = MockItem>(
                 store.set(
                     list().map((old, idx) => (idx === index ? item : old)),
                 );
-                return item;
+                return mockResponse('update', item);
             },
         });
     }

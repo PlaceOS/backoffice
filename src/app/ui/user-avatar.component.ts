@@ -11,10 +11,7 @@ import { AuthenticatedImageDirective } from './authenticated-image.directive';
                 [attr.user-id]="user().id"
             >
                 @if (!photo_url()) {
-                    <div
-                        initials
-                        class="text-base-content text-opacity-80 uppercase"
-                    >
+                    <div initials class="text-accent font-medium uppercase">
                         {{ initials() }}
                     </div>
                 } @else {
@@ -33,13 +30,9 @@ import { AuthenticatedImageDirective } from './authenticated-image.directive';
             :host > div {
                 height: 2.5em;
                 width: 2.5em;
-                background-color: var(--base-200);
+                background-color: var(--tint);
                 overflow: hidden;
-                border: 2px solid var(--base-100);
-            }
-
-            .initials {
-                font-size: 1em;
+                border: 1px solid var(--divider);
             }
         `,
     ],

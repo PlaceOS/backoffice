@@ -24,7 +24,6 @@ import {
 } from '../common/notifications';
 import { collectPages } from '../common/types';
 import { openConfirmModal } from '../overlays/confirm-modal.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
@@ -53,6 +52,7 @@ export interface ExternalResource {
 
 @Component({
     selector: 'resource-imports',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <!-- On a phone the controls go below the title -->
@@ -62,7 +62,7 @@ export interface ExternalResource {
                 <h2
                     #heading
                     tabindex="-1"
-                    class="text-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                    class="page-heading outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
                 >
                     {{ 'ADMIN.RESOURCE_IMPORTS_HEADER' | translate }}
                 </h2>
@@ -75,6 +75,7 @@ export interface ExternalResource {
                         {{ 'ADMIN.RESOURCE_IMPORTS_PREFIX' | translate }}
                     </span>
                     <admin-domain-select
+                        class="max-w-full min-w-0"
                         key="resource-imports"
                         labelled_by="resource-imports-prefix"
                         field_class="no-subscript w-56 max-w-full"
@@ -111,11 +112,6 @@ export interface ExternalResource {
                 </div>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="sticky left-0 w-full"
-                    [class.invisible]="!loading()"
-                />
                 @if (load_error()) {
                     <div
                         role="alert"
@@ -163,7 +159,7 @@ export interface ExternalResource {
                             hide_name: true,
                             content: actions_template,
                             sortable: false,
-                            size: '6.25rem',
+                            action_count: 2,
                         },
                     ]"
                     [sortable]="true"
@@ -218,11 +214,16 @@ export interface ExternalResource {
                         >
                             <icon>publish</icon>
                         </button>
+                        @let view_label =
+                            ('ADMIN.RESOURCE_IMPORTS_VIEW' | translate) +
+                            ': ' +
+                            row.display_name;
                         @if (row.system_id) {
                             <a
                                 icon
                                 default
                                 ripple
+                                [attr.aria-label]="view_label"
                                 [appTooltip]="
                                     'ADMIN.RESOURCE_IMPORTS_VIEW' | translate
                                 "
@@ -235,7 +236,12 @@ export interface ExternalResource {
                                 <icon>visibility</icon>
                             </a>
                         } @else {
-                            <button icon default disabled>
+                            <button
+                                icon
+                                default
+                                disabled
+                                [attr.aria-label]="view_label"
+                            >
                                 <icon>visibility</icon>
                             </button>
                         }
@@ -246,7 +252,6 @@ export interface ExternalResource {
     `,
     styles: [``],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         AdminDomainSelectComponent,
         IconComponent,

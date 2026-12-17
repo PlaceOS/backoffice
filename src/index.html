@@ -11,7 +11,7 @@
         />
         <link rel="icon" type="image/svg+xml" href="favicon.svg" />
         <link rel="manifest" href="manifest.webmanifest" />
-        <meta name="theme-color" content="#B71C1C" />
+        <meta name="theme-color" content="#ce421b" />
         <style>
             /* Start up splash. app.ts removes it when the app is ready. */
             .app-splash {
@@ -29,18 +29,25 @@
                 justify-content: center;
                 padding: 1rem;
                 text-align: center;
-                background-image: linear-gradient(to right, #c62828, #ef5350);
-                color: #fff;
+                background: var(--canvas, #f5f6fa);
+                color: var(--text, #0e132a);
             }
             .app-splash-title {
                 margin: 0;
-                font:
-                    600 2.25rem/1.2 system-ui,
-                    sans-serif;
+                font: 600 2.25rem/1.2 var(--font, system-ui);
+            }
+            /* Leave room for progress or Retry at the bottom. */
+            @media (max-height: 24rem) {
+                .app-splash {
+                    justify-content: flex-end;
+                }
+                .app-splash img {
+                    display: none;
+                }
             }
         </style>
     </head>
-    <body>
+    <body class="placeos-ui">
         <!--
             Shows while the app loads, from before the scripts run. It is
             outside placeos-root, so it stays until app.ts removes it.

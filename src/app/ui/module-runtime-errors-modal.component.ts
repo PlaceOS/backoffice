@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { type Module, modules } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
+import { httpError } from '../common/errors';
 import { DialogCloseDirective } from './controls/dialog';
 import { SpinnerComponent } from './controls/spinner.component';
 import { SettingsFieldComponent } from './custom-fields/settings-field.component';
@@ -14,33 +15,45 @@ import { TranslatePipe } from './translate.pipe';
     selector: 'module-runtime-errors-modal',
     template: `
         <header
-            class="border-base-100 bg-base-200 sticky top-0 z-10 mx-auto my-2 flex h-14 w-[calc(100%-1rem)] max-w-full items-center justify-between rounded-sm border px-2"
+            class="bg-surface border-divider sticky top-0 z-10 flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3"
         >
             <h3
                 appDialogTitle
-                class="flex items-center space-x-2 px-2 text-xl font-medium"
+                class="flex min-w-0 flex-wrap items-center gap-2"
             >
                 <div>{{ 'MODULES.RUNTIME_ERRORS_VIEW' | translate }}</div>
-                <div class="bg-base-100 rounded px-2 py-1 font-mono text-xs">
+                <div class="bg-inset mono rounded px-2 py-1 text-xs">
                     {{ module()?.custom_name || module()?.name }}
                 </div>
             </h3>
-            @if (!loading()) {
-                <button
-                    icon
-                    ripple
-                    appDialogClose
-                    [attr.aria-label]="'COMMON.CLOSE' | translate"
-                >
-                    <icon>close</icon>
-                </button>
-            }
+            <button
+                #close_button
+                icon
+                ripple
+                appDialogClose
+                [attr.aria-label]="'COMMON.CLOSE' | translate"
+            >
+                <icon>close</icon>
+            </button>
         </header>
         @if (!loading()) {
             <main
                 class="flex h-[calc(100dvh-6rem)] w-[80vw] flex-col space-y-2 overflow-auto p-4"
             >
-                @if (errors().length) {
+                @if (failed()) {
+                    <div role="alert" class="inline-alert error">
+                        <div class="alert-icon"><icon>warning</icon></div>
+                        <p class="alert-message">
+                            {{ 'COMMON.LIST_LOAD_ERROR' | translate }}
+                        </p>
+                        <button
+                            type="button"
+                            (click)="close_button.focus(); loadData()"
+                        >
+                            {{ 'COMMON.RETRY' | translate }}
+                        </button>
+                    </div>
+                } @else if (errors().length) {
                     <settings-form-field
                         class="min-h-0 flex-1"
                         [ngModel]="formatted_errors()"
@@ -50,7 +63,7 @@ import { TranslatePipe } from './translate.pipe';
                     />
                 } @else {
                     <div
-                        class="flex flex-1 flex-col items-center justify-center space-y-2 opacity-30"
+                        class="text-muted flex flex-1 flex-col items-center justify-center space-y-2"
                     >
                         {{ 'MODULES.RUNTIME_ERRORS_NO' | translate }}
                     </div>
@@ -61,7 +74,7 @@ import { TranslatePipe } from './translate.pipe';
                 class="flex h-[calc(100dvh-6rem)] w-[80vw] flex-col items-center justify-center"
             >
                 <app-spinner diameter="32" />
-                <div class="opacity-30">
+                <div class="text-muted">
                     {{ 'MODULES.RUNTIME_ERRORS_LOADING' | translate }}
                 </div>
             </main>
@@ -82,6 +95,7 @@ export class ModuleRuntimeErrorsModalComponent {
     private _module_id = inject<string>(DIALOG_DATA);
 
     public readonly loading = signal(true);
+    public readonly failed = signal(false);
     public readonly module = signal<Module | null>(null);
     public readonly errors = signal<readonly string[]>([]);
 
@@ -98,10 +112,11 @@ export class ModuleRuntimeErrorsModalComponent {
     });
 
     constructor() {
-        this._loadData();
+        this.loadData();
     }
 
-    private async _loadData() {
+    public async loadData() {
+        this.failed.set(false);
         this.loading.set(true);
         try {
             const module = await modules
@@ -113,9 +128,13 @@ export class ModuleRuntimeErrorsModalComponent {
                     .showError({ id: module.id })
                     .then(orThrow);
                 this.errors.set(errors);
-            } catch {
+            } catch (error) {
+                // The error log endpoint returns 404 when the log is empty.
+                if (httpError(error)?.status !== 404) throw error;
                 this.errors.set([]);
             }
+        } catch {
+            this.failed.set(true);
         } finally {
             this.loading.set(false);
         }

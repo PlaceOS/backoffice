@@ -8,7 +8,6 @@ import {
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { i18n } from '../common/locale.service';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
 import { IconComponent } from '../ui/icon.component';
@@ -23,13 +22,14 @@ import { groupPermissionLabels } from './group-permissions';
 /** Tab content that lists, adds and edits one kind of group membership */
 @Component({
     selector: 'group-membership',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         @let opts = members().options;
-        <div class="flex h-full min-w-0 flex-col">
-            <section class="flex items-center gap-2 p-4">
+        <div class="@container flex h-full min-w-0 flex-col">
+            <section class="grid items-center gap-2 p-4 @min-[28rem]:grid-cols-[minmax(0,1fr)_auto]">
                 <item-search-field
                     [placeholder]="opts.search | translate"
-                    class="h-12 flex-1"
+                    class="h-(--control-height) min-w-0"
                     [query_fn]="query_fn"
                     [exclude]="exclude_fn"
                     [clear_on_select]="true"
@@ -39,25 +39,18 @@ import { groupPermissionLabels } from './group-permissions';
                 <button
                     btn
                     ripple
-                    class="h-12"
                     [appTooltip]="opts.many + '_BULK' | translate"
                     (click)="members().bulkAdd()"
                 >
-                    <icon class="mr-2">playlist_add</icon>
+                    <icon>playlist_add</icon>
                     {{ opts.many + '_BULK' | translate }}
                 </button>
             </section>
             <section
-                class="flex h-1/2 min-h-0 w-full flex-1 flex-col overflow-auto px-4"
+                class="flex h-1/2 min-h-0 w-full flex-1 flex-col px-4"
             >
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block min-h-0 w-full flex-1 text-sm"
-                    [class]="opts.show_deny ? 'min-w-[64rem]' : 'min-w-[56rem]'"
                     [virtual_row_height]="72"
                     [data]="rows()"
                     [columns]="columns()"
@@ -141,7 +134,6 @@ import { groupPermissionLabels } from './group-permissions';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         FormsModule,
         IconComponent,
@@ -192,7 +184,7 @@ export class GroupMembershipComponent {
                 key: 'actions',
                 name: i18n('COMMON.ACTIONS'),
                 hide_name: true,
-                size: '7rem',
+                action_count: 2,
                 content: this._actions(),
             },
         ];
