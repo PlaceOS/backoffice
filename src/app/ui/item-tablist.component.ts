@@ -71,9 +71,10 @@ export interface ItemTab {
                         #rla="routerLinkActive"
                         [attr.aria-current]="rla.isActive ? 'page' : null"
                     >
-                        <!-- Moves to the new tab in the page transition -->
-                        <span indicator></span>
-                        <icon class="text-xl" [icon]="link.icon" />
+                        @if (rla.isActive) {
+                            <span indicator></span>
+                        }
+                        <icon compact class="text-xl" [icon]="link.icon" />
                         <span>{{ link.name }}</span>
                         @if (link.count || link.count === 0) {
                             <div
@@ -160,7 +161,7 @@ export interface ItemTab {
                     text-decoration: underline;
                 }
             }
-            a.active [indicator] {
+            [indicator] {
                 position: absolute;
                 inset: auto 0 0;
                 height: 3px;

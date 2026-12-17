@@ -81,30 +81,33 @@ import { DriverStateService } from './driver-state.service';
                         </dd>
                     </dl>
                 </div>
-                <div class="min-w-0">
+                <div class="@container min-w-0">
                     <dl class="record-fields">
                         <dt>
                             {{ 'COMMON.GIT_COMMIT' | translate }}
                         </dt>
                         <dd class="flex items-center">
-                            <button
-                                ripple
-                                type="button"
-                                class="max-w-full"
-                                [appTooltip]="item().commit"
-                                [attr.aria-label]="
-                                    ('COMMON.COPY' | translate) +
-                                    ' ' +
-                                    item().commit
-                                "
-                                (click)="copyCommit()"
-                            >
-                                <code
-                                    class="inline-block max-w-full text-xs select-all"
+                            @if (item().commit; as commit) {
+                                <button
+                                    ripple
+                                    type="button"
+                                    [appTooltip]="commit"
+                                    [attr.aria-label]="
+                                        ('COMMON.COPY' | translate) +
+                                        ' ' +
+                                        commit
+                                    "
+                                    (click)="copyCommit(commit)"
                                 >
-                                    {{ item().commit }}
-                                </code>
-                            </button>
+                                    <code
+                                        class="inline-block max-w-full text-xs select-all"
+                                    >
+                                        {{ commit }}
+                                    </code>
+                                </button>
+                            } @else {
+                                —
+                            }
                         </dd>
                         <dt>
                             {{ 'DRIVERS.FILENAME' | translate }}
@@ -119,34 +122,51 @@ import { DriverStateService } from './driver-state.service';
                         </dd>
                     </dl>
                     <div
-                        class="mx-auto mt-2 flex items-center justify-between space-x-2"
+                        role="group"
+                        [attr.aria-label]="'COMMON.ACTIONS' | translate"
+                        class="mt-2 flex flex-wrap gap-2 @max-[17rem]:flex-col"
                     >
                         <button
-                            icon
-                            default
+                            btn
                             ripple
-                            [appTooltip]="'COMMON.UPDATE' | translate"
+                            type="button"
+                            class="inverse flex-auto"
                             (click)="updateDriver()"
                         >
-                            <icon>update</icon>
+                            <icon
+                                compact
+                                class="hidden text-lg @min-[22rem]:block"
+                                >update</icon
+                            >
+                            {{ 'COMMON.UPDATE' | translate }}
                         </button>
                         <button
-                            icon
-                            default
+                            btn
                             ripple
-                            [appTooltip]="'DRIVERS.RECOMPILE' | translate"
+                            type="button"
+                            class="inverse flex-auto"
                             (click)="recompile()"
                         >
-                            <icon>build</icon>
+                            <icon
+                                compact
+                                class="hidden text-lg @min-[22rem]:block"
+                                >build</icon
+                            >
+                            {{ 'DRIVERS.RECOMPILE' | translate }}
                         </button>
                         <button
-                            icon
-                            default
+                            btn
                             ripple
-                            [appTooltip]="'DRIVERS.RELOAD' | translate"
+                            type="button"
+                            class="inverse flex-auto"
                             (click)="reload()"
                         >
-                            <icon>refresh</icon>
+                            <icon
+                                compact
+                                class="hidden text-lg @min-[22rem]:block"
+                                >refresh</icon
+                            >
+                            {{ 'DRIVERS.RELOAD' | translate }}
                         </button>
                     </div>
                 </div>
@@ -246,10 +266,7 @@ export class DriverAboutComponent {
     public readonly reload = () => this._service.reloadDriver();
 
     public readonly item = this._service.item;
-    public copyCommit(): void {
-        void copyText(
-            this.item()?.commit || '',
-            i18n('COMMON.COMMIT_HASH_COPIED'),
-        );
+    public copyCommit(commit: string): void {
+        void copyText(commit, i18n('COMMON.COMMIT_HASH_COPIED'));
     }
 }
