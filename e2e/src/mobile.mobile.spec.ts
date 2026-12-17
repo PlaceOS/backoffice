@@ -281,10 +281,19 @@ test.describe('Mobile', () => {
             await systems.dialog
                 .getByRole('button', { name: 'Cancel', exact: true })
                 .click();
-            await systems.page
-                .getByRole('dialog', { name: 'Discard changes?' })
-                .getByRole('button', { name: 'Discard' })
-                .click();
+            const prompt = systems.page.getByRole('dialog', {
+                name: 'Discard changes?',
+            });
+            await expect(prompt).toHaveAccessibleDescription(/unsaved changes/);
+            const cancel = prompt.getByRole('button', { name: 'Cancel' });
+            const discard = prompt.getByRole('button', { name: 'Discard' });
+            await expect(cancel).toBeFocused();
+            await expect(discard).toBeInViewport({ ratio: 1 });
+            // Stack the actions on a phone so both have a full-width target.
+            expect((await discard.boundingBox()).y).toBeGreaterThan(
+                (await cancel.boundingBox()).y,
+            );
+            await discard.click();
 
             await expect(systems.dialog).toBeHidden();
             await expect(systems.itemName).toHaveText(ACTIVITY_SPACE_TITLE);

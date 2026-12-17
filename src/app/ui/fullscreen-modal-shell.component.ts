@@ -295,6 +295,7 @@ export class FullscreenModalShellComponent {
                     content: i18n('COMMON.DISCARD_CHANGES_MSG'),
                     icon: { type: 'icon', content: 'edit_off' },
                     confirm_text: i18n('COMMON.DISCARD'),
+                    destructive: true,
                 },
                 this._dialog,
             );

@@ -40,7 +40,6 @@ export function fitDialogToViewport() {
         host.style.width = `${viewport.width}px`;
         host.style.setProperty('--dialog-height', `${viewport.height}px`);
         host.style.height = 'var(--dialog-height)';
-        host.classList.toggle('short-dialog', viewport.height < 384);
     };
     resize();
     viewport.addEventListener('resize', resize);

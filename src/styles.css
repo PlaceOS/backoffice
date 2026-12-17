@@ -1216,14 +1216,8 @@ input[type='checkbox']:disabled {
 
 /* CDK gives a confirmation pane auto height. Limit the scroll area to
    the measured viewport even when the pane has no fixed height. */
-#placeos .cdk-overlay-pane:has(confirm-modal) {
-    max-width: 100% !important;
-    .cdk-dialog-container {
-        max-height: var(--dialog-height, 100dvh);
-    }
-}
-#placeos .short-dialog confirm-modal :is(header, footer) {
-    position: static;
+.cdk-dialog-container:has(confirm-modal) {
+    max-height: min(90dvh, var(--dialog-height, 100dvh));
 }
 
 @keyframes drawer-enter {
