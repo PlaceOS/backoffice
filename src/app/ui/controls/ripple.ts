@@ -1,34 +1,70 @@
 /** Time a ripple stays in the DOM. It matches the `ripple` animation in styles.css */
 const RIPPLE_MS = 500;
 
-/**
- * Show a ripple from the pointer on press of any element with a `ripple`
- * attribute. One listener on the document serves the whole app, so elements
- * only need the attribute. Call once at startup.
- */
+const CONTROL = [
+    'button',
+    'a[href]',
+    'summary',
+    'app-select',
+    '[role="button"]',
+    '[role="tab"]',
+    '[role="option"]',
+    '[role="menuitem"]',
+    'label:has(input:is([type="checkbox"], [type="radio"]))',
+    '[ripple]',
+].join(',');
+
+/** Flat controls ripple by default. Use `ripple` for custom press targets. */
 export function installRipple(doc: Document) {
     const reduce_motion = doc.defaultView?.matchMedia?.(
         '(prefers-reduced-motion: reduce)',
     );
-    doc.addEventListener(
-        'pointerdown',
-        (event) => {
-            const target = event.target as Element | null;
-            const host = target?.closest?.<HTMLElement>('[ripple]');
-            if (!host || host.matches(':disabled') || reduce_motion?.matches) {
-                return;
-            }
+
+    function press(event: MouseEvent) {
+        if (reduce_motion?.matches || event.button !== 0) return;
+        // Pointer clicks already have a wave. Keyboard clicks start at the centre.
+        const keyboard = event.type === 'click';
+        if (keyboard && event.detail !== 0) return;
+
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const host = target.closest<HTMLElement>(CONTROL);
+        if (
+            !host ||
+            target.closest(':disabled, [aria-disabled="true"], [inert]')
+        ) {
+            return;
+        }
+        if (
+            host instanceof HTMLLabelElement &&
+            host.control?.matches(':disabled')
+        ) {
+            return;
+        }
+        const style = getComputedStyle(host);
+        if (style.getPropertyValue('--press-effect') === 'raise') return;
+
+        // A label also forwards a click with no pointer details to its input.
+        if (keyboard && host.querySelector(':scope > .ripple-wave')) return;
+
+        const wave = doc.createElement('span');
+        wave.className = 'ripple-wave';
+        if (!keyboard) {
             const rect = host.getBoundingClientRect();
-            // Big enough to cover the element from any start point
-            const size = Math.hypot(rect.width, rect.height) * 2;
-            const wave = doc.createElement('span');
-            wave.className = 'ripple-wave';
-            wave.style.width = wave.style.height = `${size}px`;
-            wave.style.left = `${event.clientX - rect.left - size / 2}px`;
-            wave.style.top = `${event.clientY - rect.top - size / 2}px`;
-            host.appendChild(wave);
-            setTimeout(() => wave.remove(), RIPPLE_MS);
-        },
-        { passive: true },
-    );
+            wave.style.setProperty(
+                '--x',
+                `${event.clientX - rect.left - host.clientLeft}px`,
+            );
+            wave.style.setProperty(
+                '--y',
+                `${event.clientY - rect.top - host.clientTop}px`,
+            );
+        }
+        host.appendChild(wave);
+        setTimeout(() => wave.remove(), RIPPLE_MS);
+    }
+
+    const options = { capture: true, passive: true };
+    doc.addEventListener('pointerdown', press, options);
+    doc.addEventListener('click', press, options);
 }

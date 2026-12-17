@@ -1159,25 +1159,25 @@ input[type='checkbox']:disabled {
     }
 }
 
-/* Ripple. Add a `ripple` attribute to an element to show it on press */
-:where([ripple]) {
+/* Clip the wave itself so focus outlines and badges can extend past the control. */
+:where([ripple], :has(> .ripple-wave)) {
     position: relative;
-    overflow: hidden;
 }
 
 .ripple-wave {
     position: absolute;
-    border-radius: 50%;
+    inset: 0;
+    border-radius: inherit;
     background-color: currentColor;
     opacity: 0.12;
     pointer-events: none;
-    transform: scale(0);
+    clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
     animation: ripple 500ms ease-out forwards;
 }
 
 @keyframes ripple {
     to {
-        transform: scale(1);
+        clip-path: circle(100% at var(--x, 50%) var(--y, 50%));
         opacity: 0;
     }
 }
@@ -1535,15 +1535,13 @@ input[type='checkbox']:disabled {
     justify-content: center;
     gap: 8px;
     padding: 0 var(--control-padding);
-    min-height: calc(var(--control-height) - var(--raised-offset));
-    margin-bottom: var(--raised-offset);
+    min-height: var(--control-height);
     font-size: var(--control-text);
     font-weight: 500;
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--outline);
     border-radius: var(--control-radius);
-    box-shadow: var(--shadow-raised);
     transition:
         transform var(--hover),
         box-shadow var(--hover),
@@ -1554,7 +1552,6 @@ input[type='checkbox']:disabled {
         background: var(--primary);
         color: var(--primary-content);
         border-color: var(--button-shadow-color);
-        box-shadow: 0 var(--raised-offset) 0 var(--button-shadow-color);
         .theme-dark & {
             border-color: color-mix(in srgb, var(--primary) 65%, white);
         }
@@ -1582,29 +1579,31 @@ input[type='checkbox']:disabled {
         }
     }
 
-    &:is(.clear, [icon]:not([default], [primary]), [disabled]) {
-        &:not([icon]) {
-            min-height: var(--control-height);
-        }
-        margin-bottom: 0;
-        box-shadow: none;
-    }
-
-    &[icon]:is([default], [primary]):not([disabled]) {
-        height: calc(var(--control-height) - var(--raised-offset));
-    }
     &[icon][error] {
         color: var(--error);
     }
 
-    &[disabled] {
+    &:is(:disabled, [disabled], [aria-disabled='true']) {
         opacity: 0.55;
         cursor: default;
     }
 
-    &:not(.clear, [icon]:not([default], [primary]), [disabled]) {
-        > .ripple-wave {
-            display: none;
+    &:not(
+        .clear,
+        [icon]:not([default], [primary]),
+        :disabled,
+        [disabled],
+        [aria-disabled='true']
+    ) {
+        --press-effect: raise;
+        margin-bottom: var(--raised-offset);
+        box-shadow: 0 var(--raised-offset) 0
+            var(--button-shadow-color, var(--drop));
+        &[icon] {
+            height: calc(var(--control-height) - var(--raised-offset));
+        }
+        &:not([icon]) {
+            min-height: calc(var(--control-height) - var(--raised-offset));
         }
         @media (hover: hover) {
             &:hover {

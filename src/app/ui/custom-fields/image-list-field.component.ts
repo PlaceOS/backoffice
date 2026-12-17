@@ -35,6 +35,7 @@ import { TranslatePipe } from '../translate.pipe';
         >
             <div
                 image
+                ripple
                 class="hover:bg-base-content/10 :bg-base-100/10 border-base-200 relative flex h-32 w-36 shrink-0 cursor-pointer flex-col items-center justify-center rounded-sm border-2 border-dashed"
                 [style.transform]="'translate(-' + offset() + '00%)'"
                 [class.pointer-events-none]="disabled()"

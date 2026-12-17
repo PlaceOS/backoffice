@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 import { expect, seedMockData, test } from './fixtures/test-fixtures';
 import { FeaturePage } from './pages';
 
@@ -151,6 +151,35 @@ test.describe('Navigation', () => {
                 .getByRole('navigation', { name: 'Level 1' })
                 .getByRole('link', { name: 'Systems' }),
         ).toHaveAttribute('aria-current', 'page');
+    });
+
+    test('flat items ripple on press unless motion is reduced', async ({
+        page,
+    }) => {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const systems = new FeaturePage(page, 'systems');
+        await systems.gotoItem('space-1');
+        const tab = page.locator('item-tablist a').first();
+        const row = systems.sidebarItems.first();
+        // Inspect the animation in the same frame as the press.
+        const press = (target: Locator) =>
+            target.evaluate((el) => {
+                el.dispatchEvent(
+                    new PointerEvent('pointerdown', { bubbles: true }),
+                );
+                return (
+                    el.querySelector('.ripple-wave')?.getAnimations().length ??
+                    0
+                );
+            });
+
+        expect(await press(tab)).toBe(1);
+        expect(await press(row)).toBe(1);
+        expect(await press(systems.addButton)).toBe(0);
+        await expect(tab.locator('.ripple-wave')).toHaveCount(0);
+
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        expect(await press(tab)).toBe(0);
     });
 
     test('browser back returns to the previous section', async ({ page }) => {
