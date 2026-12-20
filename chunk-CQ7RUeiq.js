@@ -1,2 +1,0 @@
-var t=[{path:`:id`,loadComponent:()=>import(`./chunk-DTRHDQXx.js`).then(o=>o.GroupsComponent),children:[{path:`about`,loadComponent:()=>import(`./chunk-CHf1Cn3d.js`).then(o=>o.GroupAboutComponent)},{path:`users`,loadComponent:()=>import(`./chunk-CJY9IAuQ.js`).then(o=>o.GroupUsersComponent)},{path:`zones`,loadComponent:()=>import(`./chunk-DcmyJte7.js`).then(o=>o.GroupZonesComponent)},{path:`**`,redirectTo:`about`}]},{path:`**`,redirectTo:`-`}];export{t as ROUTES};
-//# debugId=399dfcdd-980b-5d34-9043-d3a59652ab7b
