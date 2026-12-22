@@ -1,2 +1,0 @@
-var o=[{path:`:id`,loadComponent:()=>import(`./chunk-gina-4ro.js`).then(t=>t.TriggersComponent),children:[{path:`about`,loadComponent:()=>import(`./chunk-BAiSBOju.js`).then(t=>t.TriggerAboutComponent)},{path:`instances`,loadComponent:()=>import(`./chunk-C_urZnIk.js`).then(t=>t.TriggerInstancesComponent)},{path:`extend/:id`,loadComponent:()=>import(`./chunk-DmoerldU.js`).then(t=>t.ExtensionOutletComponent)},{path:`**`,redirectTo:`about`}]},{path:`**`,redirectTo:`-`}];export{o as ROUTES};
-//# debugId=ccd6ac9a-bc0f-5c44-9664-7ae1e4b0d437
