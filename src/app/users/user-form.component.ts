@@ -68,7 +68,10 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                 "
                                 [formField]="form.authority_id"
                                 [placeholder]="
-                                    'ADMIN.SELECT_DOMAIN' | translate
+                                    (domain_error()
+                                        ? 'ADMIN.DOMAINS_LOAD_ERROR'
+                                        : 'ADMIN.SELECT_DOMAIN'
+                                    ) | translate
                                 "
                             >
                                 @for (domain of domain_list(); track domain) {
@@ -430,17 +433,32 @@ export class UserFormComponent {
                           .then(orThrowPage)
                   ).data,
     });
-    public readonly domain_list = computed(
-        () => this._domain_list.value() || [],
-    );
+    protected readonly domain_error = this._domain_list.error;
+    public readonly domain_list = computed(() => {
+        if (this._domain_list.hasValue()) return this._domain_list.value();
+        // A saved user's domain is read-only. Show its ID if the name cannot load.
+        const { id, authority_id } = this._data.item;
+        return this.domain_error() && id && authority_id
+            ? [{ id: authority_id, name: authority_id }]
+            : [];
+    });
     constructor() {
         onSaveHotkey(() => this.submit());
+        // A copy can only use the source domain once the list confirms it.
+        const copied_domain =
+            !this._data.item.id &&
+            !isSubsystemUser() &&
+            this._data.item.authority_id;
+        if (copied_domain) this.form.authority_id().value.set('');
         effect(() => {
             const domains = this.domain_list();
-            if (!this.formModel().authority_id && domains[0]) {
+            const domain = copied_domain
+                ? domains.find(({ id }) => id === copied_domain)
+                : domains[0];
+            if (!this.formModel().authority_id && domain) {
                 this.formModel.update((value) => ({
                     ...value,
-                    authority_id: domains[0].id,
+                    authority_id: domain.id,
                 }));
                 // A submit can precede the default domain. Keep other errors visible.
                 if (this.validation()) {
