@@ -43,7 +43,7 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
     host: { '(keydown.escape)': 'onEscape($event)' },
     template: `
         <div
-            class="border-base-300 flex w-full items-center justify-center border-b p-2"
+            class="border-base-300 row-start-1 flex w-full items-center justify-center border-b p-2"
         >
             <ng-content />
             <button
@@ -65,13 +65,12 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
             <!-- Below the bar, so the menu button in the bar stays usable.
                  A pointer closes the picker here; the keyboard uses Close or Escape. -->
             <div
-                class="animate-fade-in bg-(--backdrop) absolute inset-x-0 top-full h-dvh"
+                class="animate-fade-in bg-(--backdrop) col-start-1 row-start-2 z-20"
                 aria-hidden="true"
                 (click)="close()"
             ></div>
-            <!-- Leave room for the shell's creation toolbar below the picker. -->
             <div
-                class="animate-dialog-enter bg-surface border-rim absolute top-[calc(100%+0.5rem)] left-1/2 flex h-[calc(100dvh-9.5rem)] w-lg max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col space-y-2 overflow-y-auto rounded-lg border shadow-(--shadow-elevated)"
+                class="animate-dialog-enter bg-surface border-rim col-start-1 row-start-2 z-20 my-2 flex w-lg max-w-[calc(100%-1rem)] flex-col justify-self-center space-y-2 overflow-y-auto rounded-lg border shadow-(--shadow-elevated)"
             >
                     <div
                         class="border-base-300 relative flex items-center border-b"
@@ -254,10 +253,6 @@ import { VirtualScrollComponent } from './virtual-scroll.component';
     `,
     styles: [
         `
-            :host {
-                display: block;
-                position: relative;
-            }
             a:hover {
                 background: var(--inset);
             }

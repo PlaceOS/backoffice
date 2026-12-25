@@ -63,11 +63,11 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                     <main
                         id="main-content"
                         tabindex="-1"
-                        class="relative z-0 flex h-full w-1/2 flex-1 flex-col outline-none"
+                        class="relative z-0 grid h-full w-1/2 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] outline-none"
                     >
                         <item-selection
                             #picker
-                            class="z-20 lg:hidden"
+                            class="contents lg:hidden"
                             [route]="name()"
                             [title]="i18n_key() + '.PLURAL' | translate"
                             [filter_options]="filter_options()"
@@ -83,9 +83,9 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                                 <icon>menu</icon>
                             </button>
                         </item-selection>
-                        <!-- The open phone picker covers this, so Tab must not reach it -->
+                        <!-- The picker shares the record's grid row between the two toolbars. -->
                         <div
-                            class="section-scroll flex h-1/2 min-h-0 flex-1 flex-col overflow-auto"
+                            class="section-scroll col-start-1 row-start-2 flex min-h-0 flex-col overflow-auto"
                             [inert]="!large_screen() && picker.show_view()"
                         >
                             <div class="section-progress">
@@ -164,7 +164,7 @@ const LARGE_SCREEN = '(min-width: 64rem)';
                         </div>
                         @if (!large_screen()) {
                             <div
-                                class="bg-base-100 border-divider z-30 shrink-0 border-t"
+                                class="bg-base-100 border-divider row-start-3 z-30 border-t"
                             >
                                 <ng-container *ngTemplateOutlet="actions" />
                             </div>
