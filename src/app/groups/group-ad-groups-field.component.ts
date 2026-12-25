@@ -75,7 +75,6 @@ import {
                         btn
                         icon
                         ripple
-                        class="h-12 w-12"
                         [disabled]="!new_id().trim()"
                         [appTooltip]="'GROUPS.AD_GROUP_ADD' | translate"
                         (click)="addManual()"

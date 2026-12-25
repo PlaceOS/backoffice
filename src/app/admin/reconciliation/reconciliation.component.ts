@@ -86,7 +86,7 @@ function findingKey(item: ReconciliationFinding) {
     template: `
         <div class="flex h-full w-full flex-col gap-4 p-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-2xl">
+                <h2 class="page-heading">
                     {{ 'RECONCILIATION.TITLE' | translate }}
                 </h2>
                 <button
@@ -116,10 +116,10 @@ function findingKey(item: ReconciliationFinding) {
                 </p>
             } @else {
                 <!-- Findings -->
-                <section class="border-base-200 rounded-sm border">
+                <section class="border-divider rounded-lg border">
                     <h3
                         id="findings-heading"
-                        class="bg-base-200 flex items-center justify-between px-4 py-2 text-lg font-medium"
+                        class="section-heading flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                     >
                         {{
                             'RECONCILIATION.FINDINGS'
@@ -223,11 +223,6 @@ function findingKey(item: ReconciliationFinding) {
                             }
                         }
                     </p>
-                    <app-progress-bar
-                        mode="indeterminate"
-                        class="w-full"
-                        [class.invisible]="!findings_loading()"
-                    />
                     <!-- Keyboard users can focus the area to scroll it -->
                     <div
                         role="region"
@@ -421,6 +416,11 @@ function findingKey(item: ReconciliationFinding) {
                             </tbody>
                         </table>
                     </div>
+                    @if (findings_loading()) {
+                        <div class="sticky bottom-0 z-20">
+                            <app-progress-bar floating mode="indeterminate" />
+                        </div>
+                    }
                     <div
                         class="border-base-200 flex flex-wrap items-center justify-between gap-2 border-t p-2"
                     >
@@ -504,9 +504,9 @@ function findingKey(item: ReconciliationFinding) {
                 </section>
 
                 <!-- Plan -->
-                <section class="border-base-200 rounded-sm border">
+                <section class="border-divider rounded-lg border">
                     <h3
-                        class="bg-base-200 flex items-center justify-between px-4 py-2 text-lg font-medium"
+                        class="section-heading flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                     >
                         {{
                             'RECONCILIATION.PLAN'
@@ -720,12 +720,12 @@ function findingKey(item: ReconciliationFinding) {
                 @if (preview(); as preview) {
                     <section
                         data-testid="preview-result"
-                        class="border-base-200 rounded-sm border"
+                        class="border-divider rounded-lg border"
                     >
                         <h3
                             #preview_heading
                             tabindex="-1"
-                            class="bg-base-200 px-4 py-2 text-lg font-medium"
+                            class="section-heading px-4 py-3"
                         >
                             {{ 'RECONCILIATION.PREVIEW_TITLE' | translate }}
                         </h3>
@@ -767,8 +767,8 @@ function findingKey(item: ReconciliationFinding) {
                 }
 
                 <!-- Receipts -->
-                <section class="border-base-200 rounded-sm border">
-                    <h3 class="bg-base-200 px-4 py-2 text-lg font-medium">
+                <section class="border-divider rounded-lg border">
+                    <h3 class="section-heading px-4 py-3">
                         {{ 'RECONCILIATION.RECEIPTS' | translate }}
                     </h3>
                     <div class="flex flex-wrap items-end gap-2 p-2">

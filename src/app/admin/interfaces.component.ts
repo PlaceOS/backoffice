@@ -4,32 +4,31 @@ import { orThrow } from '@placeos/ts-client/compat';
 
 import { describeError } from '../common/errors';
 import { notifyError } from '../common/notifications';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 
 @Component({
     selector: 'app-interfaces',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="px-4">
-            <div class="my-4 flex items-center justify-between space-x-2">
-                <h2 class="text-2xl">PlaceOS Interfaces</h2>
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2">
+                <h2 class="page-heading">PlaceOS Interfaces</h2>
             </div>
-            <app-progress-bar
-                mode="indeterminate"
-                class="w-full"
-                [class.invisible]="!loading()"
-            />
             <simple-table
-                class="block min-w-xl text-sm"
+                class="block overflow-auto text-sm"
                 [data]="interfaces()"
                 [columns]="[
-                    { key: 'id', name: 'REPOS.SINGULAR' | translate },
+                    {
+                        key: 'id',
+                        name: 'REPOS.SINGULAR' | translate,
+                        size: 'minmax(12rem, 1fr)',
+                    },
                     {
                         key: 'name',
                         name: 'COMMON.GIT_COMMIT' | translate,
                         content: name_template,
-                        size: '24rem',
+                        size: 'minmax(10rem, 24rem)',
                     },
                 ]"
                 [sortable]="true"
@@ -39,7 +38,9 @@ import { TranslatePipe } from '../ui/translate.pipe';
             <ng-template #name_template let-row="row">
                 <div class="px-4 py-3">
                     @if (row.name) {
-                        <div class="font-mono text-xs">{{ row.name }}</div>
+                        <div class="font-mono text-xs wrap-anywhere">
+                            {{ row.name }}
+                        </div>
                     }
                     @if (!row.name) {
                         <span class="text-xs opacity-60">
@@ -58,7 +59,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
             }
         `,
     ],
-    imports: [ProgressBarComponent, SimpleTableComponent, TranslatePipe],
+    imports: [SimpleTableComponent, TranslatePipe],
 })
 export class AdminInterfacesComponent implements OnInit {
     /** List of interfaces */

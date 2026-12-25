@@ -33,19 +33,28 @@ export interface DuplicateModalData {
         </header>
         <div class="max-h-[65vh] overflow-auto px-6">
             @if (!loading()) {
-                <div class="flex flex-col items-center p-4 text-center">
-                    <p>How many times would you like to duplicate this item?</p>
+                <div class="flex flex-col gap-2 py-4">
+                    <label for="duplicate-count">
+                        Number of copies <span aria-hidden="true">*</span>
+                    </label>
                     <app-form-field>
                         <input
+                            id="duplicate-count"
                             name="times"
                             type="number"
                             min="1"
                             [max]="MAX_TIMES"
                             step="1"
+                            pattern="[0-9]+"
                             [(ngModel)]="times"
-                            placeholder="Number of duplications"
                             required
                         />
+                        <div hint>
+                            Whole numbers only, from 1 to {{ MAX_TIMES }}.
+                        </div>
+                        <div error>
+                            Enter a whole number from 1 to {{ MAX_TIMES }}.
+                        </div>
                     </app-form-field>
                 </div>
             } @else {
@@ -75,14 +84,14 @@ export interface DuplicateModalData {
             }
         </div>
         @if (!loading()) {
-            <div class="flex items-center gap-2 p-2">
-                <button btn class="inverse min-w-32" appDialogClose>
+            <div class="flex flex-wrap items-center justify-end gap-2 p-4">
+                <button btn class="inverse flex-1" appDialogClose>
                     Cancel
                 </button>
                 <button
                     btn
                     name="accept"
-                    class="min-w-32"
+                    class="flex-1"
                     [disabled]="!validTimes()"
                     (click)="duplicate()"
                 >

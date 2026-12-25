@@ -13,5 +13,8 @@ test('a user who is not an admin is sent to the 403 page', async ({
     await staffPage.goto('/#/domains');
 
     await expect(staffPage).toHaveURL(/#\/unauthorised/);
-    await expect(staffPage.getByRole('heading', { name: '403' })).toBeVisible();
+    await expect(
+        staffPage.getByRole('heading', { name: 'Access forbidden.', level: 1 }),
+    ).toBeVisible();
+    await expect(staffPage.getByText('403', { exact: true })).toBeVisible();
 });

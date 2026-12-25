@@ -14,8 +14,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Focus the input, as a user does before typing */
 function focusInput(field: ComponentFixture<unknown>) {
-    (field.nativeElement.querySelector('input') as HTMLInputElement)
-        .dispatchEvent(new Event('focus'));
+    (
+        field.nativeElement.querySelector('input') as HTMLInputElement
+    ).dispatchEvent(new Event('focus'));
 }
 
 interface SystemLike {
@@ -132,6 +133,37 @@ describe('ItemSearchFieldComponent', () => {
         ]);
     });
 
+    it('waits for caller-provided options before showing an empty result', async () => {
+        const field = TestBed.createComponent(ItemSearchFieldComponent);
+        field.componentRef.setInput('loading', true);
+        field.componentRef.setInput('options', []);
+        field.detectChanges();
+        focusInput(field);
+        field.componentInstance.search_str.set('Lobby');
+        await sleep(450);
+        await field.whenStable();
+        expect(field.componentInstance.search_feedback()).toBe('');
+        field.componentRef.setInput('loading', false);
+        await field.whenStable();
+        expect(field.componentInstance.search_feedback()).toBe(
+            'COMMON.NO_SEARCH_RESULTS',
+        );
+    });
+
+    it('distinguishes a failed request from an empty result', async () => {
+        const field = TestBed.createComponent(ItemSearchFieldComponent);
+        field.componentRef.setInput('query_fn', async () => {
+            throw new Error('Offline');
+        });
+        field.detectChanges();
+        focusInput(field);
+        await field.whenStable();
+        expect(field.componentInstance.item_list()).toEqual([]);
+        expect(field.componentInstance.search_feedback()).toBe(
+            'COMMON.LIST_LOAD_ERROR',
+        );
+    });
+
     it('should abort the query in flight when a newer search starts', async () => {
         const signals: AbortSignal[] = [];
         const query_fn = vi.fn((_: string, signal: AbortSignal) => {
@@ -153,6 +185,6 @@ describe('ItemSearchFieldComponent', () => {
         );
         expect(signals.at(-2).aborted).toBe(true);
         expect(signals.at(-1).aborted).toBe(false);
-        expect(field.componentInstance.loading()).toBe(true);
+        expect(field.componentInstance.is_loading()).toBe(true);
     });
 });

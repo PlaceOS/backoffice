@@ -26,22 +26,17 @@ import { TriggerStateService } from './trigger-state.service';
     template: `
         <div class="h-full w-full overflow-auto p-4">
             <section class="mb-4 flex space-x-2">
-                <div
-                    class="border-base-200 grid w-1/3 flex-1 gap-2 rounded-sm border p-4"
-                    [style.gridTemplateColumns]="'5.5rem auto'"
-                >
-                    <item-timestamps
-                        [created_at]="item.created_at"
-                        [updated_at]="item.updated_at"
-                    />
-                </div>
+                <dl
+                    class="record-fields flex-1"
+                    item-timestamps
+                    [created_at]="item.created_at"
+                    [updated_at]="item.updated_at"
+                ></dl>
             </section>
             @if (item?.description) {
                 <hr class="text-base-300 my-4" />
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div
@@ -88,7 +83,7 @@ import { TriggerStateService } from './trigger-state.service';
             </header>
             <section>
                 <simple-table
-                    class="mb-4 block w-full min-w-lg text-sm"
+                    class="mb-4 block w-full overflow-auto text-sm"
                     [data]="comparisons()"
                     [columns]="[
                         {
@@ -100,7 +95,7 @@ import { TriggerStateService } from './trigger-state.service';
                             key: 'actions',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                             content: actions_template,
                         },
@@ -111,7 +106,7 @@ import { TriggerStateService } from './trigger-state.service';
                     "
                 />
                 <simple-table
-                    class="block w-full min-w-lg text-sm"
+                    class="block w-full overflow-auto text-sm"
                     [data]="time_dependents()"
                     [columns]="[
                         {
@@ -123,7 +118,7 @@ import { TriggerStateService } from './trigger-state.service';
                             key: 'actions',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                             content: actions_template,
                         },
@@ -144,13 +139,21 @@ import { TriggerStateService } from './trigger-state.service';
                     </div>
                 </ng-template>
                 <ng-template #comparison_template let-row="row">
-                    <div class="mono flex items-center gap-4 px-4 py-3 text-xs">
-                        <pre class="select-text">{{ row.left | json }}</pre>
+                    <div
+                        class="mono flex flex-wrap items-center gap-4 px-4 py-3 text-xs"
+                    >
+                        <pre
+                            class="wrap-anywhere whitespace-pre-wrap select-text"
+                            >{{ row.left | json }}</pre
+                        >
                         <!-- A span, as the global code style would cancel the tag -->
                         <span tag="success" class="font-mono select-text">
                             {{ row.operator }}
                         </span>
-                        <pre class="select-text">{{ row.right | json }}</pre>
+                        <pre
+                            class="wrap-anywhere whitespace-pre-wrap select-text"
+                            >{{ row.right | json }}</pre
+                        >
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
@@ -196,7 +199,8 @@ import { TriggerStateService } from './trigger-state.service';
             </header>
             <section>
                 <simple-table
-                    class="mb-4 block w-full min-w-lg text-sm"
+                    class="mb-4 block w-full overflow-auto text-sm"
+                    #function_table
                     [data]="functions()"
                     [columns]="[
                         {
@@ -208,17 +212,18 @@ import { TriggerStateService } from './trigger-state.service';
                             key: 'actions',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                             content: fn_actions_template,
                         },
                     ]"
                     [can_reorder]="true"
-                    (ondrop)="confirmReorder('function', $event)"
+                    (ondrop)="confirmReorder('function', $event, function_table)"
                     [empty_message]="'TRIGGERS.ACTION_FN_EMPTY' | translate"
                 />
                 <simple-table
-                    class="mb-4 block w-full min-w-lg text-sm"
+                    class="mb-4 block w-full overflow-auto text-sm"
+                    #mailer_table
                     [data]="mailers()"
                     [columns]="[
                         {
@@ -230,21 +235,24 @@ import { TriggerStateService } from './trigger-state.service';
                             key: 'actions',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                             content: fn_actions_template,
                         },
                     ]"
                     [can_reorder]="true"
-                    (ondrop)="confirmReorder('mailer', $event)"
+                    (ondrop)="confirmReorder('mailer', $event, mailer_table)"
                     [empty_message]="'TRIGGERS.ACTION_EMAIL_EMPTY' | translate"
                 />
                 <ng-template #function_call_template let-row="row">
-                    <div class="mono flex gap-2 px-4 py-3 text-xs">
+                    <div
+                        class="mono flex flex-wrap gap-2 px-4 py-3 text-xs wrap-anywhere"
+                    >
                         <div>
                             <code class="select-text">{{ row.mod }}</code>
                         </div>
-                        <pre class="select-text"
+                        <pre
+                            class="wrap-anywhere whitespace-pre-wrap select-text"
                             >{{ row.method }}({{ row.args | json }})</pre
                         >
                     </div>
@@ -359,16 +367,13 @@ export class TriggerAboutComponent {
         a: TriggerActionsFunction | TriggerActionsEmail,
     ) => this._service.removeAction(a);
 
-    /**
-     * Open confirmation modal for re-ordering action for active trigger
-     * @param type Type of action to reorder
-     * @param event Drop event details
-     */
-    public confirmReorder(
+    public async confirmReorder<T>(
         type: 'function' | 'mailer',
         [previous, current]: [number, number],
-    ): void {
+        table: SimpleTableComponent<T>,
+    ) {
         if (previous === current) return;
-        this._service.reorderAction(type, previous, current);
+        const saved = await this._service.reorderAction(type, previous, current);
+        if (!saved) table.cancelMove();
     }
 }

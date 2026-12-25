@@ -19,7 +19,6 @@ import {
     createDomain,
     createUser,
     selectDomain,
-    setToggle,
     waitForModal,
 } from './support/admin';
 
@@ -653,10 +652,9 @@ test.describe('Admin on the local backend', () => {
                 admin.dialog.locator('#tenant-platform'),
                 'Office365',
             );
-            await setToggle(
-                admin.dialog.getByRole('checkbox', { name: 'Delegated' }),
-                true,
-            );
+            await admin.dialog
+                .getByRole('checkbox', { name: 'Delegated' })
+                .check();
             await admin.saveButton.click();
             await expect(admin.dialog).toBeHidden();
 

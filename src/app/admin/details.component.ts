@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, resource, signal } from '@angular/core';
 import { root } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 
@@ -16,35 +16,23 @@ import { formatDateTime } from '../common/dates';
 import { describeError } from '../common/errors';
 import { i18n } from '../common/locale.service';
 import { tenancyAvailable } from '../common/organisation-access';
+import { SpinnerComponent } from '../ui/controls/spinner.component';
+import { IconComponent } from '../ui/icon.component';
 import { DateTimePipe } from '../ui/pipes/date-time.pipe';
+import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { TenancyStatusComponent } from './tenancy-status.component';
-
-export interface PlaceServiceDetails {
-    /** Name of the service */
-    service: string;
-    /** Commit hash of the service */
-    commit: string;
-    /** Current version number of the service */
-    version: string;
-    /** Build time of the active version of the service */
-    build_time: string;
-    /** Version of the backend service platform */
-    platform_version: string;
-}
 
 @Component({
     selector: 'app-engine-details',
     template: `
-        <div class="my-4 flex items-center justify-between space-x-2">
-            <h2 class="text-2xl">Backoffice & PlaceOS Details</h2>
+        <div class="my-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="page-heading">Backoffice & PlaceOS Details</h2>
         </div>
-        <div
-            class="bg-base-200 mb-4 flex items-center space-x-2 rounded-sm px-4 py-2"
-        >
-            <h3 class="text-lg font-medium">
+        <div class="mb-3 flex flex-wrap items-center gap-2">
+            <h3 class="section-heading">
                 {{ 'ADMIN.APPLICATION_DETAILS' | translate }}
-                <span class="mono ml-2 opacity-60">Backoffice</span>
+                <span class="mono text-muted ml-2">Backoffice</span>
             </h3>
             <div class="flex-1"></div>
             @if (backoffice_logs()) {
@@ -56,14 +44,11 @@ export interface PlaceServiceDetails {
                 </button>
             }
         </div>
-        <section
-            class="border-base-200 mb-4 inline-grid gap-2 rounded-sm border p-4"
-            [style.gridTemplateColumns]="'6.5rem auto'"
-        >
-            <div class="flex items-center text-sm font-medium" for="version">
+        <dl class="record-fields mb-4">
+            <dt>
                 {{ 'COMMON.VERSION' | translate }}
-            </div>
-            <div class="flex items-center space-x-2">
+            </dt>
+            <dd class="flex flex-wrap items-center gap-2">
                 <button
                     ripple
                     type="button"
@@ -89,11 +74,11 @@ export interface PlaceServiceDetails {
                         {{ backoffice_tag }}
                     </code>
                 </button>
-            </div>
-            <div class="flex items-center text-sm font-medium" for="hash">
+            </dd>
+            <dt>
                 {{ 'COMMON.GIT_COMMIT' | translate }}
-            </div>
-            <div>
+            </dt>
+            <dd>
                 <button
                     ripple
                     type="button"
@@ -104,11 +89,11 @@ export interface PlaceServiceDetails {
                 >
                     <code name="hash">{{ backoffice_hash }}</code>
                 </button>
-            </div>
-            <div class="flex items-center text-sm font-medium" for="build-time">
+            </dd>
+            <dt>
                 {{ 'ADMIN.BUILD' | translate }}
-            </div>
-            <div>
+            </dt>
+            <dd>
                 <button
                     ripple
                     type="button"
@@ -121,25 +106,21 @@ export interface PlaceServiceDetails {
                 >
                     {{ backoffice_build }}
                 </button>
-            </div>
-        </section>
+            </dd>
+        </dl>
         @if (tenancy_available()) {
-            <div
-                class="bg-base-200 mb-4 flex items-center space-x-2 rounded-sm px-4 py-2"
-            >
-                <h3 class="text-lg font-medium">
+            <div class="mb-3 flex flex-wrap items-center gap-2">
+                <h3 class="section-heading">
                     {{ 'TENANCY.TITLE' | translate }}
                 </h3>
             </div>
             <app-tenancy-status class="mb-4 block" />
         }
-        <div
-            class="bg-base-200 flex items-center space-x-4 rounded-sm px-4 py-2"
-        >
-            <div class="text-lg font-medium">
+        <div class="flex flex-wrap items-center gap-3">
+            <h3 #backend_heading tabindex="-1" class="section-heading">
                 {{ 'ADMIN.BACKEND_SERVICES' | translate }}
-                <span class="mono ml-2 opacity-60">API</span>
-            </div>
+                <span class="mono text-muted ml-2">API</span>
+            </h3>
             @if (backend_version()) {
                 <code class="bg-base-300">
                     {{ backend_version() }}
@@ -155,58 +136,81 @@ export interface PlaceServiceDetails {
                 </button>
             }
         </div>
-        <section class="-mx-2 flex flex-wrap py-2">
-            @if (api_details().length > 0) {
-                @for (api of api_details(); track $index) {
-                    <div
-                        class="border-base-200 bg-base-100 m-2 min-w-[40%] flex-1 overflow-hidden rounded-sm border"
+        <section class="py-3">
+            @if (api_details.isLoading()) {
+                <app-spinner class="mx-auto block" diameter="32" />
+            } @else if (api_details.error(); as error) {
+                <div role="alert" class="inline-alert error">
+                    <div class="alert-icon"><icon>warning</icon></div>
+                    <p class="alert-message">
+                        {{
+                            'ADMIN.BACKEND_SERVICES_ERROR'
+                                | translate: { error: describeError(error) }
+                        }}
+                    </p>
+                    <button
+                        type="button"
+                        (click)="backend_heading.focus(); api_details.reload()"
                     >
-                        <h3
-                            class="mono border-base-200 w-full border-b px-4 py-2"
-                        >
-                            {{ api.service }}
-                        </h3>
-                        <div
-                            class="inline-grid gap-2 p-4"
-                            [style.gridTemplateColumns]="'7.5rem auto'"
-                        >
-                            <div class="flex items-center text-sm font-medium">
-                                {{ 'COMMON.GIT_COMMIT' | translate }}
-                            </div>
-                            <div>
-                                <code>{{ api.commit | slice: 0 : 8 }}</code>
-                            </div>
-                            <div class="flex items-center text-sm font-medium">
-                                {{ 'COMMON.VERSION' | translate }}
-                            </div>
-                            <div>
-                                <code>{{ api.version }}</code>
-                            </div>
-                            <div class="flex items-center text-sm font-medium">
-                                {{ 'ADMIN.PLATFORM' | translate }}
-                            </div>
-                            <div>
-                                <code>{{ api.platform_version }}</code>
-                            </div>
-                            <div class="flex items-center text-sm font-medium">
-                                {{ 'ADMIN.BUILT_AT' | translate }}
-                            </div>
-                            <div class="text-sm">
-                                {{ api.build_time | dateTime }}
-                            </div>
-                        </div>
-                    </div>
-                }
-            } @else {
-                <div
-                    class="flex w-full flex-col items-center justify-center p-24"
-                >
-                    <div
-                        class="border-base-300 bg-base-200 rounded-lg border p-4 opacity-30"
-                    >
-                        {{ 'ADMIN.BACKEND_SERVICES_EMPTY' | translate }}
-                    </div>
+                        {{ 'COMMON.RETRY' | translate }}
+                    </button>
                 </div>
+            } @else if (api_details.value()?.length) {
+                <simple-table
+                    class="block overflow-auto text-sm"
+                    role="region"
+                    [attr.aria-label]="'ADMIN.BACKEND_SERVICES' | translate"
+                    tabindex="0"
+                    [data]="api_details.value()"
+                    [columns]="[
+                        {
+                            key: 'service',
+                            name: 'DRIVERS.SERVICE' | translate,
+                            size: 'minmax(10rem, 1.3fr)',
+                        },
+                        {
+                            key: 'version',
+                            name: 'COMMON.VERSION' | translate,
+                            size: 'minmax(7rem, 1fr)',
+                            content: version,
+                        },
+                        {
+                            key: 'platform_version',
+                            name: 'ADMIN.PLATFORM' | translate,
+                            size: 'minmax(7rem, 1fr)',
+                            content: version,
+                        },
+                        {
+                            key: 'commit',
+                            name: 'COMMON.GIT_COMMIT' | translate,
+                            size: 'minmax(8rem, 1fr)',
+                            content: commit,
+                        },
+                        {
+                            key: 'build_time',
+                            name: 'ADMIN.BUILT_AT' | translate,
+                            size: 'minmax(13rem, 1.4fr)',
+                            content: built_at,
+                        },
+                    ]"
+                />
+                <ng-template #version let-value="data">
+                    <span class="mono px-4 py-3 text-xs wrap-anywhere">{{
+                        value
+                    }}</span>
+                </ng-template>
+                <ng-template #commit let-value="data">
+                    <code class="mx-4">{{ value | slice: 0 : 8 }}</code>
+                </ng-template>
+                <ng-template #built_at let-value="data">
+                    <span class="px-4 py-3">{{ value | dateTime }}</span>
+                </ng-template>
+            } @else {
+                <p
+                    class="text-muted border-divider rounded-lg border p-4 text-center"
+                >
+                    {{ 'ADMIN.BACKEND_SERVICES_EMPTY' | translate }}
+                </p>
             }
         </section>
     `,
@@ -223,14 +227,26 @@ export interface PlaceServiceDetails {
             }
         `,
     ],
-    imports: [DateTimePipe, TranslatePipe, SlicePipe, TenancyStatusComponent],
+    imports: [
+        IconComponent,
+        SimpleTableComponent,
+        SpinnerComponent,
+        DateTimePipe,
+        TranslatePipe,
+        SlicePipe,
+        TenancyStatusComponent,
+    ],
 })
 export class PlaceDetailsComponent implements OnInit {
     public readonly tenancy_available = tenancyAvailable;
     private _dialog = inject(Dialog);
 
     /** Current details about the API */
-    public readonly api_details = signal<readonly PlaceServiceDetails[]>([]);
+    public readonly api_details = resource({
+        loader: ({ abortSignal }) =>
+            root.clusterVersion({}, { signal: abortSignal }).then(orThrow),
+    });
+    public readonly describeError = describeError;
     public readonly changelog_data = signal('');
     public readonly backend_version = signal('');
     public readonly backoffice_logs = signal('');
@@ -252,7 +268,6 @@ export class PlaceDetailsComponent implements OnInit {
     }
 
     public ngOnInit(): void {
-        this.loadApiDetails();
         this.loadPlatformDetails();
     }
 
@@ -267,21 +282,6 @@ export class PlaceDetailsComponent implements OnInit {
 
     public copy(name: string, content: string) {
         void copyText(content, i18n('ADMIN.COPIED', { name }));
-    }
-
-    public async loadApiDetails() {
-        const details = await root
-            .clusterVersion()
-            .then(orThrow)
-            .catch((err) => {
-                notifyError(
-                    i18n('ADMIN.BACKEND_SERVICES_ERROR', {
-                        error: describeError(err),
-                    }),
-                );
-                return [];
-            });
-        this.api_details.set(details);
     }
 
     public async loadPlatformDetails() {
@@ -299,9 +299,7 @@ export class PlaceDetailsComponent implements OnInit {
             });
         if (!platform) return;
         const { changelog, version } = platform;
-        this.changelog_data.set(
-            (changelog ?? '').replace('# Changelog\n\n', ''),
-        );
+        this.changelog_data.set(changelog ?? '');
         this.backend_version.set(version);
     }
 

@@ -39,7 +39,7 @@ export interface ItemTab {
     selector: 'item-tablist',
     template: `
         <div
-            class="border-base-300 flex h-12 w-full border-b"
+            class="border-divider flex w-full border-b px-1 sm:px-3"
             [class.shadow]="scrolled()"
         >
             <!-- Arrows only scroll the tabs; keyboard focus scrolls them too -->
@@ -55,7 +55,12 @@ export interface ItemTab {
                     <icon>chevron_left</icon>
                 </button>
             }
-            <nav #nav (scroll)="updateScroll()" (focusin)="showFocused($event)">
+            <nav
+                #nav
+                aria-labelledby="item-heading"
+                (scroll)="updateScroll()"
+                (focusin)="showFocused($event)"
+            >
                 @for (link of tabs(); track link.id) {
                     <a
                         [routerLink]="
@@ -66,13 +71,14 @@ export interface ItemTab {
                         #rla="routerLinkActive"
                         [attr.aria-current]="rla.isActive ? 'page' : null"
                     >
-                        <!-- Moves to the new tab in the page transition -->
-                        <span indicator></span>
-                        <icon class="text-xl" [icon]="link.icon" />&nbsp;
-                        <div class="name">{{ link.name }}&nbsp;</div>
+                        @if (rla.isActive) {
+                            <span indicator></span>
+                        }
+                        <icon compact class="text-(length:--icon-size)" [icon]="link.icon" />
+                        <span>{{ link.name }}</span>
                         @if (link.count || link.count === 0) {
                             <div
-                                class="mono bg-base-200 flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[0.625rem]"
+                                class="bg-inset text-muted flex h-5 min-w-5 items-center justify-center rounded-md px-1.5 text-xs"
                             >
                                 @if (link.loading || isRouteLoading(link.id)) {
                                     <span
@@ -110,6 +116,7 @@ export interface ItemTab {
                 display: flex;
                 flex: 1;
                 min-width: 0;
+                gap: var(--space);
                 overflow-x: auto;
                 overflow-y: hidden;
                 scrollbar-width: none;
@@ -129,34 +136,37 @@ export interface ItemTab {
             a {
                 position: relative;
                 display: flex;
-                flex: 1 0 auto;
+                flex: none;
                 align-items: center;
-                justify-content: center;
-                padding: 0 1.5rem;
-                font-size: 0.875rem;
-                font-weight: 500;
-                letter-spacing: 0.09em;
+                gap: 6px;
+                min-height: calc(var(--control-height) + 4px);
+                padding-inline: clamp(8px, 1vw, 16px);
+                font: var(--font-label);
+                font-size: var(--control-text);
                 white-space: nowrap;
-                color: var(--base-content);
+                border-radius: 5px 5px 0 0;
+                color: var(--muted);
+                transition: color var(--hover);
             }
-
+            a:focus-visible {
+                outline-offset: -3px;
+            }
             a:hover {
-                background-color: color-mix(
-                    in srgb,
-                    currentColor 6%,
-                    transparent
-                );
+                background: var(--inset);
             }
-
             a.active {
-                color: var(--secondary);
+                color: var(--accent);
             }
-
-            a.active [indicator] {
+            @media (forced-colors: active) {
+                a[aria-current] {
+                    text-decoration: underline;
+                }
+            }
+            [indicator] {
                 position: absolute;
                 inset: auto 0 0;
-                height: 2px;
-                background-color: var(--secondary);
+                height: 3px;
+                background: var(--primary);
                 view-transition-name: tab-indicator;
             }
         `,
@@ -199,9 +209,17 @@ export class ItemTablistComponent extends AsyncHandler implements OnInit {
             );
         });
         afterNextRender(() => {
-            const observer = new ResizeObserver(() => this.updateScroll());
-            observer.observe(this._nav().nativeElement);
-            this._observer = observer;
+            const nav = this._nav().nativeElement;
+            this._observer = new ResizeObserver(() => {
+                // Both the window and the scroll arrows can narrow the bar.
+                // Only reveal on resize so manual scrolling stays in place.
+                this._reveal(
+                    nav.querySelector<HTMLElement>('a:focus') ??
+                        nav.querySelector<HTMLElement>('a.active'),
+                );
+                this.updateScroll();
+            });
+            this._observer.observe(nav);
         });
     }
 
@@ -210,7 +228,10 @@ export class ItemTablistComponent extends AsyncHandler implements OnInit {
         const nav = this._nav().nativeElement;
         nav.scrollBy({
             left: direction * nav.clientWidth * 0.8,
-            behavior: 'smooth',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+                .matches
+                ? 'instant'
+                : 'smooth',
         });
     }
 
@@ -222,20 +243,7 @@ export class ItemTablistComponent extends AsyncHandler implements OnInit {
     public updateScroll() {
         const nav = this._nav().nativeElement;
         const max = nav.scrollWidth - nav.clientWidth;
-        const overflowing = max > 1;
-        if (overflowing && !this.overflowing()) {
-            // The arrows narrow the bar once they render, which can cut off
-            // the focused or active tab, so bring it back into view
-            afterNextRender(
-                () =>
-                    this._reveal(
-                        nav.querySelector<HTMLElement>('a:focus') ||
-                            nav.querySelector<HTMLElement>('a.active'),
-                    ),
-                { injector: this._injector },
-            );
-        }
-        this.overflowing.set(overflowing);
+        this.overflowing.set(max > 1);
         this.at_start.set(nav.scrollLeft <= 1);
         this.at_end.set(nav.scrollLeft >= max - 1);
     }

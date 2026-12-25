@@ -12,6 +12,7 @@ import {
     isClusterOnlySectionHidden,
 } from '../common/organisation-access';
 import { SettingsService } from '../common/settings.service';
+import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { DebugOutputComponent } from '../ui/debug-output.component';
 import { IconComponent } from '../ui/icon.component';
 import { ItemTab } from '../ui/item-tablist.component';
@@ -22,18 +23,23 @@ import { TranslatePipe } from '../ui/translate.pipe';
     selector: 'app-engine',
     template: `
         <div
-            class="divide-base-200 bg-base-100 absolute inset-0 flex items-center divide-y sm:divide-x sm:divide-y-0"
+            class="divide-divider bg-surface absolute inset-0 flex items-center divide-y sm:divide-x sm:divide-y-0"
         >
-            <sidebar-menu [(open)]="open_menu" class="sm:h-full" />
-            <div class="flex h-full w-px flex-1 flex-col overflow-hidden">
-                @if (!desktop()) {
+            <sidebar-menu #menu class="sm:h-full" />
+            <div
+                class="flex h-full w-px flex-1 flex-col overflow-hidden"
+                [inert]="menu.open()"
+            >
+                @if (!show_section_nav()) {
                     <div
-                        class="border-base-200 flex items-center gap-2 border-b p-2 sm:hidden"
+                        class="border-divider flex items-center gap-2 border-b p-2"
                     >
                         <button
                             icon
                             ripple
-                            (click)="open_menu = true"
+                            class="sm:hidden"
+                            #menu_button
+                            (click)="menu.show(menu_button)"
                             [attr.aria-label]="'COMMON.MENU' | translate"
                         >
                             <icon>menu</icon>
@@ -63,9 +69,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                         [attr.aria-current]="
                                             currentSection(item) ? 'page' : null
                                         "
-                                        [class.bg-base-200]="
-                                            currentSection(item)
-                                        "
+                                        [class.bg-tint]="currentSection(item)"
                                     >
                                         <icon
                                             class="mr-2 text-2xl"
@@ -81,25 +85,23 @@ import { TranslatePipe } from '../ui/translate.pipe';
                 <div class="z-0 flex h-1/2 flex-1">
                     <nav
                         admin-nav
-                        class="border-base-200 relative z-10 hidden h-full w-56 space-y-2 overflow-auto border-r px-2 py-4 sm:block"
+                        class="border-divider relative z-10 hidden h-full w-56 shrink-0 space-y-1 overflow-auto border-r px-2 py-4 lg:block"
                         [attr.aria-label]="'COMMON.MANAGE' | translate"
                     >
                         @for (item of tab_list(); track item.id) {
                             <a
                                 btn
                                 ripple
-                                class="clear hover:bg-base-200 w-auto min-w-full text-left"
+                                class="clear hover:bg-inset w-full text-left focus-visible:-outline-offset-2"
                                 [routerLink]="'/admin/' + item.id"
                                 [queryParams]="item.query || {}"
-                                routerLinkActive="bg-secondary! text-secondary-content"
+                                routerLinkActive="bg-tint! text-accent"
                                 ariaCurrentWhenActive="page"
                                 [attr.aria-label]="item.name"
                             >
                                 <div class="flex w-full items-center space-x-2">
-                                    <icon class="text-2xl" [icon]="item.icon" />
-                                    <span class="hidden sm:block">{{
-                                        item.name
-                                    }}</span>
+                                    <icon class="text-xl" [icon]="item.icon" />
+                                    <span>{{ item.name }}</span>
                                 </div>
                             </a>
                         }
@@ -108,8 +110,11 @@ import { TranslatePipe } from '../ui/translate.pipe';
                         id="main-content"
                         tabindex="-1"
                         page-transition
-                        class="relative z-0 h-full w-1/2 flex-1 overflow-auto outline-none"
+                        class="section-scroll relative z-0 h-full w-1/2 flex-1 overflow-auto outline-none"
                     >
+                        <div class="section-progress">
+                            <app-progress-bar floating mode="indeterminate" />
+                        </div>
                         <router-outlet />
                     </main>
                 </div>
@@ -118,12 +123,27 @@ import { TranslatePipe } from '../ui/translate.pipe';
                 }
             </div>
             @if (debug_position() === 'side') {
-                <app-debug-output side class="h-full max-w-120" />
+                <app-debug-output
+                    side
+                    [inert]="menu.open()"
+                    class="h-full max-w-120"
+                />
             }
         </div>
     `,
     styles: [
         `
+            a[aria-current] {
+                font-weight: 550;
+            }
+            a:not([aria-current]) icon {
+                color: var(--muted);
+            }
+            @media (forced-colors: active) {
+                a[aria-current] {
+                    text-decoration: underline;
+                }
+            }
             :host {
                 display: flex;
                 flex-direction: column;
@@ -136,6 +156,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
         CdkMenu,
         CdkMenuItem,
         CdkMenuTrigger,
+        ProgressBarComponent,
         TranslatePipe,
         DebugOutputComponent,
         IconComponent,
@@ -165,8 +186,7 @@ export class PlaceComponent implements OnInit {
     private _service = inject(ActiveItemService);
     private _debug = inject(PlaceDebugService);
 
-    public readonly desktop = mediaQuery('(min-width: 40rem)');
-    public open_menu = false;
+    public readonly show_section_nav = mediaQuery('(min-width: 64rem)');
     public readonly debug_position = this._debug.position;
 
     public readonly tab_list = computed(() =>

@@ -145,7 +145,7 @@ test.describe('Cascade delete', () => {
         await expect(zonesPage.acceptButton).toHaveCount(0);
         await expect(
             page.locator('confirm-modal button[name="close"]'),
-        ).toBeVisible();
+        ).toBeFocused();
     });
 
     test('shows no receipt for a delete without the option', async ({

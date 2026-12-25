@@ -22,10 +22,8 @@ import { DomainStateService } from './domain-state.service';
     template: `
         <div class="h-full w-full overflow-auto p-4">
             @if (item?.description) {
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div
@@ -37,17 +35,15 @@ import { DomainStateService } from './domain-state.service';
             }
             @if (item?.email_domains?.length) {
                 <div
-                    class="border-base-200 relative my-2 flex w-1/2 min-w-[20rem] flex-col rounded-sm border p-4"
+                    class="border-divider my-2 flex min-w-0 flex-col rounded-lg border p-4"
                 >
-                    <div
-                        class="bg-base-100 absolute top-0 left-4 -translate-y-1/2 rounded-sm p-2 text-sm font-medium"
-                    >
+                    <div class="section-heading mb-2">
                         {{ 'DOMAINS.EMAIL_DOMAINS' | translate }}
                     </div>
                     @for (domain of item?.email_domains; track domain) {
                         <button
                             ripple
-                            class="mono hover:bg-base-200 rounded-sm p-2 text-left text-sm select-text"
+                            class="mono hover:bg-inset rounded-md p-2 text-left wrap-anywhere select-text"
                             (click)="copyEmailDomain(domain)"
                         >
                             {{ domain }}
@@ -56,9 +52,9 @@ import { DomainStateService } from './domain-state.service';
                 </div>
             }
             <header
-                class="bg-base-200 mb-2 flex h-14 w-full items-center justify-between rounded-sm px-2"
+                class="mb-3 flex min-h-10 flex-wrap items-center justify-between gap-2"
             >
-                <h3 class="px-2 text-lg font-medium">
+                <h3 class="section-heading">
                     {{ 'COMMON.SETTINGS' | translate }}
                 </h3>
                 <button

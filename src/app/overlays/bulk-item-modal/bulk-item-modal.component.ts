@@ -90,14 +90,12 @@ export interface BulkItemModalData<T = HashMap<unknown>> {
         '[class.fullscreen]': "flow_step() !== 'upload'",
     },
     template: `
-        <div
-            class="bg-base-200 m-4 mb-2 flex items-center justify-between rounded-sm px-4 py-3"
-        >
+        <div class="flex items-center justify-between gap-3 p-4">
             <div>
-                <h3 appDialogTitle class="text-xl font-medium">
+                <h3 appDialogTitle>
                     {{ 'COMMON.BULK_ADD' | translate: { type: type } }}
                 </h3>
-                <p class="text-base-content/60 text-sm">
+                <p class="text-muted text-sm">
                     Upload a TSV or CSV, match columns, review rows, then create
                     the items.
                 </p>
@@ -113,14 +111,19 @@ export interface BulkItemModalData<T = HashMap<unknown>> {
                 </button>
             }
         </div>
-        <nav
-            class="mx-4 mb-4 grid grid-cols-4 overflow-hidden rounded-sm text-xs"
+        <ol
+            role="list"
+            class="border-divider mx-4 mb-4 grid grid-cols-4 overflow-hidden rounded-md border text-sm"
         >
             @for (step of flow_steps; track step.id; let i = $index) {
-                <div
-                    class="border-base-300 bg-base-100 flex items-center justify-center gap-2 border px-3 py-2 tracking-wide uppercase"
-                    [class.bg-info]="i <= currentStepIndex()"
-                    [class.text-info-content]="i <= currentStepIndex()"
+                <li
+                    class="flex flex-col items-center justify-center gap-1 px-1 py-2 text-center wrap-anywhere sm:flex-row sm:gap-2"
+                    [attr.aria-current]="
+                        flow_step() === step.id ? 'step' : null
+                    "
+                    [class.bg-tint]="flow_step() === step.id"
+                    [class.text-accent]="i <= currentStepIndex()"
+                    [class.text-muted]="i > currentStepIndex()"
                     [class.font-medium]="flow_step() === step.id"
                 >
                     <span
@@ -129,9 +132,9 @@ export interface BulkItemModalData<T = HashMap<unknown>> {
                         {{ i + 1 }}
                     </span>
                     <span>{{ step.label }}</span>
-                </div>
+                </li>
             }
-        </nav>
+        </ol>
         <main
             class="min-h-0 overflow-auto px-4"
             [class.flex-1]="flow_step() !== 'upload'"

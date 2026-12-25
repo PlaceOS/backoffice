@@ -14,7 +14,6 @@ import { notifyError } from '../../common/notifications';
 import { newItem, toBody } from '../../common/placeos';
 import { DialogEvent } from '../../common/types';
 import { confirmAndRun } from '../../overlays/confirm-modal.component';
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { IconComponent } from '../../ui/icon.component';
 import { SimpleTableComponent } from '../../ui/simple-table.component';
@@ -25,10 +24,11 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
 
 @Component({
     selector: 'admin-signage-plugins',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <h2 class="text-2xl">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
+                <h2 class="page-heading">
                     {{ 'ADMIN.SIGNAGE_PLUGINS_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">
@@ -63,11 +63,6 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                 </div>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="plugins()"
@@ -119,7 +114,7 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '8.5rem',
+                            action_count: 3,
                             content: actions_template,
                             sortable: false,
                         },
@@ -211,7 +206,6 @@ import { SignagePluginTestModalComponent } from './signage-plugin-test-modal.com
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

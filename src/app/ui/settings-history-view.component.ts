@@ -126,11 +126,11 @@ import { TranslatePipe } from './translate.pipe';
                 </div>
             } @else {
                 @if (history()?.length) {
-                    <div class="w-full p-16 text-center opacity-30">
+                    <div class="w-full p-16 text-center text-muted">
                         {{ 'COMMON.SETTINGS_COMPARE_SELECT_MSG' | translate }}
                     </div>
                 } @else {
-                    <div class="w-full p-16 text-center opacity-30">
+                    <div class="w-full p-16 text-center text-muted">
                         {{ 'COMMON.SELECTED_FIRST_VERSION' | translate }}
                     </div>
                 }

@@ -1,12 +1,15 @@
 import {
     Component,
+    ElementRef,
     EventEmitter,
     OnInit,
     Output,
+    afterRenderEffect,
     computed,
     effect,
     inject,
     signal,
+    viewChild,
 } from '@angular/core';
 
 import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
@@ -17,7 +20,10 @@ import { i18n } from '../common/locale.service';
 import { notifyError, notifySuccess } from '../common/notifications';
 import { waitForEvent } from '../common/signals';
 import { ApplicationIcon, DialogEvent } from '../common/types';
-import { DialogCloseDirective } from '../ui/controls/dialog';
+import {
+    DialogCloseDirective,
+    fitDialogToViewport,
+} from '../ui/controls/dialog';
 import { SpinnerComponent } from '../ui/controls/spinner.component';
 import { DialogTitleDirective } from '../ui/dialog-title.directive';
 import { IconComponent } from '../ui/icon.component';
@@ -90,11 +96,11 @@ export interface ConfirmModalData {
     extra?: [string, string];
     /** Opt-in toggles offered alongside the confirmation */
     options?: ConfirmModalOption[];
-    /** Text displaed on the confirmation button */
+    /** Text on the confirmation button */
     confirm_text?: string;
     /** Whether confirming deletes or loses data. Styles the button as an error */
     destructive?: boolean;
-    /** Text displaed on the confirmation button */
+    /** Text on the cancel button */
     cancel_text?: string;
     /** Icon to display on the modal */
     icon: ApplicationIcon;
@@ -126,6 +132,10 @@ export function receiptToTsv(result: ConfirmModalResult): string {
 
 export const CONFIRM_METADATA = {
     height: 'auto',
+    width: 'min(440px, 92%)',
+    ariaDescribedBy: 'confirmation-description',
+    // WebKit can skip buttons when it looks for the first tabbable control.
+    autoFocus: '[confirm-option] input, button[appDialogClose]',
 };
 
 export interface ConfirmResponse {
@@ -203,36 +213,91 @@ export async function confirmAndRun(
 
 @Component({
     selector: 'confirm-modal',
+    styles: `
+        :host {
+            --pad: clamp(16px, 5vw, 22px);
+            display: block;
+            container-type: inline-size;
+            overflow-wrap: anywhere;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: var(--pad) var(--pad) 0;
+        }
+        header icon {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            font-size: 23px;
+            background: var(--tint);
+            color: var(--accent);
+        }
+        header icon.alert {
+            background: var(--error-surface);
+            color: var(--error);
+        }
+        main {
+            padding: 12px var(--pad) 20px;
+        }
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px var(--pad);
+            border-top: 1px solid var(--divider);
+        }
+        @container (max-width: 368px) {
+            footer button {
+                flex: 1 1 100%;
+            }
+        }
+    `,
     template: `
-        <header
-            class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] min-w-[20rem] items-center rounded-sm border-none p-2"
-        >
-            <h2 appDialogTitle class="px-2 text-xl font-medium">
-                {{ result() ? result().title : (title | translate) }}
+        @let receipt = result();
+        @let alert = receipt ? !!receipt.failed?.length : destructive;
+        <header>
+            @if (alert) {
+                <icon class="alert">warning</icon>
+            } @else if (receipt) {
+                <icon>done</icon>
+            } @else if (icon.content || icon.src) {
+                <icon [icon]="icon" />
+            } @else {
+                <icon>info</icon>
+            }
+            <h2 appDialogTitle>
+                {{ receipt ? receipt.title : (title | translate) }}
             </h2>
         </header>
-        @if (result(); as receipt) {
-            <main
-                result
-                class="flex w-md max-w-[85vw] flex-col space-y-3 p-4 sm:h-auto"
-            >
+        @if (receipt) {
+            <main result class="space-y-3">
                 @if (receipt.items.length) {
                     <ul
                         result-items
-                        class="divide-base-200 border-base-200 max-h-80 divide-y overflow-auto rounded-sm border"
+                        role="list"
+                        class="border-divider divide-divider max-h-[36dvh] divide-y overflow-auto border-y"
                     >
                         @for (item of receipt.items; track item.id) {
-                            <li class="flex items-center space-x-2 px-3 py-2">
+                            <li
+                                class="flex flex-wrap items-center gap-x-2 gap-y-1 py-2"
+                            >
                                 <span
-                                    class="bg-base-200 shrink-0 rounded-xl px-2 py-1 text-xs uppercase"
+                                    class="bg-inset text-muted rounded px-2 py-1 text-xs"
                                 >
                                     {{ item.type }}
                                 </span>
-                                <span class="flex-1 truncate text-sm">
+                                <span class="flex-auto basis-28">
                                     {{ item.name }}
                                 </span>
                                 <button
-                                    class="mono shrink-0 text-xs opacity-70 hover:opacity-100"
+                                    class="mono text-accent max-w-full text-left text-xs hover:underline focus-visible:-outline-offset-2"
                                     [attr.data-id]="item.id"
                                     (click)="copyId(item.id)"
                                 >
@@ -245,7 +310,7 @@ export async function confirmAndRun(
                 @if (receipt.failed?.length) {
                     <div
                         result-failed
-                        class="border-error/40 bg-error/10 space-y-1 rounded-sm border p-2"
+                        class="bg-error-light text-error space-y-1 rounded-md p-3"
                     >
                         <p class="text-xs font-medium">
                             {{ 'CASCADE.RECEIPT_FAILED' | translate }}
@@ -253,7 +318,7 @@ export async function confirmAndRun(
                         @for (item of receipt.failed; track item.id) {
                             <p class="text-xs">
                                 {{ item.type }} — {{ item.name }}
-                                <span class="mono opacity-70">
+                                <span class="mono text-muted">
                                     {{ item.id }}
                                 </span>
                             </p>
@@ -263,7 +328,7 @@ export async function confirmAndRun(
                 @if (receipt.skipped?.length) {
                     <div
                         result-skipped
-                        class="border-base-300 bg-base-200 space-y-1 rounded-sm border p-2"
+                        class="bg-inset space-y-1 rounded-md p-3"
                     >
                         <p class="text-xs font-medium">
                             {{ 'CASCADE.RECEIPT_SKIPPED' | translate }}
@@ -271,45 +336,44 @@ export async function confirmAndRun(
                         @for (item of receipt.skipped; track item.id) {
                             <p class="text-xs">
                                 {{ item.type }} — {{ item.name }}
-                                <span class="mono opacity-70">
+                                <span class="mono text-muted">
                                     {{ item.id }}
                                 </span>
                             </p>
                         }
                     </div>
                 }
-                @if (receipt.note) {
-                    <p class="text-xs opacity-70">{{ receipt.note }}</p>
-                }
-                <button btn ripple class="w-full" (click)="copyAll()">
+                <p id="confirmation-description" class="text-muted text-sm">
+                    {{ receipt.note }}
+                </p>
+            </main>
+            <footer>
+                <button btn class="inverse" (click)="copyAll()">
                     {{ 'CASCADE.RECEIPT_COPY' | translate }}
                 </button>
-            </main>
-            <footer
-                class="bg-base-200 sticky bottom-0 m-2 flex items-center justify-center rounded-sm border-none p-2"
-            >
-                <button btn ripple name="close" class="flex-1" appDialogClose>
+                <button #state_focus btn name="close" appDialogClose>
                     {{ 'COMMON.CLOSE' | translate }}
                 </button>
             </footer>
         } @else if (!loading()) {
-            <main
-                class="flex w-md max-w-[85vw] flex-col items-center space-y-4 p-4 sm:h-auto"
-            >
-                <icon [icon]="icon" class="text-5xl" />
-                <p content class="text-center" [innerHTML]="content"></p>
-                <p
-                    extra
-                    [class]="'text-' + extra[0] + ' text-center text-sm'"
-                    [innerHTML]="extra[1]"
-                ></p>
+            <main class="space-y-4">
+                <div id="confirmation-description" class="space-y-2">
+                    <div content class="space-y-2" [innerHTML]="content"></div>
+                    @if (extra[1]) {
+                        <div
+                            extra
+                            [class]="'text-' + extra[0]"
+                            [innerHTML]="extra[1]"
+                        ></div>
+                    }
+                </div>
                 @for (option of options; track option.id) {
                     <div
                         confirm-option
-                        class="border-base-200 bg-base-200/40 w-full space-y-2 rounded-sm border p-3"
+                        class="border-divider bg-canvas space-y-2 rounded-lg border p-3"
                         [attr.data-option]="option.id"
                     >
-                        <label class="flex items-center gap-2">
+                        <label class="flex items-start gap-2 font-medium">
                             <input
                                 #option_box
                                 type="checkbox"
@@ -322,16 +386,19 @@ export async function confirmAndRun(
                             {{ option.label }}
                         </label>
                         @if (option.description) {
-                            <p class="pl-[1.625rem] text-xs opacity-70">
+                            <p class="text-muted text-sm">
                                 {{ option.description }}
                             </p>
                         }
                         @if (isSelected(option.id)) {
-                            <div class="pl-8 text-sm">
+                            <div
+                                class="border-divider space-y-1 border-t pt-2 text-sm"
+                                aria-live="polite"
+                            >
                                 @if (isLoadingDetails(option.id)) {
                                     <div
                                         details-loading
-                                        class="flex items-center space-x-2 opacity-60"
+                                        class="text-muted flex items-center space-x-2"
                                     >
                                         <app-spinner diameter="16" />
                                         <span>
@@ -346,7 +413,7 @@ export async function confirmAndRun(
                                     </p>
                                 } @else if (detailsFor(option.id); as detail) {
                                     @for (line of detail.scope; track line) {
-                                        <p class="text-xs opacity-70">
+                                        <p class="text-muted text-xs">
                                             {{ line }}
                                         </p>
                                     }
@@ -365,19 +432,15 @@ export async function confirmAndRun(
                                     } @else {
                                         <p
                                             details-empty
-                                            class="text-xs opacity-60"
+                                            class="text-muted text-xs"
                                         >
                                             {{ 'CASCADE.NOTHING' | translate }}
                                         </p>
                                     }
                                     @for (line of detail.warnings; track line) {
-                                        <!-- The warn colour is a yellow that
-                                             only reads on a dark background,
-                                             so it tints the block rather than
-                                             the text. -->
                                         <p
                                             details-warning
-                                            class="border-warning bg-warning/10 mt-2 rounded-sm border-l-2 py-1 pr-1 pl-2 text-xs"
+                                            class="bg-warning-light text-warning mt-2 rounded-md p-2 text-sm"
                                         >
                                             {{ line }}
                                         </p>
@@ -388,33 +451,13 @@ export async function confirmAndRun(
                     </div>
                 }
             </main>
-        } @else {
-            <main loading>
-                <div
-                    class="flex h-48 w-full flex-col items-center justify-center space-y-4 p-12"
-                >
-                    <app-spinner diameter="32" />
-                    <p>{{ loading() }}</p>
-                </div>
-            </main>
-        }
-        @if (!loading() && !result()) {
-            <footer
-                class="bg-base-200 sticky bottom-0 m-2 flex items-center justify-center space-x-2 rounded-sm border-none p-2"
-            >
-                <button
-                    btn
-                    ripple
-                    class="inverse bg-base-100 flex-1"
-                    appDialogClose
-                >
+            <footer>
+                <button btn class="inverse" appDialogClose>
                     {{ cancel_text | translate }}
                 </button>
                 <button
                     btn
-                    ripple
                     name="accept"
-                    class="flex-1"
                     [class.error]="destructive"
                     [disabled]="resolving() || blocked()"
                     (click)="onConfirm()"
@@ -422,9 +465,19 @@ export async function confirmAndRun(
                     {{ confirm_text | translate }}
                 </button>
             </footer>
+        } @else {
+            <main
+                #state_focus
+                loading
+                role="status"
+                tabindex="0"
+                class="flex items-center gap-3 focus-visible:-outline-offset-4"
+            >
+                <app-spinner class="shrink-0" diameter="20" />
+                <p id="confirmation-description">{{ loading() }}</p>
+            </main>
         }
     `,
-    styles: [``],
     imports: [
         DialogCloseDirective,
         SpinnerComponent,
@@ -437,6 +490,8 @@ export class ConfirmModalComponent implements OnInit {
     private _dialog_ref =
         inject<DialogRef<unknown, ConfirmModalComponent>>(DialogRef);
     private _data = inject<ConfirmModalData>(DIALOG_DATA);
+    private readonly _state_focus =
+        viewChild<ElementRef<HTMLElement>>('state_focus');
 
     /** Loading state */
     public readonly loading = signal('');
@@ -568,6 +623,9 @@ export class ConfirmModalComponent implements OnInit {
     public readonly enableClose = () => (this._dialog_ref.disableClose = false);
 
     constructor() {
+        fitDialogToViewport();
+        // The focused action disappears when progress or a receipt replaces it.
+        afterRenderEffect(() => this._state_focus()?.nativeElement.focus());
         // Block Escape and backdrop dismissal while the action runs. The CDK
         // dialog nulls `componentInstance` on close, so a dismissal
         // mid-action makes the caller's later `loading.set()` throw. The

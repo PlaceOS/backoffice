@@ -19,8 +19,10 @@ import {
 @Component({
     selector: 'engine-cluster-details',
     template: `
-        <div class="my-4 flex items-center justify-between space-x-2 px-4">
-            <h2 class="text-2xl">{{ 'ADMIN.CLUSTERS' | translate }}</h2>
+        <div
+            class="my-4 flex flex-wrap items-center justify-between gap-2 px-4"
+        >
+            <h2 class="page-heading">{{ 'ADMIN.CLUSTERS' | translate }}</h2>
         </div>
         <!-- One alert for a failed first load and a failed refresh -->
         @if (refresh_error()) {
@@ -38,11 +40,9 @@ import {
                 <div class="px-2">
                     @for (cluster of cluster_list(); track cluster.id) {
                         <div
-                            class="border-base-200 bg-base-100 m-2 space-y-2 rounded-lg border p-2 shadow-sm"
+                            class="border-divider bg-surface m-2 space-y-3 rounded-lg border p-3"
                         >
-                            <h3
-                                class="mono bg-base-200 mb-2 rounded-sm p-2 text-lg font-medium uppercase"
-                            >
+                            <h3 class="section-heading mb-3">
                                 {{ cluster.hostname || '&lt;BLANK&gt;' }}
                             </h3>
                             @for (
@@ -80,7 +80,7 @@ import {
                 </div>
             } @else if (!refresh_error()) {
                 <div
-                    class="absolute inset-0 flex flex-col items-center justify-center space-y-8 opacity-30"
+                    class="text-muted absolute inset-0 flex flex-col items-center justify-center space-y-8"
                 >
                     <icon class="text-8xl">hub</icon>
                     <div class="text">

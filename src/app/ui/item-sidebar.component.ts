@@ -15,17 +15,12 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import {
-    type Domain,
-    type Group,
-    groups as groups_v7,
-    type System,
-    type Zone,
-} from '@placeos/ts-client';
+import { type Domain, type Group, groups as groups_v7 } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
 import { AdminDataService } from '../admin/admin-data.service';
 import { AdminDomainSelectComponent } from '../admin/admin-domain-select.component';
 import { AsyncHandler } from '../common/async-handler.class';
+import { DisplayDensityService } from '../common/display-density.service';
 import { refocusIfLost } from '../common/focus';
 import { ActiveItemService, USER_DOMAIN_KEY } from '../common/item.service';
 import { reportLoadError } from '../common/load-error';
@@ -51,36 +46,78 @@ interface GroupTreeItem {
     template: `
         <!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <nav
-            class="bg-base-100 flex h-full w-full flex-col space-y-2 overflow-hidden"
+            class="bg-surface flex h-full w-full flex-col gap-2 overflow-y-auto"
             [attr.aria-label]="title()"
             (click)="$event.stopPropagation()"
         >
-            <div class="flex items-center gap-1.5 px-2 pt-2">
-                <app-form-field
-                    class="no-subscript flex-1 [&>.field-box]:min-h-10 [&>.field-box]:gap-1.5 [&>.field-box]:px-2"
-                >
-                    <span prefix class="pointer-events-none w-5 justify-center">
-                        @if (loading() || group_hierarchy_loading()) {
-                            <app-spinner diameter="20" />
-                        } @else {
-                            <icon class="text-xl">search</icon>
-                        }
+            <header class="flex flex-wrap items-center justify-between gap-3 px-3 pt-3 pb-1">
+                <div class="flex min-w-0 flex-wrap items-center gap-2">
+                    <h2 class="min-w-0 wrap-anywhere">{{ title() }}</h2>
+                    @let count = total();
+                    <span role="status" class="bg-inset text-muted rounded-md px-1.5 py-0.5 text-xs tabular-nums">
+                        <span aria-hidden="true">{{ count }}</span>
+                        <span class="sr-only">{{ 'COMMON.TOTAL_ITEMS' | translate: { count } : count }}</span>
                     </span>
-                    <input
-                        #search_input
-                        [attr.aria-label]="'COMMON.SEARCH_FOR' | translate: { name: title() }"
-                        [(ngModel)]="search"
-                        (ngModelChange)="updateSearch($event)"
-                        [placeholder]="'COMMON.SEARCH' | translate"
-                    />
-                </app-form-field>
-                <!-- The search has focus on load, so offer the skip next -->
-                <skip-to-content class="contents" />
+                </div>
+                <!-- Search receives focus on entry. Keep the skip link and actions in its forward Tab order. -->
+                <div class="order-last flex w-full items-center gap-2">
+                    <app-form-field class="no-subscript flex-1">
+                        <span prefix class="pointer-events-none w-(--icon-size) justify-center">
+                            @if (loading() || group_hierarchy_loading()) {
+                                <app-spinner diameter="20" />
+                            } @else {
+                                <icon class="text-(length:--icon-size)">search</icon>
+                            }
+                        </span>
+                        <input
+                            #search_input
+                            [attr.aria-label]="'COMMON.SEARCH_FOR' | translate: { name: title() }"
+                            [(ngModel)]="search"
+                            (ngModelChange)="updateSearch($event)"
+                            [placeholder]="'COMMON.SEARCH' | translate"
+                        />
+                        @if (search().trim() || selected_filters().length) {
+                            <button
+                                suffix
+                                icon
+                                type="button"
+                                class="-mr-2"
+                                [attr.aria-label]="'COMMON.CLEAR_SEARCH' | translate"
+                                [appTooltip]="'COMMON.CLEAR_SEARCH' | translate"
+                                (click)="clearSearch()"
+                            >
+                                <icon>close</icon>
+                            </button>
+                        }
+                    </app-form-field>
+                    <skip-to-content class="contents" />
+                    @if (filter_options().length) {
+                        @let filters = selected_filters();
+                        <div class="filter-control" [class.filtered]="filters.length">
+                            <icon aria-hidden="true" class="text-(length:--icon-size)">filter_list</icon>
+                            @if (filters.length) {
+                                <span aria-hidden="true" class="text-xs font-medium">{{ filters.length }}</span>
+                            }
+                            <app-select
+                                multiple
+                                class="absolute inset-0 opacity-0"
+                                [attr.aria-label]="'COMMON.FILTER' | translate"
+                                [attr.aria-description]="filters.join(', ') || null"
+                                [(ngModel)]="selected_filters"
+                                (ngModelChange)="updateSearch(search())"
+                            >
+                                @for (option of filter_options(); track option) {
+                                    <app-option [value]="option" class="capitalize">{{ option }}</app-option>
+                                }
+                            </app-select>
+                        </div>
+                    }
+                </div>
                 <ng-content />
-            </div>
+            </header>
             @if (route() === 'users') {
                 <settings-toggle
-                    class="px-1"
+                    class="px-3"
                     [ngModel]="include_deleted()"
                     (ngModelChange)="setIncludeDeleted($event)"
                 >
@@ -89,7 +126,7 @@ interface GroupTreeItem {
                 <!-- Domains load for admins only -->
                 @if (domain_list().length) {
                     <admin-domain-select
-                        class="block px-1"
+                        class="block px-3"
                         all
                         field_class="no-subscript w-full"
                         [key]="user_domain_key"
@@ -97,56 +134,7 @@ interface GroupTreeItem {
                     />
                 }
             }
-            <div class="flex w-full flex-wrap items-center gap-x-2 px-2 text-sm">
-                @let t = total();
-                <span class="mr-auto opacity-70">{{ 'COMMON.TOTAL_ITEMS' | translate: { count: t } : t }}</span>
-                @if (search().trim() || selected_filters().length) {
-                    <button type="button" class="min-h-8 underline" (click)="clearSearch()">
-                        {{ 'COMMON.CLEAR_SEARCH' | translate }}
-                    </button>
-                }
-                @if (filter_options()?.length) {
-                    <!-- The select sits invisible on top of the button and takes all input -->
-                    <div
-                        class="focus-within:outline-info relative flex shrink-0 overflow-hidden rounded-lg focus-within:outline-2"
-                    >
-                        <button
-                            icon
-                            default
-                            ripple
-                            class="h-8 w-8 min-w-8 shadow-none transform-none"
-                            [class.border-info]="selected_filters().length"
-                            [class.text-info]="selected_filters().length"
-                            tabindex="-1"
-                            aria-hidden="true"
-                        >
-                            <icon class="text-xl">filter_list</icon>
-                        </button>
-                        <app-form-field
-                            class="no-subscript absolute top-1/2 -right-2 -translate-y-1/2 opacity-0"
-                        >
-                            <app-select
-                                multiple
-                                [attr.aria-label]="'COMMON.FILTER' | translate"
-                                [(ngModel)]="selected_filters"
-                                (ngModelChange)="updateSearch(search())"
-                            >
-                                @for (
-                                    option of filter_options();
-                                    track option
-                                ) {
-                                    <app-option
-                                        [value]="option"
-                                        class="capitalize"
-                                        >{{ option }}</app-option
-                                    >
-                                }
-                            </app-select>
-                        </app-form-field>
-                    </div>
-                }
-            </div>
-            <div class="border-base-200 flex h-1/2 flex-1 flex-col border-t">
+            <div class="border-divider flex min-h-32 flex-1 flex-col border-t">
                 @if (route() === 'groups' && !search().trim()) {
                     @if (group_tree_items().length) {
                         <div class="h-full overflow-auto">
@@ -161,7 +149,7 @@ interface GroupTreeItem {
                                     cdkTreeNodePadding
                                     [cdkTreeNodePadding]="node.depth"
                                     [cdkTreeNodePaddingIndent]="8"
-                                    class="border-base-200 bg-base-100 hover:bg-base-200 relative flex min-h-16 items-center gap-2 border-b pr-2 transition-colors"
+                                    class="border-divider bg-base-100 hover:bg-inset relative flex min-h-(--table-row-height) items-center gap-2 border-b pr-2 transition-colors"
                                     [class.active]="
                                         selected_id() === node.group.id
                                     "
@@ -188,7 +176,7 @@ interface GroupTreeItem {
                                                 $event.stopPropagation()
                                             "
                                         >
-                                            <icon class="text-xl">
+                                            <icon class="text-(length:--icon-size)">
                                                 {{
                                                     isGroupExpanded(
                                                         node.group.id
@@ -202,7 +190,7 @@ interface GroupTreeItem {
                                         <div class="min-w-8"></div>
                                     }
                                     <a
-                                        class="flex min-w-0 flex-1 flex-col justify-center rounded-md py-3 text-left no-underline"
+                                        class="flex min-w-0 flex-1 flex-col justify-center rounded-md py-2 text-left text-sm no-underline"
                                         [routerLink]="
                                             subroute()
                                                 ? [
@@ -223,7 +211,7 @@ interface GroupTreeItem {
                                             class="flex min-w-0 items-center gap-2"
                                         >
                                             <p
-                                                class="min-w-0 flex-1 truncate font-medium"
+                                                class="min-w-0 flex-1 wrap-anywhere font-medium"
                                             >
                                                 {{ displayName(node.group) }}
                                             </p>
@@ -237,7 +225,7 @@ interface GroupTreeItem {
                                         </div>
                                         @if (node.group.description) {
                                             <p
-                                                class="mt-0.5 w-full truncate text-xs opacity-70"
+                                                class="text-muted mt-0.5 w-full wrap-anywhere text-[0.8125rem]"
                                             >
                                                 {{ node.group.description }}
                                             </p>
@@ -246,14 +234,14 @@ interface GroupTreeItem {
                                 </cdk-tree-node>
                             </cdk-tree>
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-70"
+                                class="bg-base-200 p-2 text-center text-sm text-muted"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
                         </div>
                     } @else if (!group_hierarchy_loading()) {
                         <div
-                            class="flex flex-col items-center justify-center p-8 opacity-70"
+                            class="flex flex-col items-center justify-center p-8 text-muted"
                         >
                             <p>
                                 {{
@@ -264,8 +252,11 @@ interface GroupTreeItem {
                         </div>
                     }
                 } @else if (items().length) {
+                    <!-- Leave room for both lines when the user increases the text size. -->
                     <virtual-scroll
-                        [item_size]="72"
+                        [item_size]="row_height()"
+                        [min_item_rem]="3"
+                        [list_size]="total() || -1"
                         [items]="items()"
                         [item_template]="item_display"
                         (scrolled)="atBottom($event)"
@@ -289,13 +280,15 @@ interface GroupTreeItem {
                             </div>
                         } @else {
                             <div
-                                class="bg-base-200 p-2 text-center text-sm opacity-70"
+                                class="bg-base-200 p-2 text-center text-sm text-muted"
                             >
                                 {{ 'COMMON.END_OF_LIST' | translate }}
                             </div>
                         }
                     </virtual-scroll>
-                    <ng-template #item_display let-item="item" let-idx="index">
+                    <ng-template #item_display let-item="item" let-size="size">
+                        <!-- The item-list-label component renders the link content. -->
+                        <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
                         <a
                             [routerLink]="
                                 subroute()
@@ -304,59 +297,16 @@ interface GroupTreeItem {
                             "
                             routerLinkActive="active"
                             ariaCurrentWhenActive="page"
-                            [appTooltip]="
-                                item.update_available &&
-                                item.commit !== item.update_info.commit
-                                    ? ('COMMON.UPDATE_AVAILABLE' | translate)
-                                    : route() === 'zones' ? item.id : ''
-                            "
-                            [class.bg-base-200/50]="idx % 2 === 1"
-                            class="border-base-100 hover:border-info relative m-1 flex h-16 w-92 max-w-[calc(100%-0.5rem)] flex-col justify-center rounded-sm border px-2 py-1"
-                        >
-                            <item-list-label [item]="item" [route]="route()" />
-                            @if (
-                                item.update_available &&
-                                item.commit !== item.update_info.commit
-                            ) {
-                                <icon
-                                    class="text-info absolute -top-1 -right-1 rotate-12 text-2xl"
-                                >
-                                    new_releases
-                                </icon>
-                            }
-                            @if (zoneIssue(item)) {
-                                <div
-                                    class="bg-warning text-warning-content absolute -top-1 -right-1 flex h-8 w-8 rotate-12 items-center justify-center rounded-full text-2xl"
-                                    [appTooltip]="
-                                        (route() === 'systems'
-                                            ? 'SYSTEMS.MISCONFIGURED'
-                                            : 'ZONES.MISCONFIGURED'
-                                        ) | translate
-                                    "
-                                >
-                                    <icon> brightness_alert </icon>
-                                    <span class="sr-only">
-                                        {{
-                                            (route() === 'systems'
-                                                ? 'SYSTEMS.MISCONFIGURED'
-                                                : 'ZONES.MISCONFIGURED'
-                                            ) | translate
-                                        }}
-                                    </span>
-                                </div>
-                            }
-                            @if (item.has_runtime_error) {
-                                <div
-                                    class="bg-error text-error-content absolute -top-1 -right-1 flex h-8 w-8 rotate-12 items-center justify-center rounded-full text-2xl"
-                                    [appTooltip]="'MODULES.ERROR' | translate"
-                                >
-                                    <icon> error </icon>
-                                    <span class="sr-only">
-                                        {{ 'MODULES.ERROR' | translate }}
-                                    </span>
-                                </div>
-                            }
-                        </a>
+                            item-list-label
+                            #label
+                            [compact]="true"
+                            [item]="item"
+                            [route]="route()"
+                            [appTooltip]="label.tooltip()"
+                            appTooltipPosition="after"
+                            [style.height.px]="size - 4"
+                            class="hover:bg-inset relative mx-2 my-[2px] rounded-md px-3"
+                        ></a>
                     </ng-template>
                 } @else if (list_failed()) {
                     <div
@@ -377,7 +327,7 @@ interface GroupTreeItem {
                 } @else if (!loading()) {
                     <!-- The search box shows a spinner while the list loads -->
                     <div
-                        class="flex flex-col items-center justify-center p-8 opacity-70"
+                        class="flex flex-col items-center justify-center p-8 text-muted"
                     >
                         <p>
                             {{
@@ -397,9 +347,45 @@ interface GroupTreeItem {
             :host {
                 height: 100%;
             }
+            h2 {
+                font: var(--font-section);
+            }
+            .filter-control {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                min-width: var(--control-height);
+                height: var(--control-height);
+                padding-inline: 6px;
+                border: 1px solid var(--outline);
+                border-radius: var(--control-radius);
+            }
+            .filter-control:hover {
+                background: var(--inset);
+            }
+            .filter-control.filtered {
+                background: var(--tint);
+                border-color: currentColor;
+                color: var(--accent);
+            }
+            .filter-control:focus-within {
+                outline: 2px solid var(--focus);
+                outline-offset: 2px;
+            }
             .active {
-                background-color: var(--secondary) !important;
-                color: var(--secondary-content);
+                background: var(--tint) !important;
+                color: var(--accent);
+                box-shadow: inset 3px 0 var(--primary);
+            }
+            a:focus-visible {
+                outline-offset: -2px;
+            }
+            @media (forced-colors: active) {
+                a[aria-current] {
+                    text-decoration: underline;
+                }
             }
             .group-tree {
                 background: transparent;
@@ -428,6 +414,7 @@ export class ItemSidebarComponent
     extends AsyncHandler
     implements AfterViewInit
 {
+    public readonly row_height = inject(DisplayDensityService).row_height;
     private _router = inject(Router);
     private _service = inject(ActiveItemService);
     private readonly _route_change = toSignal(this._router.events, {
@@ -622,24 +609,6 @@ export class ItemSidebarComponent
             },
             150,
         ); // 150ms debounce for smooth feel
-    }
-
-    public zoneIssue(item: System | Zone) {
-        if (this.route() === 'systems') {
-            const system = item as System;
-            return (
-                (system.email || system.map_id) &&
-                (system.zones?.length ?? 0) < 3
-            );
-        }
-        if (this.route() !== 'zones') return false;
-        const zone = item as Zone;
-        return (
-            !zone.parent_id &&
-            zone.tags?.some((tag) =>
-                ['level', 'building', 'region'].includes(tag),
-            )
-        );
     }
 
     private async loadGroupHierarchy() {

@@ -127,6 +127,7 @@ describe('AuthenticatedImageDirective', () => {
 
         fixture.componentInstance.source.set(NEW_SOURCE);
         await fixture.whenStable();
+        expect(sources(fixture.nativeElement)).toEqual([null]);
         expect(URL.revokeObjectURL).toHaveBeenCalledWith(
             `blob:${OLD_SOURCE}#1`,
         );

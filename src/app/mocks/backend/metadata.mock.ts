@@ -1,5 +1,5 @@
 import { registerMockEndpoint } from '@placeos/ts-client/compat';
-import { API, createMockStore, now } from '../common.mock';
+import { API, createMockStore, mockResponse, now } from '../common.mock';
 
 interface MockMetadata {
     id: string;
@@ -27,7 +27,7 @@ function byName<T extends { name: string }>(list: T[]) {
     return Object.fromEntries(list.map((item) => [item.name, item]));
 }
 
-/** Blocks of a parent, with an optional delay that e2e tests set */
+/** Blocks of a parent, held until release in loading-state tests */
 function listFor(parent_id: string, name?: string) {
     const result = byName(
         metadata().filter(
@@ -35,11 +35,7 @@ function listFor(parent_id: string, name?: string) {
                 item.parent_id === parent_id && (!name || item.name === name),
         ),
     );
-    const delay = Number(
-        sessionStorage.getItem('PLACEOS.mocks.metadata_delay') || 0,
-    );
-    if (!delay) return result;
-    return new Promise((resolve) => setTimeout(() => resolve(result), delay));
+    return mockResponse('metadata', result);
 }
 
 /** Add or change a block. The old version goes to the history */

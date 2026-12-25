@@ -15,7 +15,12 @@ import { tenants } from '@placeos/ts-client/staff';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { setupCache, updateAvailable } from './common/application';
 import { log } from './common/general';
-import { PlaceSettings, setLoadingMessage, setupPlace } from './common/placeos';
+import {
+    getLoadingMessage,
+    PlaceSettings,
+    setLoadingMessage,
+    setupPlace,
+} from './common/placeos';
 import { initSentry } from './common/sentry';
 import { SettingsService } from './common/settings.service';
 import { waitForSignalValue } from './common/signals';
@@ -31,10 +36,7 @@ import { invalidateToken, isMock, online } from './common/placeos';
 import { ProgressBarComponent } from './ui/controls/progress-bar.component';
 import { installRipple } from './ui/controls/ripple';
 import { ToastOutletComponent } from './ui/controls/toast-outlet.component';
-import { TooltipDirective } from './ui/controls/tooltip.directive';
 import { GlobalBannerComponent } from './ui/global-banner.component';
-import { GlobalLoadingComponent } from './ui/global-loading.component';
-import { IconComponent } from './ui/icon.component';
 import { TranslatePipe } from './ui/translate.pipe';
 import { UploadListComponent } from './ui/upload-list.component';
 
@@ -76,7 +78,7 @@ function browserOnline() {
 @Component({
     selector: 'placeos-root',
     template: `
-        <div class="flex h-full w-full flex-col overflow-hidden">
+        <div class="flex h-full w-full flex-col overflow-x-hidden overflow-y-auto">
             @if (!loading()) {
                 <!--
                     Deferred blocks show optional UI. Empty @error blocks hide it
@@ -86,25 +88,69 @@ function browserOnline() {
                 @defer (on idle) {
                     <global-banner />
                 } @error {}
-                <div class="relative h-1/2 w-full flex-1">
+                @if (!online()) {
+                    <div role="alert" class="inline-alert warning m-2 shrink-0">
+                        <span
+                            aria-hidden="true"
+                            class="alert-icon overflow-hidden font-semibold"
+                            >!</span
+                        >
+                        <p class="alert-message">
+                            {{ 'COMMON.SERVER_UNREACHABLE' | translate }}
+                        </p>
+                    </div>
+                }
+                <div
+                    [class]="
+                        update_available()
+                            ? 'inline-alert m-2 shrink-0'
+                            : 'contents'
+                    "
+                >
+                    @if (update_available()) {
+                        <span
+                            aria-hidden="true"
+                            class="alert-icon overflow-hidden font-semibold"
+                            >i</span
+                        >
+                    }
+                    <p role="status" [class.alert-message]="update_available()">
+                        @if (update_available()) {
+                            <strong>{{
+                                'COMMON.UPDATE_AVAILABLE' | translate
+                            }}</strong>
+                            {{ 'COMMON.UPDATE_MESSAGE' | translate }}
+                        }
+                    </p>
+                    @if (update_available()) {
+                        <button type="button" (click)="refreshApplication()">
+                            {{ 'COMMON.REFRESH_APP' | translate }}
+                        </button>
+                    }
+                </div>
+                <!-- Leave space for the picker, active record and actions when notices stack. -->
+                <div class="relative h-1/2 min-h-48 w-full flex-1">
                     <router-outlet />
                 </div>
                 @defer (on idle) {
                     <app-upload-list />
                 } @error {}
             } @else {
-                <!-- The splash from index.html shows behind the progress bar -->
-                <div class="absolute inset-0 z-50">
+                <!-- The splash stays behind Retry until startup succeeds. -->
+                <div
+                    class="bg-canvas absolute inset-x-4 bottom-4 mx-auto max-h-[calc(100dvh-2rem)] max-w-sm overflow-auto"
+                >
                     @if (startup_error()) {
-                        <section
-                            role="alert"
-                            class="bg-base-100 text-base-content absolute bottom-4 left-1/2 flex w-[24rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-md p-3 shadow-lg"
-                        >
-                            <p class="min-w-0 flex-1 text-sm">
+                        <section role="alert" class="inline-alert error">
+                            <span
+                                aria-hidden="true"
+                                class="alert-icon overflow-hidden font-semibold"
+                                >!</span
+                            >
+                            <p class="alert-message">
                                 {{ 'COMMON.STARTUP_ERROR' | translate }}
                             </p>
                             <button
-                                btn
                                 type="button"
                                 (click)="refreshApplication()"
                             >
@@ -112,75 +158,29 @@ function browserOnline() {
                             </button>
                         </section>
                     } @else {
-                        <div
-                            class="border-base-300 absolute bottom-2 left-1/2 w-[24rem] -translate-x-1/2 overflow-hidden rounded-full border shadow"
-                        >
-                            <!-- Translations are not loaded yet, so the label is English -->
-                            <app-progress-bar
-                                mode="indeterminate"
-                                class="scale-150 rounded"
-                                label="Loading"
-                            />
-                        </div>
+                        <p role="status" class="text-muted mb-2 text-center">
+                            {{ loading_message() }}
+                        </p>
+                        <app-progress-bar
+                            mode="indeterminate"
+                            [label]="loading_message()"
+                        />
                     }
                 </div>
             }
         </div>
-        <global-loading />
         <!-- Deferred to keep the overlay code out of the initial bundle.
              Toasts made before it loads show once it does. -->
         @defer (on idle) {
             <app-toast-outlet />
         } @error {}
-        @if (!online() && !loading()) {
-            <div
-                role="alert"
-                class="bg-error text-error-content fixed bottom-2 left-1/2 z-9999 -translate-x-1/2 rounded-3xl px-4 py-2 text-xs shadow-sm"
-            >
-                Unable to reach server... Some features may not work.
-            </div>
-        }
-        @if (update_available() && !loading()) {
-            <!-- Deferred so the tooltip and overlay code stay out of the initial bundle -->
-            @defer {
-                <section
-                    role="status"
-                    aria-live="polite"
-                    class="border-info/30 bg-base-100 text-base-content fixed right-3 bottom-3 z-100 w-88 max-w-[calc(100vw-2rem)] rounded-md border p-3 shadow-lg"
-                >
-                    <div class="flex items-center gap-2">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-sm font-medium">
-                                Update available
-                            </div>
-                            <p class="mt-0.5 text-xs opacity-70">
-                                Refresh to load the latest Backoffice version.
-                            </p>
-                        </div>
-                        <button
-                            icon
-                            default
-                            type="button"
-                            (click)="refreshApplication()"
-                            appTooltip="Refresh"
-                            appTooltipPosition="left"
-                        >
-                            <icon>refresh</icon>
-                        </button>
-                    </div>
-                </section>
-            } @error {}
-        }
     `,
     imports: [
         ToastOutletComponent,
         ProgressBarComponent,
-        TooltipDirective,
         GlobalBannerComponent,
         RouterOutlet,
         UploadListComponent,
-        GlobalLoadingComponent,
-        IconComponent,
         TranslatePipe,
     ],
 })
@@ -193,7 +193,8 @@ export class AppComponent implements OnInit {
     private _locale = inject(LocaleService, { optional: true });
 
     /** Whether the application is loading */
-    public readonly loading = signal(false);
+    public readonly loading = signal(true);
+    public readonly loading_message = getLoadingMessage();
     /** Whether start up failed after its automatic reloads */
     public readonly startup_error = signal(false);
     /** Whether a new version of the app is ready */
@@ -221,7 +222,6 @@ export class AppComponent implements OnInit {
             }
         });
         setTranslationService(this._locale);
-        this.loading.set(true);
         setLoadingMessage('Loading application settings...');
         /** Wait for settings to initialise */
         const settings_ready = await waitForSignalValue(
@@ -264,7 +264,6 @@ export class AppComponent implements OnInit {
         // removed soon after it shows, which makes it miss the splash as
         // the largest contentful paint.
         document.getElementById('app-splash')?.remove();
-        setLoadingMessage('Checking staff tenants...');
         // Runs after the user loads, so currentUser() is set here
         this._checkTenants().catch((error) =>
             log('Init', 'Failed to check staff tenants', [error], 'warn'),
