@@ -6,6 +6,44 @@ All notable changes to this project will be documented in this file.
 
 ### Bug Fixes
 
+#### Users
+
+- Keep the user form usable when domain access is denied (#368)
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.9
+
+## [2.2612.9] - 2026-12-22
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.8
+
+## [2.2612.8] - 2026-12-20
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.7
+
+## [2.2612.7] - 2026-12-17
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.6
+
+## [2.2612.6] - 2026-12-15
+
+### Bug Fixes
+
 ### Documentation
 
 #### Changelog

@@ -1,0 +1,69 @@
+import {
+  confirmItemChange
+} from "./chunk-I7FF7CU7.js";
+import "./chunk-YMSLEYPF.js";
+import {
+  authorisedAdminGuard
+} from "./chunk-JN4PAJZE.js";
+import "./chunk-MNUUZ7A5.js";
+import "./chunk-3FV4IYV2.js";
+import "./chunk-7IWEKDQ7.js";
+import "./chunk-2ULLNPDE.js";
+import "./chunk-3LEOF4YV.js";
+import "./chunk-XCGD35EN.js";
+import "./chunk-ZQCGAG5H.js";
+import "./chunk-KKZJTZNE.js";
+import "./chunk-GHADS22E.js";
+import "./chunk-OTF7M54K.js";
+import "./chunk-SPYPJVZM.js";
+import "./chunk-NH77SELP.js";
+import "./chunk-6SNQLZ3Q.js";
+import "./chunk-AWXRCAV3.js";
+import "./chunk-RLM3T7XG.js";
+import "./chunk-644V7FIB.js";
+import "./chunk-RICEPD7D.js";
+import "./chunk-SS35FG4L.js";
+import "./chunk-RQBZITXC.js";
+
+// src/app/modules/modules.routes.ts
+var ROUTES = [
+  {
+    path: ":id",
+    canDeactivate: [confirmItemChange],
+    loadComponent: () => import("./chunk-RD7SDFSF.js").then((m) => m.ModulesComponent),
+    children: [
+      {
+        path: "about",
+        loadComponent: () => import("./chunk-PCP7P3MT.js").then(
+          (m) => m.ModuleAboutComponent
+        )
+      },
+      {
+        path: "systems",
+        loadComponent: () => import("./chunk-LOQ5L26Q.js").then(
+          (m) => m.ModuleSystemsComponent
+        )
+      },
+      {
+        path: "extend/:id",
+        loadComponent: () => import("./chunk-V5RGOQ6N.js").then(
+          (m) => m.ExtensionOutletComponent
+        )
+      },
+      {
+        path: "history",
+        canActivate: [authorisedAdminGuard],
+        loadComponent: () => import("./chunk-OPX2Z7PW.js").then(
+          (m) => m.SettingsHistoryViewComponent
+        )
+      },
+      { path: "**", redirectTo: "about" }
+    ]
+  },
+  { path: "**", redirectTo: "-" }
+];
+export {
+  ROUTES
+};
+//# debugId=3397ae59-f925-59aa-a681-8d1dcb7be16c
+//# sourceMappingURL=chunk-A6TRFQX6.js.map
