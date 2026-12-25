@@ -26,8 +26,12 @@ test.describe('Systems', () => {
     });
 
     test.describe('US-SYS-001: View Systems List', () => {
-        test('AC-SYS-001-1: lists the systems', async ({ page }) => {
-            await systems.goto();
+        test('AC-SYS-001-1: lists the systems', async ({
+            page,
+            browserName,
+        }) => {
+            await systems.gotoItem(ACTIVITY_SPACE);
+            const url = page.url();
 
             const rows = page.locator('item-sidebar').getByRole('listitem');
             await expect(rows.first()).toContainText(FIRST_SPACE_NAME);
@@ -50,13 +54,19 @@ test.describe('Systems', () => {
             // Narrow the text column without changing the virtual row height.
             const link = rows.first().getByRole('link');
             await link.evaluate((el) => (el.style.width = '8rem'));
+            await page.clock.install();
             await link.press('ArrowRight');
+            // The global tab shortcut waits 100 ms before navigating.
+            await page.clock.runFor(200);
+            await expect(page).toHaveURL(url);
             await expect(link).toBeFocused();
             await expect
                 .poll(() =>
                     link.locator('small').evaluate((el) => el.scrollLeft),
                 )
                 .toBeGreaterThan(0);
+            await link.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+            await expect(rows.nth(1).getByRole('link')).toBeFocused();
         });
 
         test('AC-SYS-001-2: search filters the list', async () => {
@@ -145,8 +155,8 @@ test.describe('Systems', () => {
                 name: 'Signage',
             });
             const checked = await signage.isChecked();
-            await signage.setChecked(!checked);
-            await systems.saveButton.click();
+            await signage.press('Space');
+            await signage.press('Alt+Shift+KeyS');
             await expect(systems.dialog).toBeHidden();
 
             await page.reload();

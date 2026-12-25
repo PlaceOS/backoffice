@@ -30,8 +30,8 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
     selector: 'a[item-list-label]',
     host: {
         '[class.compact]': 'compact()',
-        '(keydown.arrowleft)': 'scrollText(-1)',
-        '(keydown.arrowright)': 'scrollText(1)',
+        '(keydown.arrowleft)': 'scrollText($event, -1)',
+        '(keydown.arrowright)': 'scrollText($event, 1)',
     },
     imports: [
         AsyncPipe,
@@ -48,9 +48,9 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
             <icon class="zone-icon" aria-hidden="true">{{ zone_icon() }}</icon>
         }
         <div class="min-w-0 flex-1">
-            <strong [title]="name()">{{ name() }}</strong>
+            <strong tabindex="-1" [title]="name()">{{ name() }}</strong>
             @if (route() === 'zones') {
-                <small>
+                <small tabindex="-1">
                     @if (!compact() || !row.parent_id) {
                         <span class="mono">{{ row.id }}</span>
                     }
@@ -68,7 +68,7 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
                     }
                 </small>
             } @else {
-                <small [title]="detail()">{{ detail() }}</small>
+                <small tabindex="-1" [title]="detail()">{{ detail() }}</small>
             }
         </div>
         @if (route() === 'users' && row.deleted) {
@@ -203,10 +203,13 @@ export class ItemListLabelComponent {
     });
 
     /** Let keyboard users pan the same text as touch users without leaving the link. */
-    public scrollText(direction: number) {
+    public scrollText(event: Event, direction: number) {
         for (const line of this._element.nativeElement.querySelectorAll(
             'strong, small',
         )) {
+            if (line.scrollWidth <= line.clientWidth) continue;
+            event.preventDefault();
+            event.stopPropagation();
             line.scrollBy(direction * line.clientWidth * 0.8, 0);
         }
     }
