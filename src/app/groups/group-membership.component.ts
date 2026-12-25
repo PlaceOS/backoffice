@@ -46,8 +46,9 @@ import { groupPermissionLabels } from './group-permissions';
                     {{ opts.many + '_BULK' | translate }}
                 </button>
             </section>
-            <!-- Header and one membership row together take two standard row heights plus borders. -->
-            <section class="flex min-h-[calc(2*var(--table-row-height)+2px)] w-full flex-1 flex-col px-4">
+            <!-- The header and first member take two row heights. Allow 2px for borders
+                 and 17px each for classic scrollbars on the table and virtual viewport. -->
+            <section class="flex min-h-[calc(2*var(--table-row-height)+36px)] w-full flex-1 flex-col px-4">
                 <simple-table
                     class="block min-h-0 w-full flex-1 text-sm"
                     [virtual_row_height]="72"

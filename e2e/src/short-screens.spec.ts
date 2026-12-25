@@ -3,6 +3,9 @@ import { buildAppUrl } from './config/test-env';
 import { expect, holdResponse, test } from './fixtures/test-fixtures';
 import { SystemsPage } from './pages';
 
+// Include the space taken by classic scrollbars in headless Chromium.
+test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
+
 // The mock build has no service worker to signal an available update.
 interface DebugWindow extends Window {
     ng: {
@@ -55,7 +58,8 @@ test('the last system stays above the creation toolbar when both notices appear'
 test('Touch mode leaves room for a membership row on a short screen', async ({
     page,
 }) => {
-    await page.goto(buildAppUrl('/#/groups/group-reception/users'));
+    // Two zones force vertical scrolling as well as horizontal scrolling.
+    await page.goto(buildAppUrl('/#/groups/group-av-technicians/zones'));
     await page.locator('sidebar-menu button[user]').click();
     await page
         .getByRole('group', { name: 'Display density' })
@@ -64,7 +68,7 @@ test('Touch mode leaves room for a membership row on a short screen', async ({
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 390, height: 440 });
     const table = page.locator('group-membership').getByRole('table');
-    const member = table.getByRole('cell', { name: /Sarah Chen/ });
+    const member = table.getByRole('cell', { name: /Level 1/ });
     await member.scrollIntoViewIfNeeded();
     await expect(member).toBeInViewport({ ratio: 0.99 });
     await expect(table.getByRole('columnheader').first()).toBeInViewport({
