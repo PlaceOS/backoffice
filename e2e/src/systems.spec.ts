@@ -69,6 +69,31 @@ test.describe('Systems', () => {
             await expect(rows.nth(1).getByRole('link')).toBeFocused();
         });
 
+        test('arrow keys switch tabs after clicking an overflowing row', async ({
+            page,
+        }) => {
+            await systems.gotoItem(ACTIVITY_SPACE);
+            const link = systems.itemLink(FIRST_SPACE_NAME);
+            await link.evaluate((el) => (el.style.width = '5rem'));
+            const name = link.locator('strong');
+            expect(
+                await name.evaluate((el) => el.scrollWidth > el.clientWidth),
+            ).toBe(true);
+
+            await name.click();
+            await expect(systems.itemName).toHaveText('Think Tank');
+            await page.keyboard.press('ArrowRight');
+            await expect(page).toHaveURL(
+                new RegExp(`#/systems/${FIRST_SPACE}/modules`),
+            );
+            // Clicking the padding can focus the link itself.
+            await link.click({ position: { x: 4, y: 12 } });
+            await page.keyboard.press('ArrowLeft');
+            await expect(page).toHaveURL(
+                new RegExp(`#/systems/${FIRST_SPACE}/about`),
+            );
+        });
+
         test('AC-SYS-001-2: search filters the list', async () => {
             await systems.goto();
             await systems.search('01.G.02');

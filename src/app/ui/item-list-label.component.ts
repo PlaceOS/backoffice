@@ -30,6 +30,8 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
     selector: 'a[item-list-label]',
     host: {
         '[class.compact]': 'compact()',
+        '(focus)': 'pointer_selected = false',
+        '(click)': 'pointer_selected = $event.detail > 0',
         '(keydown.arrowleft)': 'scrollText($event, -1)',
         '(keydown.arrowright)': 'scrollText($event, 1)',
     },
@@ -132,6 +134,8 @@ interface ListItem extends DisplayItem, Record<string, unknown> {
     ],
 })
 export class ItemListLabelComponent {
+    // A pointer click leaves the arrow keys available for detail tab shortcuts.
+    protected pointer_selected = false;
     public readonly item = input.required<ListItem>();
     public readonly route = input.required<string>();
     public readonly compact = input(false);
@@ -204,6 +208,7 @@ export class ItemListLabelComponent {
 
     /** Let keyboard users pan the same text as touch users without leaving the link. */
     public scrollText(event: Event, direction: number) {
+        if (this.pointer_selected) return;
         for (const line of this._element.nativeElement.querySelectorAll(
             'strong, small',
         )) {
