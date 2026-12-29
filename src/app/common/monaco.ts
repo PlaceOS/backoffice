@@ -1,12 +1,18 @@
 /// <reference path="../../../node_modules/monaco-editor/monaco.d.ts" />
 
+import { version as MONACO_VERSION } from 'monaco-editor/package.json';
+
+// A cached editor from an older release can request modules and workers
+// that the installed Monaco package no longer ships.
+const MONACO_QUERY = `v=${MONACO_VERSION}`;
+
 interface MonacoRequire {
     (
         modules: string[],
         loaded: () => void,
         failed: (error: Error) => void,
     ): void;
-    config(options: { paths: { vs: string } }): void;
+    config(options: { paths: { vs: string }; urlArgs: string }): void;
     reset?(): void;
 }
 
@@ -89,6 +95,7 @@ export function loadMonaco(): Promise<void> {
     if (loading) return loading;
     if (window.monaco?.editor) return Promise.resolve();
     return (loading ??= new Promise<void>((resolve, reject) => {
+        const vs = new URL('assets/monaco/min/vs', document.baseURI).href;
         const script = document.createElement('script');
         let finished = false;
         const timer = setTimeout(
@@ -111,11 +118,7 @@ export function loadMonaco(): Promise<void> {
             const loader = window.require;
             if (!loader)
                 return finish(new Error('Editor loader is unavailable'));
-            loader.config({
-                paths: {
-                    vs: new URL('assets/monaco/min/vs', document.baseURI).href,
-                },
-            });
+            loader.config({ paths: { vs }, urlArgs: MONACO_QUERY });
             loader(
                 ['vs/editor/editor.main'],
                 () => {
@@ -127,10 +130,7 @@ export function loadMonaco(): Promise<void> {
             );
         };
         if (window.require) return loadEditor();
-        script.src = new URL(
-            'assets/monaco/min/vs/loader.js',
-            document.baseURI,
-        ).href;
+        script.src = `${vs}/loader.js?${MONACO_QUERY}`;
         script.onload = loadEditor;
         script.onerror = () => {
             script.remove();
