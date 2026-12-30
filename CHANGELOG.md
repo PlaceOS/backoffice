@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### Bug Fixes
 
+#### Monaco
+
+- Keep cached editors and workers on the same version (#369)
+
 #### Users
 
 - Keep the user form usable when domain access is denied (#368)
