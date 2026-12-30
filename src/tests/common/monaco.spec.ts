@@ -1,3 +1,4 @@
+import { version as MONACO_VERSION } from 'monaco-editor/package.json';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('Monaco loading', () => {
@@ -21,6 +22,14 @@ describe('Monaco loading', () => {
         const first = loadMonaco();
         expect(loadMonaco()).toBe(first);
         expect(document.querySelectorAll('script')).toHaveLength(1);
+        const script = document.querySelector('script');
+        const version = `v=${MONACO_VERSION}`;
+        expect(script.src).toBe(
+            new URL(
+                `assets/monaco/min/vs/loader.js?${version}`,
+                document.baseURI,
+            ).href,
+        );
         let ready: () => void = () => {
             throw new Error('Loader was not called');
         };
@@ -30,7 +39,7 @@ describe('Monaco loading', () => {
             }),
             { config: vi.fn() },
         );
-        document.querySelector('script').dispatchEvent(new Event('load'));
+        script.dispatchEvent(new Event('load'));
         const completed = vi.fn();
         void first.then(completed);
         await Promise.resolve();
@@ -39,6 +48,7 @@ describe('Monaco loading', () => {
         await first;
         expect(completed).toHaveBeenCalledOnce();
         expect(window.require.config).toHaveBeenCalledWith({
+            urlArgs: version,
             paths: {
                 vs: new URL('assets/monaco/min/vs', document.baseURI).href,
             },

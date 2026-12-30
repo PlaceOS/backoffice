@@ -24,6 +24,15 @@
             }
         },
         {
+            "name": "monaco",
+            "installMode": "lazy",
+            "updateMode": "prefetch",
+            "cacheQueryOptions": { "ignoreSearch": true },
+            "resources": {
+                "files": ["/assets/monaco/**"]
+            }
+        },
+        {
             "name": "assets",
             "installMode": "lazy",
             "updateMode": "prefetch",
