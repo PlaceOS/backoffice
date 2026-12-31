@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2612.10] - 2026-12-30
+
+### Bug Fixes
+
+#### Monaco
+
+- Keep cached editors and workers on the same version (#369)
+
+#### Users
+
+- Keep the user form usable when domain access is denied (#368)
+
+### Documentation
+
+#### Changelog
+
+- Update for v2.2612.9
+
 ## [2.2612.9] - 2026-12-22
 
 ### Documentation
