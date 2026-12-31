@@ -59,7 +59,7 @@ import { generateUserFormModel, userFormSchema } from './users.utilities';
                                 <span aria-hidden="true">*</span>
                             }
                         </label>
-                        <app-form-field class="h-12">
+                        <app-form-field class="no-subscript">
                             <app-select
                                 id="user-domain"
                                 aria-labelledby="user-domain-label"

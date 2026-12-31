@@ -17,14 +17,11 @@ import { TranslatePipe } from '../ui/translate.pipe';
     imports: [IconComponent, TranslatePipe],
     template: `
         @if (available()) {
-            <section
-                data-testid="tenancy-status"
-                class="border-base-200 grid grid-cols-1 gap-2 rounded-sm border p-4 wrap-anywhere sm:grid-cols-[10rem_minmax(0,1fr)]"
-            >
-                <div class="text-sm font-medium">
+            <dl data-testid="tenancy-status" class="record-fields">
+                <dt>
                     {{ 'TENANCY.ENFORCEMENT' | translate }}
-                </div>
-                <div class="flex items-center gap-2 text-sm">
+                </dt>
+                <dd class="flex items-center gap-2 text-sm">
                     <icon
                         [class.text-success]="enforced()"
                         [class.text-warning]="!enforced()"
@@ -36,39 +33,36 @@ import { TranslatePipe } from '../ui/translate.pipe';
                             : 'TENANCY.NOT_ENFORCED'
                         ) | translate
                     }}</span>
-                </div>
-                <div class="text-sm font-medium">
+                </dd>
+                <dt>
                     {{ 'TENANCY.REACH' | translate }}
-                </div>
-                <div class="text-sm">{{ reach_key() | translate }}</div>
-                <div class="text-sm font-medium">
+                </dt>
+                <dd class="text-sm">{{ reach_key() | translate }}</dd>
+                <dt>
                     {{ 'TENANCY.HOME_ORGANISATION' | translate }}
-                </div>
-                <div class="text-sm">
+                </dt>
+                <dd class="text-sm">
                     {{ home()?.name || ('TENANCY.NONE' | translate) }}
-                </div>
+                </dd>
                 @if (partner(); as partner) {
-                    <div class="text-sm font-medium">
+                    <dt>
                         {{ 'TENANCY.PARTNER' | translate }}
-                    </div>
-                    <div class="text-sm">{{ partner.name }}</div>
+                    </dt>
+                    <dd class="text-sm">{{ partner.name }}</dd>
                 }
-                <div class="text-sm font-medium">
+                <dt>
                     {{ 'TENANCY.SELECTED_ORGANISATION' | translate }}
-                </div>
-                <div class="text-sm">
+                </dt>
+                <dd class="text-sm">
                     {{ selected()?.name || ('ORGANISATIONS.ALL' | translate) }}
+                </dd>
+            </dl>
+            @if (selection_required()) {
+                <div class="mt-2 flex items-center gap-2 text-sm">
+                    <icon class="text-warning">warning</icon>
+                    {{ 'ORGANISATIONS.SELECTION_REQUIRED_DETAILS' | translate }}
                 </div>
-                @if (selection_required()) {
-                    <div class="flex items-center gap-2 text-sm sm:col-span-2">
-                        <icon class="text-warning">warning</icon>
-                        {{
-                            'ORGANISATIONS.SELECTION_REQUIRED_DETAILS'
-                                | translate
-                        }}
-                    </div>
-                }
-            </section>
+            }
         }
     `,
 })

@@ -4,38 +4,25 @@ import { TranslatePipe } from './translate.pipe';
 @Component({
     selector: 'app-unauthorised',
     template: `
-        <div unauthorised class="absolute inset-0">
-            <div
-                class="border-base-300 bg-base-100 text-base-content mx-auto my-4 w-104 max-w-[calc(100%-1rem)] rounded-xl border p-4 text-center shadow-lg"
+        <main
+            class="bg-canvas grid h-full place-items-center overflow-auto p-4"
+        >
+            <section
+                class="bg-surface border-divider w-full max-w-md rounded-lg border p-6 text-center"
             >
-                <h1 class="text-4xl">403</h1>
-                <h3>{{ 'COMMON.FORBIDDEN' | translate }}</h3>
-                <p class="py-4">
+                <span status-pill="error">403</span>
+                <h1 class="font-heading mt-3">
+                    {{ 'COMMON.FORBIDDEN' | translate }}
+                </h1>
+                <p class="my-3">
                     {{ 'COMMON.INVALID_PAGE_PERMISSIONS' | translate }}
                 </p>
-                <p>
+                <p class="text-muted">
                     {{ 'COMMON.CONTACT_ADMIN' | translate }}
                 </p>
-            </div>
-        </div>
+            </section>
+        </main>
     `,
-    styles: [
-        `
-            :host {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-            [unauthorised] {
-                background-image: linear-gradient(
-                    to right,
-                    #c62828 0%,
-                    #ef5350 100%
-                );
-            }
-        `,
-    ],
     imports: [TranslatePipe],
 })
 export class UnauthorisedComponent {}

@@ -7,7 +7,6 @@ import {
     confirmAndRun,
     openConfirmModal,
 } from '../../overlays/confirm-modal.component';
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { IconComponent } from '../../ui/icon.component';
 import { RelativeTimeComponent } from '../../ui/relative-time.component';
@@ -26,11 +25,12 @@ import {
 
 @Component({
     selector: 'app-signage-ai',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
                 <div>
-                    <h2 class="text-2xl">
+                    <h2 class="page-heading">
                         {{ 'ADMIN.AI_PROVIDERS_HEADER' | translate }}
                     </h2>
                     <p class="text-sm opacity-60">
@@ -52,11 +52,6 @@ import {
                 </div>
             </div>
             <div class="w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 @if (provider_error()) {
                     <div
                         class="text-error/60 bg-base-200 w-full rounded-lg p-8 text-center"
@@ -116,7 +111,7 @@ import {
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 content: actions_template,
-                                size: '9rem',
+                                action_count: 3,
                                 sortable: false,
                             },
                         ]"
@@ -256,7 +251,6 @@ import {
     styles: [``],
     imports: [
         RelativeTimeComponent,
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

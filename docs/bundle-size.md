@@ -32,9 +32,9 @@ The last command makes the default subset font again from the new fonts.
 Normal builds use the checked-in fonts and do not require Python or network access
 to generate them. Do not add the original variable fonts to the build asset list.
 
-Roboto comes from `@fontsource-variable/roboto` and Fira Code from `firacode`.
-The `styles` list in `project.json` bundles their CSS. Use the font family
-`'Roboto Variable'` for Roboto.
+The `styles` list in `project.json` bundles `@fontsource-variable/rubik` and
+`@fontsource-variable/fira-code`. Use the `Rubik Variable` family for interface
+text and `Fira Code Variable` for code.
 
 ## Editors and highlighting
 

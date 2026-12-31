@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test';
 import {
     expect,
+    holdResponse,
     seedMockData,
     seedSession,
     test,
@@ -131,9 +132,112 @@ test.describe('Admin', () => {
                 /Commit hash\s*g?[0-9a-f]{7,}/,
             );
         });
+
+        test('keeps wide tables and code inside the changelog on narrow screens', async ({
+            page,
+        }) => {
+            const long_name = 'service'.repeat(20);
+            await page.route('**/CHANGELOG.md', (route) =>
+                route.fulfill({
+                    contentType: 'text/markdown',
+                    body: [
+                        '# Changelog',
+                        'All notable changes to this project will be documented in this file.',
+                        '## [1.2.3] - 2026-12-10',
+                        `| Name | Version |\n| --- | --- |\n| ${long_name} | 1.2.3 |`,
+                        '```\n' + long_name + '\n```',
+                    ].join('\n\n'),
+                }),
+            );
+            await admin.gotoSection('about');
+            await page.setViewportSize({ width: 375, height: 740 });
+            await page
+                .getByRole('button', { name: /view changelog/i })
+                .first()
+                .click();
+            const dialog = page.getByRole('dialog');
+            await expect(
+                dialog.getByRole('heading', { name: /1\.2\.3/ }),
+            ).toBeVisible();
+            await expect(
+                dialog.getByRole('heading', { name: 'Changelog', exact: true }),
+            ).toHaveCount(1);
+            await expect(dialog).not.toContainText('All notable changes');
+            const content = dialog.locator('.markdown');
+            expect(
+                await content.evaluate(
+                    (el) => el.scrollWidth <= el.clientWidth,
+                ),
+            ).toBe(true);
+            for (const selector of ['.markdown-table', 'pre']) {
+                expect(
+                    await content
+                        .locator(selector)
+                        .evaluate((el) => el.scrollWidth > el.clientWidth),
+                ).toBe(true);
+            }
+        });
+
+        test('lists each backend service in a row and scrolls to its build time', async ({
+            page,
+        }) => {
+            await admin.gotoSection('about');
+            const services = admin.section.getByRole('region', {
+                name: 'Backend Services',
+            });
+            const table = services.getByRole('table');
+            const api = table.getByRole('row').filter({ hasText: 'rest-api' });
+            await expect(api.getByRole('cell')).toHaveText([
+                'rest-api',
+                '3.15.1',
+                '2026.12',
+                '8a2b74cd',
+                /2026/,
+            ]);
+            await expect(
+                table.getByRole('row', { name: /core/ }),
+            ).toBeVisible();
+
+            await page.setViewportSize({ width: 390, height: 740 });
+            const build = api.getByRole('cell').last();
+            await expect(build).not.toBeInViewport();
+            await services.hover();
+            await page.mouse.wheel(800, 0);
+            await expect(build).toBeInViewport({ ratio: 0.99 });
+            await expect(services).toBeInViewport({ ratio: 1 });
+        });
     });
 
     test.describe('US-ADM-004: View Database Status', () => {
+        test('the tablet section menu opens Application Keys and keeps both actions in view', async ({
+            page,
+        }) => {
+            await admin.gotoSection('database');
+            await page.locator('sidebar-menu button[user]').click();
+            await page
+                .getByRole('group', { name: 'Display density' })
+                .getByText('Touch', { exact: true })
+                .click();
+            await page.keyboard.press('Escape');
+            await page.setViewportSize({ width: 768, height: 850 });
+            const first = await admin.exportZoneTreeButton.boundingBox();
+            const second = await admin.importZoneTreeButton.boundingBox();
+            expect(
+                first.x + first.width <= second.x ||
+                    first.y + first.height <= second.y,
+            ).toBe(true);
+            await page.getByRole('button', { name: 'Manage Instance' }).click();
+            await page
+                .getByRole('menuitem', { name: 'Application Keys' })
+                .click();
+            await page.setViewportSize({ width: 320, height: 640 });
+            for (const name of ['Add App Key', 'Quick Create']) {
+                await expect(
+                    admin.section.getByRole('button', { name }),
+                ).toBeInViewport({ ratio: 1 });
+            }
+        });
+
         test('AC-ADM-004-4: export asks for the parent zones first', async () => {
             await admin.gotoSection('database');
             await admin.exportZoneTreeButton.click();
@@ -161,6 +265,33 @@ test.describe('Admin', () => {
     });
 
     test.describe('Build Jobs', () => {
+        test('floats progress at the bottom of the jobs panel while it loads', async ({
+            page,
+        }) => {
+            const release = await holdResponse(page, 'build_jobs');
+            await admin.gotoSection('build-jobs');
+            const panel = admin.section.getByRole('tabpanel');
+            const bar = page.getByRole('main').getByRole('progressbar');
+            await expect(bar).toBeInViewport({ ratio: 1 });
+            await expect(bar).toHaveCSS('pointer-events', 'none');
+            const bounds = await panel.boundingBox();
+            const progress = await bar.boundingBox();
+            if (!bounds || !progress)
+                throw new Error(
+                    'Expected the jobs panel and loading bar to be visible',
+                );
+            expect(
+                bounds.y + bounds.height - progress.y - progress.height,
+            ).toBeCloseTo(16, 0);
+            expect(progress.x + progress.width / 2).toBeCloseTo(
+                bounds.x + bounds.width / 2,
+                0,
+            );
+            await release();
+            await expect(bar).toBeHidden();
+            await expect(panel).toContainText('drivers/place/meet.cr');
+        });
+
         test('lists the build jobs and cancels one', async ({ page }) => {
             await admin.gotoSection('build-jobs');
             const row = await admin.tableRow(
@@ -337,6 +468,26 @@ test.describe('Admin', () => {
         test.beforeEach(async ({ page }) => {
             await seedMockData(page, 'device_proxies', DEVICE_PROXIES);
             await admin.gotoSection('device-proxies');
+        });
+
+        test('a narrow row keeps the proxy name visible and puts actions in details', async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width: 320, height: 640 });
+            await expect(
+                admin.section.getByText('E2E Lobby Camera'),
+            ).toBeInViewport({
+                ratio: 1,
+            });
+            const edit = admin.deviceProxyEditButton('E2E Lobby Camera');
+            await expect(edit).toBeHidden();
+            await admin.section
+                .getByRole('button', { name: 'Show details' })
+                .click();
+            await edit.click();
+            await expect(admin.dialog.getByLabel('Name')).toHaveValue(
+                'E2E Lobby Camera',
+            );
         });
 
         test('lists the proxies of the login domain without secret values', async () => {

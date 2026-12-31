@@ -7,7 +7,6 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
 import { IconComponent } from '../ui/icon.component';
@@ -17,12 +16,13 @@ import { SystemStateService } from './system-state.service';
 
 @Component({
     selector: 'system-zones',
+    host: { '[class.section-loading]': 'loading().zones' },
     template: `
         <div class="flex h-full w-full flex-col">
             <section class="mt-4 mb-2 flex items-center space-x-2 px-4">
                 <item-search-field
                     [placeholder]="'SYSTEMS.ZONE_SEARCH' | translate"
-                    class="h-12 flex-1"
+                    class="h-(--control-height) flex-1"
                     [query_fn]="query_fn"
                     [exclude]="exclude_fn"
                     [clear_on_select]="true"
@@ -30,7 +30,7 @@ import { SystemStateService } from './system-state.service';
                     (ngModelChange)="addPendingZone($event)"
                 />
             </section>
-            <section class="mb-2 flex items-center space-x-2 px-4">
+            <section class="mb-2 flex flex-wrap gap-2 px-4">
                 <button
                     btn
                     ripple
@@ -62,25 +62,16 @@ import { SystemStateService } from './system-state.service';
                 </button>
             </section>
             @if (zone_issues()) {
-                <div
-                    class="item-center border-warning bg-warning/10 mx-4 mb-2 flex gap-2 overflow-hidden rounded-sm border"
-                >
-                    <div
-                        class="bg-warning text-warning-content flex h-full items-center p-1 text-2xl"
-                    >
+                <div class="inline-alert warning mx-4 mb-2">
+                    <div class="alert-icon">
                         <icon>brightness_alert</icon>
                     </div>
-                    <div class="mono px-2 py-3 text-xs">
+                    <div class="alert-message">
                         {{ zone_issues() }}
                     </div>
                 </div>
             }
             <section class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading().zones"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="viewing_original() ? original_zones() : zones()"
@@ -103,7 +94,7 @@ import { SystemStateService } from './system-state.service';
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '3.5rem',
+                            action_count: 1,
                             content: actions_template,
                             show: zones().length > 1,
                         },
@@ -116,7 +107,7 @@ import { SystemStateService } from './system-state.service';
                 <div class="h-12 w-full"></div>
                 <ng-template #name_template let-row="row">
                     <div
-                        class="flex w-full min-w-0 flex-col items-start overflow-hidden px-4 py-2 leading-snug"
+                        class="flex w-full min-w-0 flex-col items-start overflow-hidden px-4 py-1 leading-snug"
                     >
                         <a
                             class="max-w-full truncate text-left font-medium underline"
@@ -139,7 +130,7 @@ import { SystemStateService } from './system-state.service';
                 </ng-template>
                 <ng-template #description_template let-data="data">
                     <div
-                        class="w-full overflow-hidden px-4 py-2 text-left text-xs select-text"
+                        class="w-full overflow-hidden px-4 py-1 text-left text-xs select-text"
                     >
                         {{ data }}
                         @if (!data) {
@@ -186,7 +177,6 @@ import { SystemStateService } from './system-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,
@@ -281,8 +271,9 @@ export class SystemZonesComponent {
     public readonly query_fn = (_: string, signal?: AbortSignal) =>
         queryZones({ q: _ }, { signal }).then((resp) => resp.data);
 
-    public readonly exclude_fn = (zone: Zone, __: string) =>
-        this.item.zones.indexOf(zone.id) >= 0;
+    public readonly exclude_fn = (zone: Zone) =>
+        this.item_signal()?.zones?.includes(zone.id) ||
+        this.pending_zones().some((pending) => pending.id === zone.id);
 
     public readonly removeZone = (z) =>
         z.pending
@@ -291,8 +282,10 @@ export class SystemZonesComponent {
               )
             : this._service.removeZone(z);
 
-    public readonly addPendingZone = (z) =>
-        this.pending_zones.update((pending) => [...pending, z]);
+    public addPendingZone(zone: Zone) {
+        if (this.exclude_fn(zone)) return;
+        this.pending_zones.update((pending) => [...pending, zone]);
+    }
 
     /** Adds the pending zones to the system. False when the save fails */
     public readonly savePendingZones = async () => {
@@ -341,10 +334,6 @@ export class SystemZonesComponent {
         this._drafts.current.moved = {};
         this.zone_order.set([]);
         this.pending_zones.set([]);
-    }
-
-    public get item() {
-        return this._service.active_item;
     }
 
     public async reorder([previous, current]: [number, number]) {

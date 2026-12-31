@@ -11,23 +11,23 @@ import { StorageProviderModalComponent } from './storage-provider-modal.componen
 import { PlaceStorage, queryStorage, removeStorage } from './storage.fn';
 
 import { Dialog } from '@angular/cdk/dialog';
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { RelativeTimeComponent } from '../../ui/relative-time.component';
 import { AdminDomainSelectComponent } from '../admin-domain-select.component';
 @Component({
     selector: 'app-storage',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <h2 class="text-2xl">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
+                <h2 class="page-heading">
                     {{ 'ADMIN.STORAGE_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">
                     <admin-domain-select
                         key="storage"
                         all
-                        field_class="h-12"
+                        field_class="no-subscript"
                         (changed)="loadStorage()"
                     />
                     <button
@@ -44,11 +44,6 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                 </div>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="storage_list()"
@@ -91,7 +86,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '6.5rem',
+                            action_count: 2,
                             sortable: false,
                         },
                     ]"
@@ -174,7 +169,6 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     styles: [``],
     imports: [
         RelativeTimeComponent,
-        ProgressBarComponent,
         TooltipDirective,
         AdminDomainSelectComponent,
         IconComponent,

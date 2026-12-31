@@ -3,7 +3,6 @@ import { Component, inject } from '@angular/core';
 import { HashMap } from '../common/types';
 
 import { RouterModule } from '@angular/router';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { DateFromPipe } from '../ui/pipes/date-from.pipe';
@@ -13,15 +12,11 @@ import { TriggerStateService } from './trigger-state.service';
 
 @Component({
     selector: 'trigger-systems',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="h-full w-full overflow-auto p-4">
-            <app-progress-bar
-                mode="indeterminate"
-                class="w-full"
-                [class.invisible]="!loading()"
-            />
             <simple-table
-                class="block min-w-lg text-sm"
+                class="block text-sm"
                 [data]="instances"
                 [columns]="[
                     {
@@ -35,13 +30,14 @@ import { TriggerStateService } from './trigger-state.service';
                         key: 'name',
                         name: 'TRIGGERS.FIELD_INSTANCE_NAME' | translate,
                         content: name_template,
+                        size: 'minmax(10rem, 1fr)',
                     },
                     {
                         key: 'actions',
                         name: 'COMMON.ACTIONS' | translate,
                         hide_name: true,
                         content: actions_template,
-                        size: '3.5rem',
+                        action_count: 1,
                         sortable: false,
                     },
                 ]"
@@ -107,7 +103,6 @@ import { TriggerStateService } from './trigger-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

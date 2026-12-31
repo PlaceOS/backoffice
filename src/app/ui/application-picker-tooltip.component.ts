@@ -118,20 +118,16 @@ function redirectPath(uri: string) {
     selector: 'application-picker-tooltip',
     template: `
         <div
-            class="border-base-300 bg-base-100 m-2 w-[24rem] max-w-[calc(100vw-2rem)] rounded-2xl border p-4 shadow-xl"
+            class="border-rim bg-surface m-2 w-[24rem] max-w-[calc(100vw-2rem)] rounded-lg border p-4 shadow-(--shadow-floating)"
         >
             <div class="mb-2 px-2 pt-1 text-sm font-semibold">Applications</div>
             <div>
                 @if (loading()) {
-                    <div
-                        class="text-base-content/60 px-2 py-6 text-center text-sm"
-                    >
+                    <div class="text-muted px-2 py-6 text-center text-sm">
                         Loading applications...
                     </div>
                 } @else if (!applications().length) {
-                    <div
-                        class="text-base-content/60 px-2 py-6 text-center text-sm"
-                    >
+                    <div class="text-muted px-2 py-6 text-center text-sm">
                         No applications configured for this domain.
                     </div>
                 } @else {
@@ -139,7 +135,7 @@ function redirectPath(uri: string) {
                         @for (app of visible_applications(); track app.id) {
                             <a
                                 ripple
-                                class="hover:bg-base-200 flex min-h-28 flex-col items-center justify-start rounded-2xl px-2 py-3 text-center"
+                                class="hover:bg-inset flex min-h-28 flex-col items-center justify-start rounded-2xl px-2 py-3 text-center"
                                 [href]="uri(app.redirect_uri)"
                                 (click)="close()"
                             >
@@ -155,7 +151,7 @@ function redirectPath(uri: string) {
                                         />
                                     } @else {
                                         <div
-                                            class="text-base-content/60 text-lg font-semibold uppercase"
+                                            class="text-muted text-lg font-semibold uppercase"
                                         >
                                             {{ appInitial(app.name) }}
                                         </div>
@@ -173,19 +169,19 @@ function redirectPath(uri: string) {
                         >
                             <button
                                 ripple
-                                class="hover:bg-base-200 w-24 rounded-full px-4 py-2"
+                                class="hover:bg-inset w-24 rounded-full px-4 py-2"
                                 [disabled]="page() === 0"
                                 [class.opacity-40]="page() === 0"
                                 (click)="previousPage()"
                             >
                                 Previous
                             </button>
-                            <div class="text-base-content/60">
+                            <div class="text-muted">
                                 {{ page() + 1 }} / {{ total_pages() }}
                             </div>
                             <button
                                 ripple
-                                class="hover:bg-base-200 w-24 rounded-full px-4 py-2"
+                                class="hover:bg-inset w-24 rounded-full px-4 py-2"
                                 [disabled]="page() >= total_pages() - 1"
                                 [class.opacity-40]="page() >= total_pages() - 1"
                                 (click)="nextPage()"

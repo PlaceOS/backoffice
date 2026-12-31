@@ -191,6 +191,26 @@ describe('LocaleService translations', () => {
         );
 
     beforeEach(() => localStorage.clear());
+
+    it('can explain how to recover before the locale file loads', async () => {
+        const service = new LocaleService();
+        const keys = [
+            'STARTUP_ERROR',
+            'RETRY',
+            'SERVER_UNREACHABLE',
+            'UPDATE_AVAILABLE',
+            'UPDATE_MESSAGE',
+            'REFRESH_APP',
+            'FORBIDDEN',
+            'INVALID_PAGE_PERMISSIONS',
+            'CONTACT_ADMIN',
+        ];
+        const messages = keys.map((key) => service.get('COMMON.' + key));
+        await service.ready;
+        expect(messages).toEqual(
+            keys.map((key) => service.get('COMMON.' + key)),
+        );
+    });
     afterEach(() => {
         vi.unstubAllGlobals();
         localStorage.clear();

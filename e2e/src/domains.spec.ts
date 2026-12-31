@@ -195,7 +195,7 @@ test.describe('Domains', () => {
 
             // The list is empty while it loads, so wait for the load to end
             await expect(
-                domains.tabContent.locator('app-progress-bar'),
+                domains.page.getByRole('main').getByRole('progressbar'),
             ).toBeHidden();
             await expect(domains.tabContent).toContainText(
                 'No users associated with this domain',

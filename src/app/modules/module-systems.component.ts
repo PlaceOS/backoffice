@@ -3,7 +3,6 @@ import { Component, computed, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { IconComponent } from '../ui/icon.component';
 import { DateFromPipe } from '../ui/pipes/date-from.pipe';
 import { SimpleTableComponent } from '../ui/simple-table.component';
@@ -12,10 +11,11 @@ import { ModuleStateService } from './module-state.service';
 
 @Component({
     selector: 'module-systems',
+    host: { '[class.section-loading]': 'loading() === true' },
     template: `
-        <div class="p-4">
+        <div class="flex h-full flex-col p-4">
             <section class="mb-4 flex items-center">
-                <app-form-field class="h-12 flex-1">
+                <app-form-field class="no-subscript flex-1">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">
                             search
@@ -29,20 +29,16 @@ import { ModuleStateService } from './module-state.service';
                     />
                 </app-form-field>
             </section>
-            <section>
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="loading() !== true"
-                />
+            <section class="min-h-0 overflow-auto">
                 <simple-table
-                    class="block min-w-lg text-sm"
+                    class="block text-sm"
                     [data]="system_list()"
                     [columns]="[
                         {
                             key: 'name',
                             name: 'COMMON.FIELD_NAME' | translate,
                             content: name_template,
+                            size: 'minmax(10rem, 1fr)',
                         },
                         {
                             key: 'module_count',
@@ -94,7 +90,6 @@ import { ModuleStateService } from './module-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         FormFieldComponent,
         DateFromPipe,
         SimpleTableComponent,

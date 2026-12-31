@@ -124,7 +124,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                                 {{ playlist_names()[id] || id }}
                                             </div>
                                             <div
-                                                class="truncate text-xs opacity-30"
+                                                class="truncate text-xs text-muted"
                                             >
                                                 {{ id }}
                                             </div>
@@ -146,7 +146,7 @@ import { TranslatePipe } from '../ui/translate.pipe';
                                     </div>
                                 } @empty {
                                     <p
-                                        class="p-4 text-center text-sm opacity-30"
+                                        class="p-4 text-center text-sm text-muted"
                                     >
                                         {{
                                             'SYSTEMS.PLAYLISTS_EMPTY'

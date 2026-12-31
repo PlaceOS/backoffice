@@ -35,46 +35,37 @@ export interface ItemAction {
 @Component({
     selector: 'item-details',
     template: `
-        <div class="flex items-center justify-between gap-2 px-4 py-2">
+        <div class="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
             <div
                 class="flex max-h-[24dvh] min-w-0 flex-col gap-1.5 overflow-auto wrap-anywhere"
             >
-                <div
-                    name
-                    class="shrink-0 text-xl font-medium select-text sm:text-2xl"
-                >
+                <h1 id="item-heading" name class="shrink-0 select-text">
                     {{
                         item()?.display_name ||
                             item()?.custom_name ||
                             item()?.name ||
                             '&lt;Unnamed&gt;'
                     }}
-                </div>
+                </h1>
                 <div class="flex shrink-0 flex-wrap items-center gap-1.5">
                     <button
-                        class="mono max-w-full truncate text-xs opacity-75"
+                        class="font-code text-muted hover:text-accent max-w-full truncate focus-visible:-outline-offset-2"
                         (click)="copyID()"
                     >
                         {{ item()?.id }}
                     </button>
                     @if (driver_type) {
-                        <div
-                            class="bg-info text-info-content rounded-xl px-2 py-1 text-xs"
-                        >
+                        <div tag="info">
                             {{ driver_type }}
                         </div>
                     }
                     @if (domain) {
-                        <div
-                            class="mono bg-info text-info-content rounded-xl px-2 py-1 text-xs"
-                        >
+                        <div tag="info" class="mono">
                             {{ domain }}
                         </div>
                     }
                     @for (tag of tags; track $index) {
-                        <div
-                            class="bg-info text-info-content rounded-xl px-2 py-1 text-xs uppercase"
-                        >
+                        <div tag>
                             {{ tag }}
                         </div>
                     }
@@ -83,9 +74,9 @@ export interface ItemAction {
                         item()?.running !== undefined
                     ) {
                         <div
-                            class="bg-error text-error-content rounded-xl px-2 py-1 text-xs"
-                            [class.bg-success!]="item()?.running"
-                            [class.text-success-content!]="item()?.running"
+                            [attr.status-pill]="
+                                item()?.running ? 'success' : 'error'
+                            "
                         >
                             {{
                                 (item()?.running
@@ -96,17 +87,12 @@ export interface ItemAction {
                         </div>
                     }
                     @if (item()?.edge_id) {
-                        <div
-                            class="bg-info text-info-content rounded-xl px-2 py-1 text-xs"
-                            [appTooltip]="item()?.edge_id"
-                        >
+                        <div tag="info" [appTooltip]="item()?.edge_id">
                             {{ 'COMMON.EDGE' | translate }}
                         </div>
                     }
                     @if (item()?.tls) {
-                        <div
-                            class="bg-success text-success-content flex items-center space-x-2 rounded-xl px-2 py-1 text-xs"
-                        >
+                        <div tag="success">
                             <icon>lock</icon>
                             <div class="text">
                                 {{ 'COMMON.SECURE' | translate }}
@@ -135,7 +121,7 @@ export interface ItemAction {
                         aria-keyshortcuts="Alt+Shift+E"
                         (click)="editItem()"
                     >
-                        <icon class="text-2xl">edit</icon>
+                        <icon class="text-xl">edit</icon>
                         <div class="flex-1">
                             {{
                                 'COMMON.EDIT_TYPE' | translate: { name: type() }
@@ -150,7 +136,7 @@ export interface ItemAction {
                         class="flex items-center space-x-2"
                         (click)="newFromItem()"
                     >
-                        <icon class="text-2xl">add</icon>
+                        <icon class="text-xl">add</icon>
                         <div>
                             {{
                                 'COMMON.CREATE_FROM_TYPE'
@@ -165,7 +151,7 @@ export interface ItemAction {
                         class="flex items-center space-x-2"
                         (click)="duplicateItem()"
                     >
-                        <icon class="text-2xl">call_split</icon>
+                        <icon class="text-xl">call_split</icon>
                         <div>
                             {{
                                 'COMMON.DUPLICATE_TYPE'
@@ -179,7 +165,7 @@ export interface ItemAction {
                     class="flex items-center space-x-2"
                     (click)="exportAsTSV()"
                 >
-                    <icon class="text-2xl">download</icon>
+                    <icon class="text-xl">download</icon>
                     <div>
                         {{
                             'COMMON.EXPORT_TYPE_AS_TSV'
@@ -194,7 +180,7 @@ export interface ItemAction {
                         (click)="item.action()"
                     >
                         <icon
-                            class="text-2xl"
+                            class="text-xl"
                             [class.text-error]="item.destructive"
                             >{{ item.icon }}</icon
                         >
@@ -212,7 +198,7 @@ export interface ItemAction {
                         class="flex items-center space-x-2"
                         (click)="deleteItem()"
                     >
-                        <icon class="text-error text-2xl">delete</icon>
+                        <icon class="text-error text-xl">delete</icon>
                         <div class="flex-1">
                             {{
                                 'COMMON.DELETE_TYPE'
@@ -225,7 +211,20 @@ export interface ItemAction {
             </div>
         </ng-template>
     `,
-    styles: [``],
+    styles: `
+        h1 {
+            font: var(--font-heading);
+        }
+        @media (width < 40rem) {
+            h1 {
+                font: var(--font-section);
+            }
+        }
+        [tag] {
+            max-width: 100%;
+            white-space: normal;
+        }
+    `,
     imports: [
         TooltipDirective,
         IconComponent,

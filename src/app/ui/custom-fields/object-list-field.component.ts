@@ -50,7 +50,7 @@ import { TranslatePipe } from '../translate.pipe';
                             icon
                             ripple
                             type="button"
-                            class="border-error text-error h-12 w-12 rounded-sm border"
+                            class="border-error text-error rounded-sm border"
                             [disabled]="disabled()"
                             (click)="removeRow(row)"
                             [attr.aria-label]="

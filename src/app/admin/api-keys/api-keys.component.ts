@@ -13,24 +13,24 @@ import { SimpleTableComponent } from '../../ui/simple-table.component';
 import { TranslatePipe } from '../../ui/translate.pipe';
 import { APIKeyService } from './api-keys.service';
 
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { RelativeTimeComponent } from '../../ui/relative-time.component';
 import { AdminDomainSelectComponent } from '../admin-domain-select.component';
 @Component({
     selector: 'admin-api-keys',
+    host: { '[class.section-loading]': 'loading() === true' },
     template: `
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
                 <h2
                     #heading
                     tabindex="-1"
-                    class="text-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                    class="page-heading outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
                 >
                     {{ 'ADMIN.APP_KEYS_HEADER' | translate }}
                 </h2>
-                <div class="flex items-center space-x-2">
-                    <admin-domain-select key="api-keys" field_class="h-12" />
+                <div class="flex min-w-0 items-center gap-2">
+                    <admin-domain-select class="min-w-0" key="api-keys" field_class="no-subscript" />
                     <button
                         icon
                         default
@@ -85,11 +85,6 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                 </div>
             }
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="loading() !== true"
-                />
                 @if (load_error()) {
                     <div
                         role="alert"
@@ -166,7 +161,7 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 content: actions_template,
-                                size: '6rem',
+                                action_count: 2,
                                 sortable: false,
                             },
                         ]"
@@ -262,7 +257,6 @@ import { AdminDomainSelectComponent } from '../admin-domain-select.component';
     styles: [``],
     imports: [
         RelativeTimeComponent,
-        ProgressBarComponent,
         TooltipDirective,
         AdminDomainSelectComponent,
         TranslatePipe,

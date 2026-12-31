@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as locale from '../../../app/common/locale.service';
 import {
     SimpleTableComponent,
     splitMiddle,
@@ -127,6 +128,14 @@ describe('SimpleTableComponent', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         document.body.appendChild(fixture.nativeElement);
+        vi.spyOn(locale, 'i18n').mockImplementation(
+            (key, { position, count }) =>
+                key === 'COMMON.ROW_MOVED'
+                    ? `Position ${position} of ${count}`
+                    : key,
+        );
+        const status: HTMLElement =
+            fixture.nativeElement.querySelector('[role="status"]');
         const moves: [number, number][] = [];
         component.ondrop.subscribe((move) => moves.push(move));
         const handle = (i: number) =>
@@ -149,13 +158,28 @@ describe('SimpleTableComponent', () => {
         await fixture.whenStable();
         expect(document.activeElement).toBe(handle(1));
 
-        // A cancelled move leaves the data as it was and focus where it is
-        press(1, 'ArrowDown');
+        expect(status.textContent).toBe('Position 2 of 3');
+        const first = status.firstChild;
+
+        // The same destination must be announced again for a different row.
+        press(2, 'ArrowUp');
+        fixture.componentRef.setInput('data', [rows[1], rows[2], rows[0]]);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(status.textContent).toBe('Position 2 of 3');
+        expect(status.firstChild).not.toBe(first);
+        const second = status.firstChild;
+
+        // Cancel leaves the data untouched. Deleting the middle row later
+        // puts the last row at the requested index without a keyboard move.
+        press(2, 'ArrowUp');
+        component.cancelMove();
         handle(0).focus();
-        fixture.componentRef.setInput('data', [rows[1], rows[0], rows[2]]);
+        fixture.componentRef.setInput('data', [rows[1], rows[0]]);
         fixture.detectChanges();
         await fixture.whenStable();
         expect(document.activeElement).toBe(handle(0));
+        expect(status.firstChild).toBe(second);
         fixture.nativeElement.remove();
     });
 
@@ -669,7 +693,8 @@ describe('SimpleTableComponent', () => {
             fixture.detectChanges();
             await fixture.whenStable();
 
-            const empty_el = fixture.nativeElement.querySelector('.opacity-30');
+            const empty_el =
+                fixture.nativeElement.querySelector('[role="cell"]');
             expect(empty_el).toBeTruthy();
             expect(empty_el.textContent.trim()).toBe('No data to list');
         });
@@ -683,7 +708,8 @@ describe('SimpleTableComponent', () => {
             fixture.detectChanges();
             await fixture.whenStable();
 
-            const empty_el = fixture.nativeElement.querySelector('.opacity-30');
+            const empty_el =
+                fixture.nativeElement.querySelector('[role="cell"]');
             expect(empty_el.textContent.trim()).toBe('No items found');
         });
     });

@@ -1,0 +1,130 @@
+/* PlaceOS alerts and toasts. Load after tokens.css. */
+.placeos-ui :is(.inline-alert, .toast) {
+    --message-accent: var(--message-info);
+    --message-icon-ink: white;
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    min-height: 42px;
+    overflow: hidden;
+    border: 1px solid var(--message-accent);
+    border-inline-start: 0;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--message-accent) 10%, var(--surface));
+    color: var(--text);
+    font: 400 var(--control-text) / 1.45 var(--font);
+    box-shadow: var(--shadow-flat);
+
+    &.success {
+        --message-accent: var(--message-success);
+    }
+    &:is(.warning, .warn, .pending) {
+        --message-accent: var(--message-warning);
+        --message-icon-ink: #0e132a;
+    }
+    &.error {
+        --message-accent: var(--message-error);
+    }
+}
+.placeos-ui :is(.alert-icon, .toast-icon) {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    background: var(--message-accent);
+    color: var(--message-icon-ink);
+    font-size: 24px;
+    line-height: 1;
+}
+.placeos-ui .toast-icon :is(icon, div) {
+    display: grid;
+}
+.placeos-ui :is(.alert-message, .toast-message) {
+    align-self: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px 13px;
+    overflow-wrap: anywhere;
+    color: inherit;
+}
+.placeos-ui :is(.inline-alert, .toast) > button {
+    align-self: center;
+    flex: none;
+    margin-inline-end: 6px;
+    padding: 6px 8px;
+    min-height: var(--control-height);
+    max-width: 40%;
+    overflow-wrap: anywhere;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+.placeos-ui :is(.inline-alert, .toast) > button:hover {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.placeos-ui :is(.inline-alert, .toast) > button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+.placeos-ui .toast {
+    pointer-events: auto;
+    width: fit-content;
+    min-width: min(340px, 100%);
+    max-width: min(42rem, 100%);
+    min-height: 48px;
+    box-shadow: 0 var(--raised-offset) 0
+        color-mix(in srgb, var(--message-accent) 55%, black);
+}
+.placeos-ui .toast > button {
+    text-transform: uppercase;
+}
+.placeos-ui .toast-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(calc(42rem + 32px), 100vw);
+    padding: 8px 16px;
+    margin-bottom: max(22px, env(safe-area-inset-bottom));
+    max-height: 70dvh;
+    overflow-y: auto;
+}
+.placeos-ui .toast-slot {
+    max-width: 100%;
+    min-width: min(340px, 100%);
+}
+
+.placeos-ui .inline-alert {
+    animation: message-in var(--navigate);
+}
+.placeos-ui .inline-alert.message-leave {
+    animation: message-out var(--navigate);
+}
+.placeos-ui .success .alert-icon > div,
+.placeos-ui .success .toast-icon > icon {
+    animation: confirm-mark var(--spring);
+}
+@keyframes message-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+@keyframes message-out {
+    to {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+@keyframes confirm-mark {
+    from {
+        transform: scale(0.7);
+    }
+    65% {
+        transform: scale(1.1);
+    }
+}

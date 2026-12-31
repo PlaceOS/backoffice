@@ -36,7 +36,29 @@ const CLUSTER_ID = 'core-mock';
 registerMockEndpoint({
     path: `${API}/cluster/versions`,
     method: 'GET',
-    callback: () => [],
+    callback: () => [
+        {
+            service: 'rest-api',
+            version: '3.15.1',
+            platform_version: '2026.12',
+            commit: '8a2b74cd9ec6',
+            build_time: '2026-12-08T02:05:00Z',
+        },
+        {
+            service: 'core',
+            version: '2.8.0',
+            platform_version: '2026.12',
+            commit: 'f55e320647ea',
+            build_time: '2026-12-07T23:10:00Z',
+        },
+        {
+            service: 'triggers',
+            version: '1.12.3',
+            platform_version: '2026.12',
+            commit: 'ecb619ab37ca',
+            build_time: '2026-12-07T22:45:00Z',
+        },
+    ],
 });
 
 /** Driver files whose process was terminated */

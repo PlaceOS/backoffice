@@ -9,7 +9,6 @@ import {
 import { copyText } from '../../common/clipboard';
 import { i18n } from '../../common/locale.service';
 import { tenancyEnforced } from '../../common/organisation-access';
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { IconComponent } from '../../ui/icon.component';
 import { RelativeTimeComponent } from '../../ui/relative-time.component';
@@ -25,6 +24,7 @@ import {
 
 @Component({
     selector: 'admin-device-proxies',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <div
@@ -33,17 +33,18 @@ import {
                 <h2
                     #heading
                     tabindex="-1"
-                    class="text-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                    class="page-heading outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
                 >
                     {{ 'ADMIN.DEVICE_PROXIES_HEADER' | translate }}
                 </h2>
-                <div class="flex items-center space-x-2">
+                <div class="flex min-w-0 items-center gap-2">
                     <span id="device-proxies-domain" class="sr-only">{{
                         'ADMIN.DEVICE_PROXIES_DOMAIN' | translate
                     }}</span>
                     <admin-domain-select
+                        class="min-w-0"
                         key="device-proxies"
-                        field_class="h-12"
+                        field_class="no-subscript"
                         labelled_by="device-proxies-domain"
                         [options]="domain_options()"
                     />
@@ -63,7 +64,7 @@ import {
                     </button>
                 </div>
             </div>
-            <div class="mx-4 mb-2 space-y-1 text-sm opacity-70">
+            <div class="mx-4 mb-2 space-y-1 text-sm wrap-anywhere opacity-70">
                 <p>{{ 'ADMIN.DEVICE_PROXIES_INTRO' | translate }}</p>
                 @if (!enforced()) {
                     <p>{{ 'ADMIN.DEVICE_PROXIES_LOGIN_DOMAIN' | translate }}</p>
@@ -76,12 +77,7 @@ import {
                     </p>
                 }
             </div>
-            <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
+            <div class="h-1/2 min-h-40 w-full flex-1 overflow-auto px-4">
                 @if (load_error()) {
                     <div
                         role="alert"
@@ -159,11 +155,12 @@ import {
                             },
                             {
                                 key: 'actions',
+                                priority: 1,
                                 sticky: 'end',
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
                                 content: actions_template,
-                                size: '10rem',
+                                action_count: 4,
                                 sortable: false,
                             },
                         ]"
@@ -177,7 +174,7 @@ import {
             </div>
         </div>
         <ng-template #name_template let-row="row">
-            <div class="flex flex-col px-4 py-2">
+            <div class="flex min-w-0 flex-col px-4 py-2 wrap-anywhere">
                 <span>{{ row.name }}</span>
                 <code class="text-xs opacity-60">{{ row.slug }}</code>
                 @if (row.description) {
@@ -247,7 +244,7 @@ import {
             </div>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="mx-auto flex items-center gap-1 px-2 py-1">
+            <div class="mx-auto flex flex-wrap items-center gap-1 px-2 py-1">
                 <button
                     icon
                     default
@@ -315,7 +312,6 @@ import {
     imports: [
         AdminDomainSelectComponent,
         IconComponent,
-        ProgressBarComponent,
         RelativeTimeComponent,
         SimpleTableComponent,
         TooltipDirective,

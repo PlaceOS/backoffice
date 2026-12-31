@@ -33,7 +33,6 @@ import {
 import { BindingDirective } from '../ui/binding.directive';
 import { ContextMenuComponent } from '../ui/context-menu.component';
 import { MENU_POSITIONS } from '../ui/controls/overlay';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { ItemSearchFieldComponent } from '../ui/custom-fields/item-search-field.component';
 import { ExecuteMethodFieldComponent } from '../ui/custom-fields/system-exec/execute-method-field.component';
@@ -45,12 +44,13 @@ import { SystemStateService } from './system-state.service';
 
 @Component({
     selector: 'system-modules',
+    host: { '[class.section-loading]': 'loading().modules' },
     template: `
         @if (item) {
             @if (item.id && item.modules && !hide_exec) {
                 <section exec class="p-4">
                     <h3
-                        class="bg-base-200 mb-2 w-full rounded-sm p-4 text-lg font-medium"
+                        class="section-heading mb-3"
                     >
                         {{ 'COMMON.EXECUTE_COMMAND' | translate }}
                     </h3>
@@ -61,7 +61,7 @@ import { SystemStateService } from './system-state.service';
                 </section>
             }
             <h3
-                class="bg-base-200 mx-auto mb-2 flex w-[calc(100%-2rem)] items-center justify-between gap-2 rounded-sm py-2 pr-2 pl-4 text-lg font-medium"
+                class="section-heading mx-4 mb-3 flex flex-wrap items-center justify-between gap-2"
             >
                 {{ 'SYSTEMS.MODULE_LIST' | translate }}
                 <button
@@ -78,9 +78,9 @@ import { SystemStateService } from './system-state.service';
                     <icon class="text-2xl">sort</icon>
                 </button>
             </h3>
-            <section add-module class="flex w-full flex-wrap gap-2 px-4">
+            <section add-module class="@container flex flex-wrap gap-2 px-4">
                 <item-search-field
-                    class="h-12 w-full grow sm:w-auto sm:flex-1"
+                    class="h-(--control-height) w-full min-w-0 @min-[33rem]:flex-1"
                     label="module"
                     [placeholder]="'SYSTEMS.FIND_MODULE' | translate"
                     [query_fn]="query_fn"
@@ -91,7 +91,7 @@ import { SystemStateService } from './system-state.service';
                 <button
                     btn
                     ripple
-                    class="h-11 w-40 flex-1 sm:w-32 sm:flex-none"
+                    class="flex-1 @min-[33rem]:min-w-32 @min-[33rem]:flex-none"
                     [disabled]="!new_module()"
                     (click)="addModule()"
                 >
@@ -100,18 +100,13 @@ import { SystemStateService } from './system-state.service';
                 <button
                     btn
                     ripple
-                    class="h-11 w-40 flex-1 sm:w-32 sm:flex-none"
+                    class="flex-1 @min-[33rem]:min-w-32 @min-[33rem]:flex-none"
                     (click)="newModule()"
                 >
                     {{ 'COMMON.ADD_NEW' | translate }}
                 </button>
             </section>
             <section device-list class="min-h-[calc(100%-20rem)] p-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading().modules"
-                />
                 @if (module_order()) {
                     <div module-order class="mb-2 flex items-center gap-2">
                         <button
@@ -216,7 +211,7 @@ import { SystemStateService } from './system-state.service';
                                 sticky: 'end',
                                 name: 'COMMON.ACTIONS' | translate,
                                 hide_name: true,
-                                size: '6.5rem',
+                                action_count: 2,
                                 content: actions_template,
                             },
                         ]"
@@ -309,7 +304,7 @@ import { SystemStateService } from './system-state.service';
                         <input
                             type="checkbox"
                             role="switch"
-                            class="block shrink-0"
+                            class="shrink-0"
                             [disabled]="!row.running"
                             [checked]="debugging()[row.id]"
                             [attr.aria-label]="
@@ -416,7 +411,7 @@ import { SystemStateService } from './system-state.service';
     `,
     styles: [
         `
-            button[btn] {
+            [module-order] button {
                 min-width: 8rem;
             }
 
@@ -434,7 +429,6 @@ import { SystemStateService } from './system-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         CdkMenu,
         CdkMenuItem,

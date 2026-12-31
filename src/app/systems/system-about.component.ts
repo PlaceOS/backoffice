@@ -22,125 +22,127 @@ import { SystemStateService } from './system-state.service';
     template: `
         <div class="p-4">
             <section class="flex flex-col gap-2">
-                <div
-                    class="border-base-200 grid w-full gap-2 rounded-sm border p-4"
-                    [style.gridTemplateColumns]="'7.5rem auto'"
+                <dl
+                    class="record-fields"
+                    item-timestamps
+                    [created_at]="item().created_at"
+                    [updated_at]="item().updated_at"
                 >
                     @if (item()?.support_url) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.SUPPORT_URL' | translate }}
-                        </div>
-                        <a
-                            class="truncate underline select-all"
-                            [href]="item()?.support_url"
-                            target="_blank"
-                        >
-                            {{ item()?.support_url }}
-                        </a>
+                        </dt>
+                        <dd>
+                            <a
+                                class="underline select-all"
+                                [href]="item()?.support_url"
+                                target="_blank"
+                            >
+                                {{ item()?.support_url }}
+                            </a>
+                        </dd>
                     }
                     @if (item()?.email) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.BOOKABLE' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{
                                 (item()?.bookable
                                     ? 'COMMON.TRUE'
                                     : 'COMMON.FALSE'
                                 ) | translate
                             }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.signage) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.SIGNAGE' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{ 'COMMON.TRUE' | translate }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.public !== undefined) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.PUBLIC' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{
                                 (item()?.public
                                     ? 'COMMON.TRUE'
                                     : 'COMMON.FALSE'
                                 ) | translate
                             }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.code) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.CODE' | translate }}
-                        </div>
-                        <div class="select-text">{{ item()?.code }}</div>
+                        </dt>
+                        <dd class="select-text">{{ item()?.code }}</dd>
                     }
                     @if (item()?.security_groups?.length) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.SECURITY_GROUPS' | translate }}
-                        </div>
-                        <div class="flex flex-wrap gap-1">
+                        </dt>
+                        <dd class="flex flex-wrap gap-1">
                             @for (
                                 group of item()?.security_groups;
                                 track group
                             ) {
-                                <span
-                                    class="bg-base-200 rounded px-2 py-1 text-xs font-medium select-text"
-                                >
+                                <span tag class="whitespace-normal select-text">
                                     {{ group }}
                                 </span>
                             }
-                        </div>
+                        </dd>
                     }
                     @if (item()?.email) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.EMAIL' | translate }}
-                        </div>
-                        <a
-                            class="truncate underline select-all"
-                            [href]="'mailto:' + item()?.email"
-                            target="_blank"
-                            >{{ item()?.email }}</a
-                        >
+                        </dt>
+                        <dd>
+                            <a
+                                class="underline select-all"
+                                [href]="'mailto:' + item()?.email"
+                                target="_blank"
+                                >{{ item()?.email }}</a
+                            >
+                        </dd>
                     }
                     @if (item()?.capacity) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.CAPACITY' | translate }}
-                        </div>
-                        <div class="select-text">{{ item()?.capacity }}</div>
+                        </dt>
+                        <dd class="select-text">{{ item()?.capacity }}</dd>
                     }
                     @if (item()?.map_id) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.MAP_ID' | translate }}
-                        </div>
-                        <div class="value mono select-text">
+                        </dt>
+                        <dd class="value mono select-text">
                             {{ item()?.map_id }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.installed_ui_devices) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'SYSTEMS.PANEL_COUNT' | translate }}
-                        </div>
-                        <div class="select-text">
+                        </dt>
+                        <dd class="select-text">
                             {{ item()?.installed_ui_devices }}
-                        </div>
+                        </dd>
                     }
                     @if (item()?.timezone) {
-                        <div class="flex items-center text-sm font-medium">
+                        <dt>
                             {{ 'COMMON.TIMEZONE' | translate }}
-                        </div>
-                        <div class="select-text">{{ item()?.timezone }}</div>
+                        </dt>
+                        <dd class="select-text">{{ item()?.timezone }}</dd>
                     }
-                    <item-timestamps
-                        [created_at]="item().created_at"
-                        [updated_at]="item().updated_at"
-                    />
-                </div>
-                <div class="border-base-200 flex gap-2 rounded-xl border p-2">
-                    <h3 class="flex-1 p-2 text-lg font-medium">
+                </dl>
+                <div
+                    class="border-divider flex items-center gap-2 rounded-lg border px-4 py-3"
+                >
+                    <h3 class="section-heading flex-1">
                         {{ 'SYSTEMS.CONTROLS' | translate }}
                     </h3>
                     <button
@@ -168,10 +170,8 @@ import { SystemStateService } from './system-state.service';
             </section>
             @if (item()?.description) {
                 <hr class="text-base-300 my-4" />
-                <div class="border-base-200 w-full rounded-sm border">
-                    <h3
-                        class="bg-base-200 w-full rounded-sm p-4 text-lg font-medium"
-                    >
+                <div class="border-divider w-full rounded-lg border">
+                    <h3 class="section-heading px-4 pt-4">
                         {{ 'COMMON.FIELD_DESCRIPTION' | translate }}
                     </h3>
                     <div

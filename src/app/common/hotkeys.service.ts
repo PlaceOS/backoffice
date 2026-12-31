@@ -133,20 +133,14 @@ export class HotkeysService {
         return null;
     }
 
-    /**
-     * Check if an editable element is currently focused
-     * This includes input, textarea, contenteditable elements, and code editors
-     */
+    /** Keep shortcuts out of editors and controls with their own key handling. */
     private isEditableElementFocused(): boolean {
         const active = document.activeElement;
         if (!active) return false;
 
-        const tag_name = active.tagName.toLowerCase();
-
-        // Check for standard form inputs
-        if (tag_name === 'input' || tag_name === 'textarea') {
+        // A settings checkbox still needs the dialog's save shortcut.
+        if (active.matches('input:not([type="checkbox"]), textarea'))
             return true;
-        }
 
         // Check for contenteditable elements
         if ((active as HTMLElement).isContentEditable) {

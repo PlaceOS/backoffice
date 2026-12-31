@@ -3,7 +3,6 @@ import { Component, computed, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { DateFromPipe } from '../ui/pipes/date-from.pipe';
@@ -13,10 +12,11 @@ import { ZonesStateService } from './zones-state.service';
 
 @Component({
     selector: 'zone-triggers',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
-        <div class="p-4">
+        <div class="flex h-full flex-col p-4">
             <section class="mb-4 flex items-center space-x-2">
-                <app-form-field class="h-12 flex-1">
+                <app-form-field class="no-subscript flex-1">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">
                             search
@@ -33,20 +33,16 @@ import { ZonesStateService } from './zones-state.service';
                     {{ 'TRIGGERS.ADD' | translate }}
                 </button>
             </section>
-            <section>
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
+            <section class="min-h-0 overflow-auto">
                 <simple-table
-                    class="block min-w-lg text-sm"
+                    class="block text-sm"
                     [data]="triggers()"
                     [columns]="[
                         {
                             key: 'name',
                             name: 'COMMON.FIELD_NAME' | translate,
                             content: name_template,
+                            size: 'minmax(10rem, 1fr)',
                         },
                         {
                             key: 'added',
@@ -58,7 +54,7 @@ import { ZonesStateService } from './zones-state.service';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '3.5rem',
+                            action_count: 1,
                             sortable: false,
                         },
                     ]"
@@ -110,7 +106,6 @@ import { ZonesStateService } from './zones-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         FormFieldComponent,
         IconComponent,

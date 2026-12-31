@@ -42,7 +42,7 @@ import {
                 >
                     <icon>arrow_back</icon>
                 </a>
-                <h2 #heading tabindex="-1" class="text-2xl">
+                <h2 #heading tabindex="-1" class="page-heading">
                     {{ 'RECONCILIATION.RECEIPT' | translate }}
                 </h2>
             </div>
@@ -90,7 +90,7 @@ import {
                     </div>
                     <code class="break-all">{{ receipt.digest }}</code>
                 </section>
-                <section class="border-base-200 rounded-sm border p-4">
+                <section class="border-divider rounded-lg border p-4">
                     <app-reconciliation-changes
                         [data]="receipt.result"
                         [applied]="true"

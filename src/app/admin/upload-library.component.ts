@@ -21,7 +21,6 @@ import { authority, setAuthCookie, withOrganisation } from '../common/placeos';
 import { UploadsService } from '../common/uploads.service';
 import { confirmAndRun } from '../overlays/confirm-modal.component';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { RelativeTimeComponent } from '../ui/relative-time.component';
@@ -83,13 +82,14 @@ const UPLOAD_RELOAD_MS = 1000;
 
 @Component({
     selector: 'upload-library',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="flex h-full w-full flex-col">
             <!-- On a phone the search and upload go below the title -->
             <div
                 class="mt-4 mb-4 flex flex-wrap items-center justify-between gap-2 px-4"
             >
-                <h2 class="text-2xl">
+                <h2 class="page-heading">
                     {{ 'ADMIN.UPLOADS_LIB_HEADER' | translate }}
                 </h2>
                 <div class="flex min-w-0 items-center gap-2">
@@ -124,21 +124,17 @@ const UPLOAD_RELOAD_MS = 1000;
                 </div>
             </div>
             <div class="flex h-1/2 min-h-0 w-full flex-1 flex-col px-4 pb-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 @if (uploads_list().length > 0) {
                     <simple-table
-                        class="block min-h-0 w-full min-w-240 flex-1 text-sm"
-                        [virtual_row_height]="48"
+                        class="block min-h-0 w-full flex-1 text-sm"
+                        [virtual_row_height]="56"
                         [data]="uploads_list()"
                         [columns]="[
                             {
                                 key: 'file_name',
                                 name: 'COMMON.FIELD_NAME' | translate,
                                 content: name_template,
+                                size: 'minmax(16rem, 1fr)',
                             },
                             {
                                 key: 'mime_type',
@@ -167,7 +163,7 @@ const UPLOAD_RELOAD_MS = 1000;
                                 hide_name: true,
                                 sortable: false,
                                 content: actions_template,
-                                size: '11.5rem',
+                                action_count: 4,
                             },
                         ]"
                         [sortable]="true"
@@ -177,8 +173,8 @@ const UPLOAD_RELOAD_MS = 1000;
                     <div
                         class="bg-base-200 flex flex-col items-center justify-center space-y-4 rounded-xl p-16"
                     >
-                        <icon class="text-8xl opacity-30">file_upload</icon>
-                        <p class="opacity-30">
+                        <icon class="text-8xl text-muted">file_upload</icon>
+                        <p class="text-muted">
                             {{ 'ADMIN.UPLOADS_LIB_LIST_EMPTY' | translate }}
                         </p>
                     </div>
@@ -278,7 +274,6 @@ const UPLOAD_RELOAD_MS = 1000;
     `,
     imports: [
         RelativeTimeComponent,
-        ProgressBarComponent,
         TooltipDirective,
         FormFieldComponent,
         IconComponent,

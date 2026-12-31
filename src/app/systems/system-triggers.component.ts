@@ -8,7 +8,6 @@ import { i18n } from '../common/locale.service';
 import { HashMap } from '../common/types';
 import { BindingDirective } from '../ui/binding.directive';
 import { FormFieldComponent } from '../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { DateFromPipe } from '../ui/pipes/date-from.pipe';
@@ -26,10 +25,11 @@ export interface TriggerInstanceState {
 
 @Component({
     selector: 'system-triggers',
+    host: { '[class.section-loading]': 'loading().triggers' },
     template: `
         <div class="flex h-full flex-col">
             <section class="flex items-center space-x-2 p-4">
-                <app-form-field class="h-12 flex-1">
+                <app-form-field class="no-subscript flex-1">
                     <div class="prefix" prefix>
                         <icon class="relative -left-0.5 text-2xl">
                             search
@@ -47,11 +47,6 @@ export interface TriggerInstanceState {
                 </button>
             </section>
             <section class="h-1/2 max-w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading().triggers"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="triggers()"
@@ -95,7 +90,7 @@ export interface TriggerInstanceState {
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '8.75rem',
+                            action_count: 3,
                             sortable: false,
                         },
                     ]"
@@ -229,7 +224,6 @@ export interface TriggerInstanceState {
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         FormFieldComponent,
         IconComponent,

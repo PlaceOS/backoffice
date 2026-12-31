@@ -92,7 +92,23 @@ export class LocaleService {
     private _cache_time = 7 * 24 * 60 * 60 * 1000;
     private _load_promises: Record<string, Promise<void>> = {};
 
-    private _default_mappings: Record<string, string> = {};
+    /** Recovery text must work even when the locale file does not load. */
+    private _default_mappings: Record<string, string> = {
+        'COMMON.RETRY': 'Retry',
+        'COMMON.STARTUP_ERROR':
+            'Backoffice could not start. Check your connection and retry.',
+        'COMMON.SERVER_UNREACHABLE':
+            'Cannot reach the server. Some features may be unavailable.',
+        'COMMON.UPDATE_AVAILABLE': 'Update Available',
+        'COMMON.UPDATE_MESSAGE':
+            'Refresh to load the latest version of Backoffice.',
+        'COMMON.REFRESH_APP': 'Refresh',
+        'COMMON.FORBIDDEN': 'Access forbidden.',
+        'COMMON.INVALID_PAGE_PERMISSIONS':
+            'You do not have permission to view this page and your access attempt has been recorded.',
+        'COMMON.CONTACT_ADMIN':
+            'Contact your Administrator if you feel that you should have access.',
+    };
     /**
      * Resolves when the fallback translations have loaded.
      * They load lazily to keep them out of the initial bundle.

@@ -5,9 +5,7 @@ import {
     ElementRef,
     forwardRef,
     input,
-    model,
     OnChanges,
-    OnInit,
     resource,
     signal,
     SimpleChanges,
@@ -35,6 +33,7 @@ import { FormFieldComponent } from '../controls/form-field.component';
 import { OptionComponent } from '../controls/option.component';
 import { SpinnerComponent } from '../controls/spinner.component';
 import { IconComponent } from '../icon.component';
+import { TranslatePipe } from '../translate.pipe';
 
 interface SearchItem {
     readonly id: string;
@@ -74,12 +73,13 @@ function isModule(item: unknown): item is Module {
                     [attr.aria-label]="inputId() ? null : placeholder_text()"
                     [appAutocomplete]="display_list() ? undefined : auto"
                     (focus)="search_str.set(''); opened.set(true)"
+                    (input)="clearTimeout('value')"
                     (blur)="markTouched(); resetSearchString()"
                 />
                 <div class="prefix" prefix>
                     <icon class="relative -left-0.5 text-2xl">search</icon>
                 </div>
-                @if (loading()) {
+                @if (is_loading()) {
                     <div class="suffix" suffix>
                         <app-spinner diameter="16" />
                     </div>
@@ -113,7 +113,7 @@ function isModule(item: unknown): item is Module {
                     </div>
                 } @else {
                     <div
-                        class="flex min-h-48 flex-col items-center justify-center p-8 opacity-30"
+                        class="text-muted flex min-h-48 flex-col items-center justify-center p-8"
                     >
                         <p class="text-sm">
                             {{
@@ -142,6 +142,12 @@ function isModule(item: unknown): item is Module {
                             "
                         />
                     </app-option>
+                } @empty {
+                    @if (search_feedback(); as message) {
+                        <div class="select-empty" role="status">
+                            {{ message | translate }}
+                        </div>
+                    }
                 }
             </app-autocomplete>
             <ng-template #item_option let-option="option">
@@ -200,11 +206,12 @@ function isModule(item: unknown): item is Module {
         FormsModule,
         IconComponent,
         NgTemplateOutlet,
+        TranslatePipe,
     ],
 })
 export class ItemSearchFieldComponent<T extends SearchItem>
     extends AsyncHandler
-    implements OnInit, OnChanges, ControlValueAccessor
+    implements OnChanges, ControlValueAccessor
 {
     private _changed = signal(0);
     private _debounced_search = signal('');
@@ -240,8 +247,8 @@ export class ItemSearchFieldComponent<T extends SearchItem>
     );
     /** Minimum number of characters needed to start a server query */
     public readonly minLength = input(0);
-    /** Whether item list is loading */
-    public readonly loading = model<boolean>(false);
+    /** The parent can load the options independently of the search request. */
+    public readonly loading = input(false);
     /**
      * Service used for searching items. A new function queries again.
      * `signal` aborts when a newer search starts, so pass it to the request
@@ -269,28 +276,30 @@ export class ItemSearchFieldComponent<T extends SearchItem>
             const { query, options, min_length, query_fn, load } = params;
             if (!load) return [] as T[];
             const trimmed_query = query.trim();
-            this.loading.set(true);
-            try {
-                const list =
-                    options && options.length > 0
-                        ? options
-                        : !min_length || trimmed_query.length >= min_length
-                          ? await query_fn(trimmed_query, abortSignal).catch(
-                                (): T[] => [],
-                            )
-                          : [];
-                const search = trimmed_query.toLowerCase();
-                return list.filter((item: T) =>
-                    this.exclude() ? !this.exclude()(item, search) : true,
-                );
-            } finally {
-                // The newer search owns `loading` once this one is aborted
-                if (!abortSignal.aborted) this.loading.set(false);
-            }
+            if (options?.length) return options;
+            if (trimmed_query.length < min_length) return [];
+            return query_fn(trimmed_query, abortSignal);
         },
     });
-    /** Item list to display */
-    public readonly item_list = computed(() => this._items.value() || []);
+    public readonly is_loading = computed(
+        () => this.loading() || this._items.isLoading(),
+    );
+    /** Re-evaluate exclusions when the selection changes between requests. */
+    public readonly item_list = computed(() => {
+        if (!this._items.hasValue()) return [];
+        const search = this._debounced_search().trim().toLowerCase();
+        const exclude = this.exclude();
+        return this._items.value().filter((item) => !exclude?.(item, search));
+    });
+    public readonly search_feedback = computed(() => {
+        const query = this.search_str();
+        if (query !== this._debounced_search() || this.is_loading()) return '';
+        if (this._items.error()) return 'COMMON.LIST_LOAD_ERROR';
+        const length = query.trim().length;
+        return length && length >= this.minLength()
+            ? 'COMMON.NO_SEARCH_RESULTS'
+            : '';
+    });
     /** Form control on change handler */
     private _onChange: (_: T) => void;
     /** Form control on touch handler */
@@ -323,10 +332,6 @@ export class ItemSearchFieldComponent<T extends SearchItem>
         });
     }
 
-    public ngOnInit(): void {
-        this.timeout('init', () => this.resetSearchString());
-    }
-
     public ngOnChanges(changes: SimpleChanges): void {
         if (changes.options) this._changed.set(Date.now());
     }
@@ -335,13 +340,18 @@ export class ItemSearchFieldComponent<T extends SearchItem>
      * Reset the search string back to the name of the active item
      */
     public resetSearchString() {
+        if (this.clear_on_select()) {
+            // The next keystroke can arrive before ngModel updates the input.
+            this.active_item.set(null);
+            this.search_str.set('');
+            const input = this._input_el()?.nativeElement;
+            if (input) input.value = '';
+            return;
+        }
         this.timeout(
             'value',
             () => {
-                if (this.clear_on_select()) {
-                    this.active_item.set(null);
-                    this.search_str.set('');
-                } else if (this.active_item()) {
+                if (this.active_item()) {
                     this.search_str.set(
                         (this.active_item().name || this.search_str()).trim(),
                     );

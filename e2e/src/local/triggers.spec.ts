@@ -8,7 +8,7 @@ import {
 } from '../../support/api';
 import { Cleanup, expect, test } from '../../support/fixtures';
 import { FeaturePage } from '../pages';
-import { choose, confirm, setToggle } from './support/admin';
+import { choose, confirm } from './support/admin';
 
 /**
  * Triggers on the local backend. Stories: `user-stories/triggers.md`.
@@ -331,12 +331,11 @@ test.describe('Triggers on the local backend', () => {
 
             await triggers.gotoItem(trigger.id);
             await triggers.openEditModal();
-            await setToggle(
-                triggers.dialog.getByRole('checkbox', {
+            await triggers.dialog
+                .getByRole('checkbox', {
                     name: 'Enable Webhook',
-                }),
-                true,
-            );
+                })
+                .check();
             // POST is the default method. Add GET to it
             await choose(
                 page,
@@ -419,10 +418,9 @@ test.describe('Triggers on the local backend', () => {
                 dialog.locator('form[trigger-condition] app-select').first(),
                 'Particular Time',
             );
-            await setToggle(
-                dialog.getByRole('checkbox', { name: 'Recurring Schedule' }),
-                true,
-            );
+            await dialog
+                .getByRole('checkbox', { name: 'Recurring Schedule' })
+                .check();
             await choose(
                 page,
                 dialog.locator('app-select[name="type"]'),
@@ -791,15 +789,9 @@ test.describe('Triggers on the local backend', () => {
                     name: 'Enabled',
                     exact: true,
                 });
-                await expect(toggle).toHaveAttribute(
-                    'aria-checked',
-                    `${!enabled}`,
-                );
+                await expect(toggle).toBeChecked({ checked: !enabled });
                 await toggle.click();
-                await expect(toggle).toHaveAttribute(
-                    'aria-checked',
-                    `${enabled}`,
-                );
+                await expect(toggle).toBeChecked({ checked: enabled });
                 await systems.saveButton.click();
                 await expect(systems.dialog).toBeHidden();
 

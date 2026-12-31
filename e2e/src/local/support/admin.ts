@@ -89,17 +89,6 @@ export async function choose(
     await page.getByRole('option', { name: option, exact: true }).click();
 }
 
-/**
- * Switch a `settings-toggle`. It renders its state on the next change
- * detection, so `check()` sees no change and fails.
- */
-export async function setToggle(toggle: Locator, on: boolean): Promise<void> {
-    if ((await toggle.getAttribute('aria-checked')) !== `${on}`) {
-        await toggle.click();
-    }
-    await expect(toggle).toHaveAttribute('aria-checked', `${on}`);
-}
-
 /** Confirm the open confirmation modal and wait for it to close */
 export async function confirm(page: Page): Promise<void> {
     await page.locator('confirm-modal button[name="accept"]').click();

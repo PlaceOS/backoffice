@@ -6,6 +6,7 @@ import {
     endpointToStorageKey,
     generateBasicHandlers,
     generateID,
+    mockResponse,
     nameFilter,
     notFound,
     now,
@@ -341,10 +342,13 @@ registerMockEndpoint({
     path: `${BUILD_API}/monitor`,
     method: 'GET',
     callback: (event) =>
-        build_jobs().filter(
-            (job) =>
-                !event.query_params.state ||
-                job.state === event.query_params.state,
+        mockResponse(
+            'build_jobs',
+            build_jobs().filter(
+                (job) =>
+                    !event.query_params.state ||
+                    job.state === event.query_params.state,
+            ),
         ),
 });
 

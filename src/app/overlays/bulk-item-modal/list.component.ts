@@ -94,11 +94,6 @@ import { TranslatePipe } from '../../ui/translate.pipe';
         <!-- Virtual rows keep large imports to the visible inputs only -->
         <div class="flex min-h-80 max-w-full flex-1 text-sm">
             <simple-table
-                [style.min-width]="
-                    12.5 *
-                        (fields().length + (show_start_modules() ? 1 : 0) + 1) +
-                    'rem'
-                "
                 [virtual_row_height]="56"
                 [data]="list()"
                 [columns]="columns()"
@@ -209,6 +204,7 @@ export class ListComponent {
                     key: i.id,
                     name: i.name.toUpperCase(),
                     content: this._input_tmpl(),
+                    size: 'minmax(12.5rem, 1fr)',
                     sortable: true,
                 }) as TableColumn,
         );

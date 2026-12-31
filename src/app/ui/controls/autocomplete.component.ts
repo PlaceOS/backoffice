@@ -135,6 +135,19 @@ export class AutocompleteTriggerDirective<T = unknown> implements OnDestroy {
         this._overlay_ref.attach(
             new TemplatePortal(panel.template(), this._view_container),
         );
+        // A field can receive focus while its drawer is still sliding into view.
+        const animations = box
+            .closest('.cdk-dialog-container')
+            ?.getAnimations?.();
+        if (animations?.length) {
+            void Promise.allSettled(animations.map((a) => a.finished)).then(
+                () => {
+                    if (this._overlay_ref.hasAttached()) {
+                        this._overlay_ref.updatePosition();
+                    }
+                },
+            );
+        }
         panel.onPick = (option) => this._pick(option);
         this._key_manager = new ActiveDescendantKeyManager(
             panel.options as Signal<OptionComponent<T>[]>,

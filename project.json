@@ -44,8 +44,8 @@
                     }
                 ],
                 "styles": [
-                    "./node_modules/@fontsource-variable/roboto/index.css",
-                    "./node_modules/@fontsource-variable/roboto/wght-italic.css",
+                    "./node_modules/@fontsource-variable/rubik/index.css",
+                    "./node_modules/@fontsource-variable/rubik/wght-italic.css",
                     "./src/fonts/material-symbols.css",
                     "./node_modules/@fontsource-variable/fira-code/index.css",
                     "./node_modules/@angular/cdk/overlay-prebuilt.css",

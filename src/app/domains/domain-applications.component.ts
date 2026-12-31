@@ -4,7 +4,6 @@ import { type Application } from '@placeos/ts-client';
 import { copyText } from '../common/clipboard';
 import { i18n } from '../common/locale.service';
 import { HashMap } from '../common/types';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
@@ -13,6 +12,7 @@ import { DomainStateService } from './domain-state.service';
 
 @Component({
     selector: 'domain-applications',
+    host: { '[class.section-loading]': 'loading() === true' },
     template: `
         <div class="flex h-full w-full flex-col">
             <div header class="px-4 pt-4">
@@ -25,11 +25,6 @@ import { DomainStateService } from './domain-state.service';
                 </button>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4 pb-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="loading() !== true"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="applications"
@@ -77,7 +72,7 @@ import { DomainStateService } from './domain-state.service';
                             sticky: 'end',
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                             content: actions_template,
                         },
@@ -195,7 +190,6 @@ import { DomainStateService } from './domain-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         SimpleTableComponent,
         IconComponent,

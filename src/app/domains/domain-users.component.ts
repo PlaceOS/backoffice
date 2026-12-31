@@ -1,19 +1,14 @@
 import { Component, inject } from '@angular/core';
 
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { SimpleTableComponent } from '../ui/simple-table.component';
 import { TranslatePipe } from '../ui/translate.pipe';
 import { DomainStateService } from './domain-state.service';
 
 @Component({
     selector: 'domain-users',
+    host: { '[class.section-loading]': 'loading() === true' },
     template: `
         <div class="flex h-full min-h-0 w-full flex-col p-4">
-            <app-progress-bar
-                mode="indeterminate"
-                class="w-full"
-                [class.invisible]="loading() !== true"
-            />
             <simple-table
                 class="block min-h-0 w-full flex-1 text-sm"
                 [virtual_row_height]="64"
@@ -69,7 +64,7 @@ import { DomainStateService } from './domain-state.service';
             }
         `,
     ],
-    imports: [ProgressBarComponent, SimpleTableComponent, TranslatePipe],
+    imports: [SimpleTableComponent, TranslatePipe],
 })
 export class DomainUsersComponent {
     private _service = inject(DomainStateService);

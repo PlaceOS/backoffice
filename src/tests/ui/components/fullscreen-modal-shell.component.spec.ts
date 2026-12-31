@@ -170,11 +170,22 @@ describe('FullscreenModalShellComponent', () => {
         expect(ref.close).toHaveBeenCalled();
     });
 
-    it('does not close while saving', async () => {
-        const { fixture, shell } = createForm();
-        fixture.componentInstance.loading.set('Saving...');
-        await fixture.whenStable();
-        await shell.close();
-        expect(ref.close).not.toHaveBeenCalled();
-    });
+    it.each(['footer button:last-child', 'main input[type=search]'])(
+        'blocks dismissal while saving and restores focus to %s if the form stays open',
+        async (selector) => {
+            const { fixture, shell, element } = createForm();
+            const control = element.querySelector<HTMLElement>(selector);
+            control.focus();
+            fixture.componentInstance.loading.set('Saving...');
+            await fixture.whenStable();
+            await shell.close();
+            expect(ref.close).not.toHaveBeenCalled();
+            expect(document.activeElement).toBe(
+                element.querySelector('[role="status"]'),
+            );
+            fixture.componentInstance.loading.set('');
+            await fixture.whenStable();
+            expect(document.activeElement).toBe(control);
+        },
+    );
 });

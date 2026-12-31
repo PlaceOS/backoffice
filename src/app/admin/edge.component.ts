@@ -8,7 +8,6 @@ import { escapeHtml } from '../common/general';
 import { notifyError } from '../common/notifications';
 import { listShows, loadUntilShown } from '../common/search-index';
 import { confirmAndRun } from '../overlays/confirm-modal.component';
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { RelativeTimeComponent } from '../ui/relative-time.component';
@@ -18,6 +17,7 @@ import { EdgeModalComponent } from './edge-modal.component';
 
 @Component({
     selector: '[admin-edge]',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         @if (last_change()?.x_api_key) {
             @let item = last_change();
@@ -38,8 +38,8 @@ import { EdgeModalComponent } from './edge-modal.component';
             </button>
         }
         <div class="flex h-full w-full flex-col">
-            <div class="my-4 flex items-center justify-between space-x-2 px-4">
-                <h2 class="text-2xl">
+            <div class="my-4 flex flex-wrap items-center justify-between gap-2 px-4">
+                <h2 class="page-heading">
                     {{ 'ADMIN.EDGE_HEADER' | translate }}
                 </h2>
                 <div class="flex items-center space-x-2">
@@ -57,11 +57,6 @@ import { EdgeModalComponent } from './edge-modal.component';
                 </div>
             </div>
             <div class="h-1/2 w-full flex-1 overflow-auto px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
                 <simple-table
                     class="block text-sm"
                     [data]="edge_list()"
@@ -97,7 +92,7 @@ import { EdgeModalComponent } from './edge-modal.component';
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '6rem',
+                            action_count: 2,
                             sortable: false,
                         },
                     ]"
@@ -180,7 +175,6 @@ import { EdgeModalComponent } from './edge-modal.component';
     ],
     imports: [
         RelativeTimeComponent,
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

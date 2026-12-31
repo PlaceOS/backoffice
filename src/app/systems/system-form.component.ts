@@ -259,7 +259,7 @@ const TIMEZONE_OPTION_LIMIT = 50;
                             </div>
                         }
                     </div>
-                    <div class="mb-4 flex items-center space-x-4">
+                    <div class="mb-4 flex flex-wrap items-center gap-2">
                         <settings-toggle
                             [label]="'SYSTEMS.BOOKABLE' | translate"
                             class="flex-1"

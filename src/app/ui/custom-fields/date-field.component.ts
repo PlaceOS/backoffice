@@ -23,7 +23,7 @@ import { DateCalendarComponent } from './date-calendar.component';
     template: `
         <button
             type="button"
-            class="border-neutral flex h-12 w-full items-center justify-between rounded-sm border"
+            class="border-neutral flex min-h-(--control-height) w-full items-center justify-between rounded-sm border"
             customTooltip
             [content]="calendar_picker"
             yPosition="top"
@@ -32,9 +32,9 @@ import { DateCalendarComponent } from './date-calendar.component';
             ripple
         >
             <div
-                class="flex w-1/2 flex-1 flex-col truncate px-4 py-2 text-left leading-tight"
+                class="flex w-1/2 flex-1 flex-col truncate px-(--control-padding) py-1 text-left leading-tight"
             >
-                <div class="text-base font-normal">
+                <div class="text-(length:--control-text) font-normal">
                     @if (date()) {
                         {{ date() | date: 'MMMM d, yyyy' }}
                     } @else {
@@ -44,7 +44,7 @@ import { DateCalendarComponent } from './date-calendar.component';
                     }
                 </div>
             </div>
-            <div class="flex h-10 w-10 items-center justify-center text-2xl">
+            <div class="flex w-(--control-height) items-center justify-center text-(length:--icon-size)">
                 <icon>today</icon>
             </div>
         </button>

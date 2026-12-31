@@ -23,7 +23,6 @@ import {
     ConfirmModalComponent,
 } from '../../overlays/confirm-modal.component';
 import { FormFieldComponent } from '../../ui/controls/form-field.component';
-import { ProgressBarComponent } from '../../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../../ui/controls/tooltip.directive';
 import { IconComponent } from '../../ui/icon.component';
 import { SimpleTableComponent } from '../../ui/simple-table.component';
@@ -39,6 +38,7 @@ const task_details = {};
 
 @Component({
     selector: 'engine-cluster-task-list',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
         <div class="h-full w-full overflow-auto">
             <div
@@ -73,13 +73,6 @@ const task_details = {};
                         "
                     />
                 </app-form-field>
-            </div>
-            <div class="px-4">
-                <app-progress-bar
-                    mode="indeterminate"
-                    class="w-full"
-                    [class.invisible]="!loading()"
-                />
             </div>
             <div class="mb-4 w-full overflow-auto px-4">
                 <simple-table
@@ -120,7 +113,7 @@ const task_details = {};
                             name: 'COMMON.ACTIONS' | translate,
                             hide_name: true,
                             content: actions_template,
-                            size: '3.5rem',
+                            action_count: 1,
                             sortable: false,
                         },
                     ]"
@@ -187,7 +180,6 @@ const task_details = {};
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         FormFieldComponent,
         SimpleTableComponent,

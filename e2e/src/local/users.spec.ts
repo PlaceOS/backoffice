@@ -424,10 +424,7 @@ test.describe('Users on the local backend', () => {
                 await users.gotoItem(user.id);
                 await users.openEditModal();
                 await admin_toggle.click();
-                await expect(admin_toggle).toHaveAttribute(
-                    'aria-checked',
-                    `${value}`,
-                );
+                await expect(admin_toggle).toBeChecked({ checked: value });
                 await users.saveButton.click();
                 await expect(users.dialog).toBeHidden();
                 await expect

@@ -38,6 +38,7 @@ export class AuthenticatedImageDirective
     public ngOnChanges(changes: SimpleChanges) {
         if (!changes.source) return;
         this._release();
+        this._image_el.nativeElement.removeAttribute('src');
         if (this.source()) this._load();
     }
 

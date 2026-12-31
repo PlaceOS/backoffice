@@ -102,15 +102,15 @@ describe('DriverAboutComponent settings retry', () => {
 
     it('keeps the focus on a control that the user moved it to', async () => {
         const { fixture, element } = await render();
-        const update = [...element.querySelectorAll('button')].find(
-            (button) => button.textContent.trim() === 'update',
+        const action = element.querySelector<HTMLButtonElement>(
+            '[role="group"] button',
         );
-        update.focus();
+        action.focus();
 
         finishRetry();
         await fixture.whenStable();
 
         expect(element.querySelector('a-settings-form')).not.toBeNull();
-        expect(document.activeElement).toBe(update);
+        expect(document.activeElement).toBe(action);
     });
 });

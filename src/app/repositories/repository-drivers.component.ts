@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 
-import { ProgressBarComponent } from '../ui/controls/progress-bar.component';
 import { TooltipDirective } from '../ui/controls/tooltip.directive';
 import { IconComponent } from '../ui/icon.component';
 import { DriverFormatPipe } from '../ui/pipes/driver-format.pipe';
@@ -10,16 +9,12 @@ import { RepositoriesStateService } from './repositories-state.service';
 
 @Component({
     selector: 'repository-drivers',
+    host: { '[class.section-loading]': 'loading()' },
     template: `
-        <div class="h-full w-full overflow-auto p-4">
+        <div class="flex h-full w-full flex-col overflow-auto p-4">
             <h3 class="mb-2 text-lg font-medium">
                 {{ 'REPOS.AVAILABLE_DRIVERS' | translate }}
             </h3>
-            <app-progress-bar
-                mode="indeterminate"
-                class="w-full"
-                [class.invisible]="!loading()"
-            />
             @if (driver_list_error()) {
                 <div
                     class="border-error bg-error/10 text-error my-4 rounded-sm border p-3 text-sm"
@@ -38,7 +33,7 @@ import { RepositoriesStateService } from './repositories-state.service';
                 </div>
             }
             <simple-table
-                class="block min-w-lg text-sm"
+                class="block min-h-0 overflow-auto text-sm"
                 [data]="driver_list"
                 [columns]="[
                     {
@@ -50,7 +45,7 @@ import { RepositoriesStateService } from './repositories-state.service';
                         key: 'actions',
                         name: 'COMMON.ACTIONS' | translate,
                         hide_name: true,
-                        size: '3.25rem',
+                        action_count: 1,
                         sortable: false,
                         content: actions_template,
                     },
@@ -61,7 +56,7 @@ import { RepositoriesStateService } from './repositories-state.service';
             <div class="h-8 w-full"></div>
             <ng-template #name_template let-row="row">
                 <div
-                    class="flex items-center px-4 py-3 font-mono text-sm"
+                    class="flex items-center px-4 py-3 font-mono text-sm wrap-anywhere"
                     [innerHTML]="row | driverFormat"
                 ></div>
             </ng-template>
@@ -93,7 +88,6 @@ import { RepositoriesStateService } from './repositories-state.service';
         `,
     ],
     imports: [
-        ProgressBarComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,

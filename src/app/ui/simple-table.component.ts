@@ -23,6 +23,8 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
+import { DisplayDensityService } from '../common/display-density.service';
+import { i18n } from '../common/locale.service';
 import { Subscribable } from '../common/signals';
 import { CustomTooltipComponent } from './custom-tooltip.component';
 import { IconComponent } from './icon.component';
@@ -37,6 +39,8 @@ export interface TableColumn {
     sort_fn?: (a: unknown, b: unknown) => number;
     content?: string | TemplateRef<unknown> | Component;
     size?: string;
+    /** Size the column for this many icon buttons at the current density. */
+    action_count?: number;
     show?: boolean;
     /**
      * Pin the column to an edge while the table scrolls sideways. A pinned
@@ -132,13 +136,16 @@ export function splitMiddle(text: string): [string, string] {
 @Component({
     selector: 'simple-table',
     template: `
+        @if (can_reorder()) {
+            <span #move_status class="sr-only" role="status"></span>
+        }
         <div
             role="table"
             [attr.aria-rowcount]="
-                virtual_enabled() ? data_view().length + 1 : null
+                virtual_enabled() && data_length() ? data_length() + 1 : null
             "
             [class.virtual-table]="virtual_enabled()"
-            class="border-base-200 grid overflow-clip rounded-lg border text-left"
+            class="border-divider grid rounded-lg border text-left"
             [style.gridTemplateColumns]="column_template()"
             cdkDropList
             (cdkDropListDropped)="
@@ -153,7 +160,7 @@ export function splitMiddle(text: string): [string, string] {
                 @if (can_reorder()) {
                     <div
                         role="columnheader"
-                        class="border-base-200 sticky top-0 flex min-h-full items-center justify-between border-b px-2"
+                        class="border-divider sticky top-0 flex items-center justify-between border-b px-2"
                         [class.sticky-start]="sticky().lead"
                         [style.left]="sticky().lead?.[0]"
                         [style.gridArea]="gridSquare(1, 1)"
@@ -166,7 +173,7 @@ export function splitMiddle(text: string): [string, string] {
                 @if (expandable()) {
                     <div
                         role="columnheader"
-                        class="border-base-200 sticky top-0 flex min-h-full items-center justify-center border-b"
+                        class="border-divider sticky top-0 flex items-center justify-center border-b"
                         [class.sticky-start]="sticky().lead"
                         [style.left]="sticky().lead?.[expand_column()]"
                         [style.gridArea]="gridSquare(1, 1 + expand_column())"
@@ -205,7 +212,7 @@ export function splitMiddle(text: string): [string, string] {
                         header
                         role="columnheader"
                         [id]="'column-' + column.key"
-                        class="border-base-200 sticky top-0 flex min-h-full min-w-0 border-b"
+                        class="border-divider sticky top-0 flex min-w-0 border-b"
                         [style.gridArea]="gridSquare(1, 1 + lead_count() + i)"
                         [attr.aria-sort]="
                             sorted
@@ -225,19 +232,19 @@ export function splitMiddle(text: string): [string, string] {
                             <button
                                 type="button"
                                 ripple
-                                class="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left"
+                                class="flex w-full items-center justify-between gap-2 px-4 py-1 text-left"
                                 [class.flex-row-reverse]="
                                     column.align === 'end'
                                 "
                                 (click)="setSort(column.key)"
                             >
                                 <span
-                                    class="text-xs font-medium tracking-wider uppercase"
+                                    class="text-[0.8125rem] font-medium"
                                     [class.sr-only]="column.hide_name"
                                 >
                                     {{ column.name || column.key }}
                                 </span>
-                                <icon class="text-[1.25em]">
+                                <icon class="text-(length:--icon-size)">
                                     {{
                                         sorted && sort()?.reverse
                                             ? 'arrow_upward'
@@ -247,7 +254,7 @@ export function splitMiddle(text: string): [string, string] {
                             </button>
                         } @else {
                             <span
-                                class="flex w-full items-center px-4 py-2.5 text-xs font-medium tracking-wider uppercase"
+                                class="flex w-full items-center px-4 py-1 text-[0.8125rem] font-medium"
                                 [class.justify-end]="column.align === 'end'"
                                 [class.sr-only]="column.hide_name"
                             >
@@ -257,12 +264,12 @@ export function splitMiddle(text: string): [string, string] {
                     </div>
                 }
             </div>
-            @if (virtual_enabled()) {
+            @if (virtual_enabled() && data_length()) {
                 <cdk-virtual-scroll-viewport
-                    [itemSize]="virtual_row_height()"
-                    [minBufferPx]="virtual_row_height() * 4"
-                    [maxBufferPx]="virtual_row_height() * 8"
-                    style="grid-column: 1 / -1; min-height: 0; height: 100%"
+                    [itemSize]="row_height()"
+                    [minBufferPx]="row_height() * 4"
+                    [maxBufferPx]="row_height() * 8"
+                    [style.height.px]="data_length() * row_height()"
                 >
                     <div
                         *cdkVirtualFor="
@@ -272,7 +279,7 @@ export function splitMiddle(text: string): [string, string] {
                         "
                         role="row"
                         class="grid overflow-hidden"
-                        [style.height.px]="virtual_row_height()"
+                        [style.height.px]="row_height()"
                         [style.gridTemplateColumns]="column_template()"
                         [attr.aria-rowindex]="i + 2"
                     >
@@ -308,7 +315,7 @@ export function splitMiddle(text: string): [string, string] {
                             <div
                                 role="cell"
                                 handle
-                                class="border-base-200 flex min-h-full items-center justify-center px-1"
+                                class="border-divider flex items-center justify-center px-1"
                                 [style.gridColumn]="'1 / 2'"
                                 [class.border-b]="
                                     i !== data_length() - 1 &&
@@ -331,7 +338,7 @@ export function splitMiddle(text: string): [string, string] {
                                     (keydown.arrowup)="moveRow(i, -1, $event)"
                                     (keydown.arrowdown)="moveRow(i, 1, $event)"
                                 >
-                                    <icon class="text-xl">drag_indicator</icon>
+                                    <icon>drag_indicator</icon>
                                 </button>
                             </div>
                             <ng-container
@@ -358,7 +365,7 @@ export function splitMiddle(text: string): [string, string] {
                     <div
                         role="cell"
                         [style.gridColumn]="'1 / -1'"
-                        class="flex items-center justify-center p-4 opacity-30"
+                        class="empty text-muted flex items-center justify-center p-4 text-center"
                     >
                         {{ empty_message() }}
                     </div>
@@ -376,7 +383,7 @@ export function splitMiddle(text: string): [string, string] {
             @if (expandable()) {
                 <div
                     role="cell"
-                    class="border-base-200 flex min-h-full items-center justify-center"
+                    class="border-divider flex items-center justify-center"
                     [style.gridColumn]="gridColumn(expand_column())"
                     [class.border-b]="!last && !open"
                     [class.sticky-start]="sticky().lead"
@@ -398,7 +405,7 @@ export function splitMiddle(text: string): [string, string] {
                         (click)="toggleDetails(row)"
                     >
                         <icon
-                            class="text-xl transition-transform motion-reduce:transition-none"
+                            class="text-(length:--icon-size) transition-transform motion-reduce:transition-none"
                             [class.rotate-90]="open"
                         >
                             chevron_right
@@ -410,7 +417,7 @@ export function splitMiddle(text: string): [string, string] {
                 @let pin = sticky().columns[j];
                 <div
                     role="cell"
-                    class="border-base-200 flex min-h-full min-w-0 items-center"
+                    class="border-divider flex min-w-0 items-center"
                     [class.justify-between]="column.align !== 'end'"
                     [class.justify-end]="column.align === 'end'"
                     [class.tabular-nums]="column.align === 'end'"
@@ -436,14 +443,14 @@ export function splitMiddle(text: string): [string, string] {
                 <dl
                     row-details
                     [id]="'row-details-' + i"
-                    class="border-base-200 m-0 grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-1 py-2 pr-4 pl-10"
+                    class="border-divider m-0 grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-1 py-2 pr-4 pl-10"
                     [style.gridColumn]="'1 / -1'"
                     [class.border-b]="!last"
                     [attr.data-row]="i"
                 >
                     @for (column of collapsed_columns(); track column.key) {
                         <div class="min-w-0">
-                            <dt class="px-4 text-xs opacity-60">
+                            <dt class="text-muted px-4 text-xs">
                                 {{ column.name || column.key }}
                             </dt>
                             <dd class="m-0 flex min-h-8 items-center">
@@ -465,7 +472,7 @@ export function splitMiddle(text: string): [string, string] {
                 @default {
                     @let value = row[column.key];
                     @if (isEmptyValue(value)) {
-                        <span class="px-4 py-3 opacity-50">
+                        <span class="text-muted px-4 py-3">
                             <span aria-hidden="true">&mdash;</span>
                             <span class="sr-only">
                                 {{ 'COMMON.EMPTY' | translate }}
@@ -488,7 +495,9 @@ export function splitMiddle(text: string): [string, string] {
                             {{ value }}
                         </span>
                     } @else {
-                        <div class="px-4 py-3">{{ value }}</div>
+                        <div class="min-w-0 px-4 py-3 wrap-anywhere">
+                            {{ value }}
+                        </div>
                     }
                 }
                 @case ('template') {
@@ -512,9 +521,9 @@ export function splitMiddle(text: string): [string, string] {
         <!-- Popup of the header "+N" button: the folded columns -->
         <ng-template #hidden_columns_popup>
             <div
-                class="bg-base-100 border-base-300 mt-1 flex w-64 flex-col gap-2 rounded-lg border p-3 text-sm shadow-lg"
+                class="bg-surface border-rim mt-1 flex w-64 flex-col gap-2 rounded-lg border p-3 text-sm shadow-(--shadow-floating)"
             >
-                <p class="m-0 text-xs opacity-70">
+                <p class="text-muted m-0 text-xs">
                     {{ 'COMMON.HIDDEN_COLUMNS_INFO' | translate }}
                 </p>
                 <ul class="m-0 flex list-none flex-col gap-1 p-0">
@@ -545,32 +554,42 @@ export function splitMiddle(text: string): [string, string] {
             :host {
                 display: block;
                 min-width: 100%;
-                --table-background: var(--base-100);
-                --table-tint: color-mix(
-                    in srgb,
-                    var(--base-content) 4%,
-                    transparent
-                );
+                container-type: inline-size;
+                --table-background: var(--surface);
+                --table-tint: color-mix(in srgb, var(--accent) 6%, transparent);
             }
-            /*
-             * Never narrower than its columns. Pages set a fixed minimum width,
-             * and a wide cell (e.g. a long address) would otherwise push the
-             * last columns out of the clipped table. Text that can wrap still
-             * wraps, as this is the min-content width.
-             */
+            [role='table'] {
+                font-size: var(--control-text);
+            }
+            /* Standard tables pin their headers and columns to the page scroller. */
             :host > [role='table']:not(.virtual-table) {
                 min-width: min-content;
+                overflow: clip;
+                /* Size the row, so wrapped cells can grow together on resize. */
+                grid-template-rows: auto;
+                grid-auto-rows: minmax(var(--table-row-height), auto);
             }
 
             :host:has(.virtual-table) {
                 height: 100%;
                 min-height: 0;
-                overflow: hidden;
             }
+            /* Scroll header and rows sideways together, inside the border. */
             .virtual-table {
-                height: 100%;
-                width: 100%;
-                grid-template-rows: auto minmax(0, 1fr);
+                max-height: 100%;
+                grid-template-rows: max-content minmax(0, 1fr);
+                overflow: auto;
+            }
+            [role='cell'].empty {
+                position: sticky;
+                left: 0;
+                max-width: calc(100cqi - 2px);
+            }
+            /* Short lists end at the last row. Only the body scrolls vertically. */
+            cdk-virtual-scroll-viewport {
+                grid-column: 1 / -1;
+                min-height: 0;
+                max-height: 100%;
             }
             /*
              * Layers, low to high: body cells 0, pinned body cells 5, column
@@ -584,13 +603,11 @@ export function splitMiddle(text: string): [string, string] {
             }
             /* Quiet header: small muted text on a light tint. Opaque, as it is sticky. */
             [role='columnheader'] {
+                min-height: var(--control-height);
                 z-index: 10;
-                color: color-mix(in srgb, var(--base-content) 65%, transparent);
-                background-color: color-mix(
-                    in srgb,
-                    var(--base-content) 4%,
-                    var(--table-background)
-                );
+                overflow-wrap: anywhere;
+                color: var(--muted);
+                background-color: var(--canvas);
             }
             [role='columnheader'].active {
                 color: var(--base-content);
@@ -604,7 +621,7 @@ export function splitMiddle(text: string): [string, string] {
             }
             [header].active icon {
                 opacity: 1;
-                color: var(--primary);
+                color: var(--accent);
             }
             /*
              * Lines only between rows, so tint the row under the pointer. The
@@ -632,10 +649,10 @@ export function splitMiddle(text: string): [string, string] {
             /* A line or shadow shows that columns are out of view under a pinned edge */
             @supports not (animation-timeline: scroll()) {
                 [sticky-edge='start'] {
-                    border-right: 1px solid var(--base-200);
+                    border-right: 1px solid var(--divider);
                 }
                 [sticky-edge='end'] {
-                    border-left: 1px solid var(--base-200);
+                    border-left: 1px solid var(--divider);
                 }
             }
             @supports (animation-timeline: scroll()) {
@@ -654,15 +671,13 @@ export function splitMiddle(text: string): [string, string] {
                 }
                 1%,
                 to {
-                    box-shadow: 6px 0 8px -6px
-                        color-mix(in srgb, black 30%, transparent);
+                    box-shadow: 6px 0 8px -6px var(--shade);
                 }
             }
             @keyframes table-edge-end {
                 from,
                 99% {
-                    box-shadow: -6px 0 8px -6px
-                        color-mix(in srgb, black 30%, transparent);
+                    box-shadow: -6px 0 8px -6px var(--shade);
                 }
                 to {
                     box-shadow: none;
@@ -688,7 +703,7 @@ export function splitMiddle(text: string): [string, string] {
             [handle] button {
                 cursor: grab;
                 opacity: 0.4;
-                transition: opacity 120ms;
+                transition: opacity var(--hover);
             }
             [role='row']:hover [handle] button,
             [handle] button:focus-visible {
@@ -717,8 +732,15 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
     public readonly columns = input<TableColumn[]>([]);
     public readonly sortable = input(false);
     public readonly can_reorder = input(false);
-    /** Fixed row height in pixels. Zero keeps the standard table layout. */
+    /** Row height at standard density. Zero disables virtual scrolling. */
     public readonly virtual_row_height = input(0);
+    private readonly _display = inject(DisplayDensityService);
+    // Preserve the extra space requested by tables with two lines or avatars.
+    public readonly row_height = computed(
+        () =>
+            this._display.row_height() +
+            Math.max(0, this.virtual_row_height() - 56),
+    );
     public readonly virtual_enabled = computed(
         () => this.virtual_row_height() > 0 && !this.can_reorder(),
     );
@@ -731,7 +753,17 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
     public readonly ondrop = output<[number, number]>();
 
     public readonly active_columns = computed(() =>
-        this.columns().filter((_) => _.show !== false),
+        this.columns()
+            .filter((_) => _.show !== false)
+            .map((column) => {
+                const count = column.action_count;
+                if (!count) return column;
+                // Action groups use px-2 on each side and gap-1 between buttons.
+                const width =
+                    count * this._display.control_height() +
+                    (1 + (count - 1) / 4) * this._rem;
+                return { ...column, size: width + 'px' };
+            }),
     );
     /** Sorted column. Bind it to keep the sort when the page closes. */
     public readonly sort = model<TableSort>(null);
@@ -933,6 +965,8 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
 
     private readonly _el = inject<ElementRef<HTMLElement>>(ElementRef);
     private _hover_row = -1;
+    private readonly _move_status =
+        viewChild<ElementRef<HTMLElement>>('move_status');
     /** Keyboard move waiting for the parent to update the data */
     private _pending_move: { index: number; row: string } | null = null;
 
@@ -991,6 +1025,14 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
             if (!move) return;
             this._pending_move = null;
             if (JSON.stringify(rows[move.index]) !== move.row) return;
+            // Keep each move independent of success toasts. Replace the text node
+            // so two moves to the same position both update the live region.
+            this._move_status()?.nativeElement.replaceChildren(
+                i18n('COMMON.ROW_MOVED', {
+                    position: move.index + 1,
+                    count: rows.length,
+                }),
+            );
             afterNextRender(
                 () => {
                     const active = document.activeElement;
@@ -1042,7 +1084,8 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
     public readonly column_template = computed(() => {
         const template = this.visible_columns().map(
             (_) =>
-                _.size || (this.virtual_enabled() ? 'minmax(0, 1fr)' : 'auto'),
+                _.size ||
+                (this.virtual_enabled() ? 'minmax(10rem, 1fr)' : 'auto'),
         );
         return [...this._lead(), ...template].join(' ');
     });
@@ -1104,6 +1147,11 @@ export class SimpleTableComponent<T = Record<string, unknown>> {
         ];
         const cut = parts.some((_) => _.scrollWidth > _.clientWidth);
         element.title = cut ? element.textContent.trim() : '';
+    }
+
+    /** A cancelled or failed confirmation leaves the data unchanged. */
+    public cancelMove() {
+        this._pending_move = null;
     }
 
     /** Move a row up or down with the keyboard, like a drag and drop */

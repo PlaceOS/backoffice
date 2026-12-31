@@ -40,7 +40,7 @@
         "@angular/language-service": "22.2.3",
         "@eslint/js": "^9.8.0",
         "@fontsource-variable/fira-code": "^5.3.0",
-        "@fontsource-variable/roboto": "^5.3.0",
+        "@fontsource-variable/rubik": "5.3.1",
         "@nx/angular": "23.3.0",
         "@nx/devkit": "23.3.0",
         "@nx/eslint": "23.3.0",

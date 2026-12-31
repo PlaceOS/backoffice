@@ -16,7 +16,16 @@ const TRIGGERS = [
         name: 'Occupancy Alert',
         description: 'Turns the lights on when people arrive',
         conditions: { comparisons: [], time_dependents: [] },
-        actions: { functions: [], mailers: [] },
+        actions: {
+            functions: ['Lighting_1', 'Lighting_2', 'Lighting_3'].map(
+                (mod) => ({
+                    mod,
+                    method: 'power',
+                    args: { state: true },
+                }),
+            ),
+            mailers: [],
+        },
     },
     {
         id: 'trigger-after-hours',
@@ -67,6 +76,28 @@ test.describe('Triggers', () => {
     });
 
     test.describe('US-TRG-002: View Trigger Details', () => {
+        test('a cancelled move stays cancelled when the next deletion shifts the row', async ({
+            page,
+        }) => {
+            await triggers.gotoItem('trigger-occupancy');
+            const table = triggers.tabContent
+                .locator('simple-table')
+                .filter({ hasText: 'Lighting_3' });
+            const handles = table.getByRole('button', { name: 'Move row' });
+            await handles.nth(2).press('ArrowUp');
+            const prompt = page.getByRole('dialog');
+            await expect(prompt).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(prompt).toBeHidden();
+            await table
+                .getByRole('button', { name: 'Delete', exact: true })
+                .nth(1)
+                .click();
+            await prompt.locator('button[name=accept]').click();
+            await expect(handles).toHaveCount(2);
+            await expect(table.getByRole('status')).toBeEmpty();
+        });
+
         test('AC-TRG-002-1: shows the description on the about tab', async () => {
             await triggers.gotoItem('trigger-occupancy');
 

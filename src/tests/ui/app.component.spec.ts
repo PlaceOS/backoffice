@@ -1,5 +1,5 @@
 import { provideZonelessChangeDetection, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -34,6 +34,7 @@ vi.mock('../../app/common/sentry', async () => ({
 
 function setup(locale: Partial<LocaleService>) {
     TestBed.configureTestingModule({
+        deferBlockBehavior: DeferBlockBehavior.Manual,
         providers: [
             provideZonelessChangeDetection(),
             provideRouter([]),
@@ -49,6 +50,9 @@ function setup(locale: Partial<LocaleService>) {
             { provide: LocaleService, useValue: locale },
         ],
     });
+}
+
+function createApp() {
     return TestBed.runInInjectionContext(() => new AppComponent());
 }
 
@@ -92,11 +96,12 @@ describe('AppComponent', () => {
         place.isMock.mockReturnValue(false);
         place.setupPlace.mockRejectedValueOnce(new Error('Unavailable'));
         sessionStorage.setItem('BACKOFFICE.startup_reloads', '2');
-        const app = setup({
+        setup({
             ready: Promise.resolve(),
             setLocale: () => Promise.resolve(),
         });
 
+        const app = createApp();
         await app.ngOnInit();
 
         expect(app.startup_error()).toBe(true);
@@ -115,11 +120,10 @@ describe('AppComponent', () => {
         };
 
         // Each reload starts the app again with the same session storage
-        await setup(locale).ngOnInit();
+        setup(locale);
+        await createApp().ngOnInit();
         expect(reloads.count()).toBe(1);
-        await TestBed.runInInjectionContext(
-            () => new AppComponent(),
-        ).ngOnInit();
+        await createApp().ngOnInit();
         expect(reloads.count()).toBe(2);
 
         // The third failure shows the error and does not reload
@@ -131,17 +135,52 @@ describe('AppComponent', () => {
         });
         const panel = element.querySelector('[role="alert"]');
         expect(panel.textContent).toContain('COMMON.STARTUP_ERROR');
+        expect(element.querySelector('[role="progressbar"]')).toBeNull();
         expect(reloads.count()).toBe(2);
 
         panel.querySelector('button').click();
         expect(reloads.count()).toBe(3);
     });
 
+    it('keeps Refresh available and focused if the connection drops', async () => {
+        setup({
+            ready: Promise.resolve(),
+            setLocale: () => Promise.resolve(),
+            get: (key: string) => key,
+        });
+        const fixture = TestBed.createComponent(AppComponent);
+        const app = fixture.componentInstance;
+        const element: HTMLElement = fixture.nativeElement;
+        onTestFinished(() => app.update_available.set(false));
+        fixture.detectChanges();
+        await vi.waitFor(() => expect(app.loading()).toBe(false));
+        fixture.detectChanges();
+        const status = element.querySelector('[role="status"]');
+        app.update_available.set(true);
+        fixture.detectChanges();
+        expect(status.textContent).toContain('COMMON.UPDATE_AVAILABLE');
+        const refresh = element.querySelector<HTMLButtonElement>(
+            '.inline-alert button',
+        );
+        refresh.focus();
+        const online = vi
+            .spyOn(navigator, 'onLine', 'get')
+            .mockReturnValue(false);
+        onTestFinished(() => online.mockRestore());
+        window.dispatchEvent(new Event('offline'));
+        fixture.detectChanges();
+        expect(element.querySelector('[role="alert"]').textContent).toContain(
+            'COMMON.SERVER_UNREACHABLE',
+        );
+        expect(document.activeElement).toBe(refresh);
+    });
+
     it('stops loading after five seconds when translations never load', async () => {
         vi.useFakeTimers();
         const never = () => new Promise<void>(() => undefined);
-        const app = setup({ ready: never(), setLocale: never });
+        setup({ ready: never(), setLocale: never });
 
+        const app = createApp();
         const init = app.ngOnInit();
         await vi.advanceTimersByTimeAsync(4_999);
         expect(app.loading()).toBe(true);

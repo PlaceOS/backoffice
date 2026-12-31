@@ -561,7 +561,7 @@ export interface StaffTenantModalData {
                                 type="button"
                                 icon
                                 ripple
-                                class="border-error text-error h-12 w-12 shrink-0 rounded-sm border"
+                                class="border-error text-error shrink-0 rounded-sm border"
                                 [attr.aria-label]="'COMMON.DELETE' | translate"
                                 (click)="removeBookingPeriod(index)"
                             >
